@@ -10,8 +10,7 @@
 #
 #   Rscript tools/config-reference.R
 #
-# tests/testthat/test-docs-reference.R fails while either file is stale. The
-# functions below take the tables as arguments, so the test can source this
+# The functions below take the tables as arguments, so a test can source this
 # file and compare its output with the committed files.
 
 reference_key <- function(key) gsub("_", "-", key, fixed = TRUE)

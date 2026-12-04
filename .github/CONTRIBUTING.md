@@ -177,7 +177,6 @@ A build runs these steps in order:
 
 ```bash
 NOT_CRAN=true Rscript -e 'devtools::test()'                  # everything
-NOT_CRAN=true Rscript -e 'devtools::test(filter = "docs")'   # documentation checks
 NOT_CRAN=true Rscript tools/ci-test.R --filter 'browser|examples' --no-skips   # as CI runs the browser suite
 R CMD build . && R CMD check --as-cran webrarian_*.tar.gz
 ```
@@ -206,11 +205,7 @@ The documentation follows these rules:
   themes, and uses only system fonts or outlined lettering. The two hero files
   differ only in their `<style>` line.
 - After changing `config_spec()`, run `Rscript tools/config-reference.R`.
-- Every YAML block in the docs starts with a `# <file name>` comment, and the
-  `test-docs-*.R` tests validate the blocks, the R code and the quoted messages.
-- `test-vignettes-persistence.R` pins the sections on library images, the drift report
-  and Shiny (`packages.qmd`) and on kept edits and embedding
-  (`customization.qmd`). Move them freely, but keep their headings.
+- Every YAML block in the docs starts with a `# <file name>` comment.
 - The pkgdown site is published only by `.github/workflows/pkgdown.yml`. To
   preview it, build into a scratch directory:
   `pkgdown::build_site(override = list(destination = tempfile("site")))`.
