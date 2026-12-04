@@ -93,3 +93,10 @@ test_that("every key the shipped template declares is hyphenated", {
   keys <- sub("^\\s*#?\\s*([a-z][a-z0-9_-]*)\\s*:.*$", "\\1", key_lines)
   expect_equal(grep("_", keys, value = TRUE), character())
 })
+
+test_that("build.package-repo defaults to false and settings_set() takes it", {
+  root <- local_collection()
+  expect_false(collection_settings(root)$build$package_repo)
+  suppressMessages(settings_set(root, "build.package-repo" = TRUE))
+  expect_true(collection_settings(root)$build$package_repo)
+})

@@ -313,3 +313,14 @@ test_that("library images are cached for good, by _headers and by the service wo
   )
   expect_true(grepl("\\/library\\/library-[0-9a-f]{8}\\.tgz$", sw, fixed = TRUE))
 })
+
+# The page loads bundled packages from the image; repo/ ships when the author asks for it
+# (build.package-repo) or when there is no image, since the page then installs from it.
+test_that("ship_package_repo() ships repo/ when asked, or when there is no image", {
+  expect_false(ship_package_repo(FALSE, TRUE, FALSE)) # no packages, nothing to ship
+  expect_false(ship_package_repo(TRUE, FALSE, TRUE)) # the default: image only
+  expect_true(ship_package_repo(TRUE, TRUE, TRUE)) # both
+  expect_true(ship_package_repo(TRUE, FALSE, FALSE)) # no image: repo/ regardless
+  expect_true(ship_package_repo(TRUE, NULL, FALSE))
+  expect_false(ship_package_repo(TRUE, NULL, TRUE))
+})

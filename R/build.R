@@ -295,6 +295,21 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
   invisible(result)
 }
 
+#' Whether a site ships its repo/
+#'
+#' The page loads bundled packages from the library image, so repo/ ships only
+#' when the author asks for it (`build.package-repo`), or when the site has no
+#' image (`build.library-image: false`, or build_library_image() declined) and
+#' the page installs from repo/ instead.
+#' @param has_local_repo Whether the build put packages in repo/.
+#' @param package_repo `build.package-repo`.
+#' @param image_written Whether the build wrote a library image.
+#' @return `TRUE` or `FALSE`.
+#' @noRd
+ship_package_repo <- function(has_local_repo, package_repo, image_written) {
+  isTRUE(has_local_repo) && (isTRUE(package_repo) || !isTRUE(image_written))
+}
+
 #' What bind() built
 #' @noRd
 new_bind_result <- function(output, offline, packages) {
