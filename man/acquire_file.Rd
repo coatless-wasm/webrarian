@@ -23,23 +23,26 @@ function never changes. A path or pattern that matches nothing, or a path outsid
 the collection, is an error.
 }
 \examples{
-collection <- file.path(tempdir(), "webrarian-acquire-files")
-catalog(collection)
-dir.create(file.path(collection, "data"))
-dir.create(file.path(collection, "scripts"))
-writeLines("x,y\n1,2", file.path(collection, "data", "dataset.csv"))
-writeLines("summary(1:10)", file.path(collection, "scripts", "analysis.R"))
+\dontshow{.dir <- tempfile("files-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+catalog()
+dir.create("data")
+dir.create("scripts")
+writeLines("x,y\n1,2", "data/dataset.csv")
+writeLines("summary(1:10)", "scripts/analysis.R")
 
 # Add a directory
-acquire_file("data/", path = collection)
+acquire_file("data/")
 
 # Add a specific file
-acquire_file("scripts/analysis.R", path = collection)
+acquire_file("scripts/analysis.R")
 
 # Add with a glob pattern
-acquire_file("scripts/*.R", path = collection)
+acquire_file("scripts/*.R")
 
-collection_files(collection)
-
-unlink(collection, recursive = TRUE)
+collection_files()
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

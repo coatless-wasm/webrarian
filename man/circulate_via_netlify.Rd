@@ -29,10 +29,13 @@ for \code{\link[=circulate_via_github]{circulate_via_github()}}, and runs its st
 directory.
 }
 \examples{
-collection <- file.path(tempdir(), "webrarian-netlify-demo")
-catalog(collection)
+\dontshow{.dir <- tempfile("netlify-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+catalog()
 
-circulate_via_netlify(collection)
-
-unlink(collection, recursive = TRUE)
+circulate_via_netlify()
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

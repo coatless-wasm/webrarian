@@ -18,13 +18,16 @@ Invisibly returns the updated configuration.
 Removes packages from the project configuration.
 }
 \examples{
-collection <- file.path(tempdir(), "webrarian-withdraw-packages")
-catalog(collection, packages = c("dplyr", "ggplot2", "tidyr"))
+\dontshow{.dir <- tempfile("withdraw-packages-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+catalog(packages = c("dplyr", "ggplot2", "tidyr"))
 
-withdraw_package("dplyr", path = collection)
-withdraw_package(c("ggplot2", "tidyr"), path = collection)
+withdraw_package("dplyr")
+withdraw_package(c("ggplot2", "tidyr"))
 
-collection_packages(collection)
-
-unlink(collection, recursive = TRUE)
+collection_packages()
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

@@ -23,9 +23,11 @@ The configuration value or \code{default}.
 Get a settings value
 }
 \examples{
-collection <- file.path(tempdir(), "webrarian-get-demo")
-catalog(collection, packages = "dplyr")
-config <- collection_settings(collection)
+\dontshow{.dir <- tempfile("get-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+catalog(packages = "dplyr")
+config <- collection_settings()
 
 settings_get(config, "webr.version")
 settings_get(config, "packages.prebuilt")
@@ -33,6 +35,7 @@ settings_get(config, "files/mount-point")
 
 # Keys that are not set fall back to `default`
 settings_get(config, "packages.conda", default = character())
-
-unlink(collection, recursive = TRUE)
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

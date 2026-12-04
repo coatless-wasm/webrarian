@@ -72,18 +72,42 @@ package repository and, to compare package versions, CRAN (through
 `webrarian.cran_repo = FALSE` skips that request), and `diagnose_collection()`
 probes the repository, GitHub and the webR CDN. Both report an unreachable
 service in their result instead of failing. Examples that download the webR
-engine (about 40 MB) or need Docker are in `\dontrun{}`, or run only in an
-interactive session with a network connection. Tests that use the network,
-Docker or a browser are skipped on CRAN, and the test suite sets
-`webrarian.cran_repo = FALSE` in `tests/testthat/setup.R`, so no test contacts
-CRAN.
+engine (about 40 MB) run only in an interactive session with a network
+connection. Tests that use the network, Docker or a browser are skipped on
+CRAN, and the test suite sets `webrarian.cran_repo = FALSE` in
+`tests/testthat/setup.R`, so no test contacts CRAN.
+
+**Examples in `\dontrun{}`.** Two examples are in `\dontrun{}`, because
+neither can run during a check:
+
+* In `bind()`, compiling a GitHub package. `acquire_package("r-lib/cli",
+  source = "github")` followed by `bind()` compiles the package to WebAssembly
+  inside the `ghcr.io/r-wasm/webr` Docker image, which holds the Emscripten
+  toolchain a WebAssembly build needs. It needs a running Docker daemon (named
+  in `SystemRequirements`), downloads that image (1.85 GB compressed for webR
+  0.6.0) and the package's source from GitHub, then compiles it. Making the
+  example conditional on Docker would not help: on a machine that has Docker,
+  it would still download the image and compile, which a check should not do.
+  Without Docker, `bind()` stops with an error that says Docker is required, and
+  the tests cover that error and the compile step with a stand-in `docker`
+  command. The rest of the `bind()` example runs: it builds a site with no
+  compiled packages, which needs neither Docker nor the network.
+* In `collection_mirror()`, a full mirror (`mode = "full"`): every package of
+  repo.r-wasm.org and an r-universe, tens of gigabytes, written to a server
+  path. The example above it builds a one-package mirror (`packages = "cli"`)
+  in `tempdir()`, in an interactive session with a network connection.
 
 **Default paths.** Functions that write (`catalog()`, `bind()`,
 `acquire_package()`, `settings_set()` and the like) take `path = "."`, like
 `pkgdown::build_site()`: webrarian is a project tool, run from inside a
 collection, and every function except `catalog()` first checks that `path` is
-inside a collection. Examples and tests write only under `tempdir()`, and the
-vignettes write nothing.
+inside a collection. The examples call these functions the way a user does,
+without a path, from inside a new folder under `tempdir()`: each example creates
+that folder and moves into it in `\dontshow{}`, then moves back and deletes it
+at the end, so the working directory is unchanged afterwards. The same hidden
+lines point the download cache (`R_USER_CACHE_DIR`) under `tempdir()` and
+restore it. Tests write only under `tempdir()`, and the vignettes write
+nothing.
 
 **Docker** is needed only to compile local or GitHub packages to WebAssembly,
 never for prebuilt packages and never during checks. It is listed in

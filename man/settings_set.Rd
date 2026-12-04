@@ -22,16 +22,18 @@ Update configuration values in the \verb{_webrarian.yml} file. The file is
 rewritten as a whole, so comments in it are not preserved.
 }
 \examples{
-# Work in a throwaway collection under tempdir()
-collection <- file.path(tempdir(), "webrarian-settings-demo")
-catalog(collection)
+\dontshow{.dir <- tempfile("settings-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+catalog()
 
-settings_set(collection, "webr.version" = "0.6.0")
-settings_set(collection, "project.name" = "my-app", "build.output-dir" = "public")
+settings_set("webr.version" = "0.6.0")
+settings_set("project.name" = "my-app", "build.output-dir" = "public")
 
-config <- collection_settings(collection)
+config <- collection_settings()
 settings_get(config, "project.name")
 settings_get(config, "build.output-dir")
-
-unlink(collection, recursive = TRUE)
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

@@ -52,47 +52,47 @@
 #' @export
 #'
 #' @examples
-#' collection <- file.path(tempdir(), "webrarian-bind-demo")
-#' catalog(collection)
-#' writeLines("mean(1:10)", file.path(collection, "analysis.R"))
-#' acquire_file("analysis.R", path = collection)
+#' \dontshow{.dir <- tempfile("bind-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+#' catalog()
+#' writeLines("mean(1:10)", "analysis.R")
+#' acquire_file("analysis.R")
 #'
 #' # Load the webR engine from its CDN instead of copying the ~40 MB engine
 #' # into the site, so this build downloads nothing
-#' settings_set(collection, "build.bundle-engine" = FALSE)
-#' site <- bind(collection)
+#' settings_set("build.bundle-engine" = FALSE)
+#' site <- bind()
 #' site
 #' list.files(site$output)
 #'
 #' # Build somewhere else by changing build.output-dir
-#' settings_set(collection, "build.output-dir" = "public")
-#' bind(collection)
+#' settings_set("build.output-dir" = "public")
+#' bind()
 #'
 #' # By default the webR engine is copied into the site, which downloads the
 #' # ~40 MB engine once into the webrarian cache (see webr_cache_info()). Run
 #' # only in an interactive session with a network connection, so R CMD check
-#' # never makes this download. The cache goes under tempdir() here.
+#' # never makes this download.
 #' if (interactive() && requireNamespace("curl", quietly = TRUE) &&
 #'     curl::has_internet()) {
-#'   old <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
-#'   Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-cache"))
-#'   settings_set(collection, "build.bundle-engine" = TRUE)
-#'   bind(collection)
+#'   settings_set("build.bundle-engine" = TRUE)
+#'   bind()
 #'
 #'   # An offline site: the engine and every prebuilt package are copied in,
 #'   # and the page makes no request to another origin
-#'   bind(collection, offline = TRUE)
-#'   if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else Sys.setenv(R_USER_CACHE_DIR = old)
+#'   bind(offline = TRUE)
 #' }
 #'
 #' \dontrun{
 #' # GitHub and local packages are compiled to WebAssembly in the versioned
 #' # ghcr.io/r-wasm/webr Docker image, so Docker must be running.
-#' acquire_package("r-lib/cli", path = collection, source = "github")
-#' bind(collection)
+#' acquire_package("r-lib/cli", source = "github")
+#' bind()
 #' }
-#'
-#' unlink(collection, recursive = TRUE)
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 bind <- function(path = ".", offline = NULL, clean = NULL) {
   check_collection(path)
   config <- collection_settings(path)
@@ -396,16 +396,19 @@ print.webrarian_bind_result <- function(x, ...) {
 #' @export
 #'
 #' @examples
-#' collection <- file.path(tempdir(), "webrarian-clean-demo")
-#' catalog(collection)
+#' \dontshow{.dir <- tempfile("clean-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+#' catalog()
 #' # Load the engine from the webR CDN, so nothing is downloaded here
-#' settings_set(collection, "build.bundle-engine" = FALSE)
-#' bind(collection)
+#' settings_set("build.bundle-engine" = FALSE)
+#' bind()
 #'
 #' # Remove the generated `_site/` directory
-#' clean_shelves(collection)
-#'
-#' unlink(collection, recursive = TRUE)
+#' clean_shelves()
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 clean_shelves <- function(path = ".") {
   check_collection(path)
   config <- collection_settings(path)
@@ -1520,7 +1523,7 @@ strip_toml_comments <- function(lines) {
   )
 }
 
-#' The headers each [[headers]] table of one or more netlify.toml files sets
+#' The headers each `[[headers]]` table of one or more netlify.toml files sets
 #'
 #' The file circulate_via_netlify() writes has no such table; a hand-written
 #' one may. A table runs from its `[[headers]]` line to the next table header

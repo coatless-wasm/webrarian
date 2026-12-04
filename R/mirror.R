@@ -36,19 +36,16 @@
 #' @export
 #'
 #' @examples
+#' \dontshow{.dir <- tempfile("mirror-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 #' # Downloads the ~40 MB webR engine and the packages. Run only in an
 #' # interactive session with a network connection, so R CMD check never makes
-#' # this download (--as-cran runs the "donttest" examples too). The download
-#' # cache goes under tempdir() here.
+#' # this download (--as-cran runs the "donttest" examples too).
 #' if (interactive() && requireNamespace("curl", quietly = TRUE) &&
 #'     curl::has_internet()) {
-#'   old <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
-#'   Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-cache"))
-#'   mirror <- file.path(tempdir(), "webr-mirror")
-#'   collection_mirror(mirror, packages = "cli")
-#'   list.files(mirror)
-#'   unlink(mirror, recursive = TRUE)
-#'   if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else Sys.setenv(R_USER_CACHE_DIR = old)
+#'   collection_mirror("webr-mirror", packages = "cli")
+#'   list.files("webr-mirror")
 #' }
 #'
 #' \dontrun{
@@ -56,6 +53,9 @@
 #' collection_mirror("/srv/webr-mirror", mode = "full",
 #'                   repos = "https://user.r-universe.dev")
 #' }
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 collection_mirror <- function(
   dest,
   packages = NULL,

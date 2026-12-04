@@ -34,15 +34,18 @@
 #' @export
 #'
 #' @examples
-#' collection <- file.path(tempdir(), "webrarian-github-demo")
-#' catalog(collection)
+#' \dontshow{.dir <- tempfile("github-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+#' catalog()
 #'
-#' circulate_via_github(collection)
+#' circulate_via_github()
 #'
 #' # Re-running requires an explicit overwrite
-#' circulate_via_github(collection, overwrite = TRUE)
-#'
-#' unlink(collection, recursive = TRUE)
+#' circulate_via_github(overwrite = TRUE)
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 circulate_via_github <- function(path = ".", overwrite = FALSE) {
   check_collection(path)
   root <- collection_root(path)
@@ -97,12 +100,15 @@ circulate_via_github <- function(path = ".", overwrite = FALSE) {
 #' @export
 #'
 #' @examples
-#' collection <- file.path(tempdir(), "webrarian-netlify-demo")
-#' catalog(collection)
+#' \dontshow{.dir <- tempfile("netlify-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+#' catalog()
 #'
-#' circulate_via_netlify(collection)
-#'
-#' unlink(collection, recursive = TRUE)
+#' circulate_via_netlify()
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 circulate_via_netlify <- function(path = ".", overwrite = FALSE) {
   check_collection(path)
   root <- collection_root(path)

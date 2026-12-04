@@ -19,14 +19,17 @@ effect of removing the build output directory.
 Removes the build output directory, clearing all build artifacts.
 }
 \examples{
-collection <- file.path(tempdir(), "webrarian-clean-demo")
-catalog(collection)
+\dontshow{.dir <- tempfile("clean-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+catalog()
 # Load the engine from the webR CDN, so nothing is downloaded here
-settings_set(collection, "build.bundle-engine" = FALSE)
-bind(collection)
+settings_set("build.bundle-engine" = FALSE)
+bind()
 
 # Remove the generated `_site/` directory
-clean_shelves(collection)
-
-unlink(collection, recursive = TRUE)
+clean_shelves()
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

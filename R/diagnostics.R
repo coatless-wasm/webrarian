@@ -33,19 +33,18 @@
 #' @export
 #'
 #' @examples
+#' \dontshow{.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 #' \donttest{
 #' # Queries the webR package repositories; without a network connection the
-#' # availability is NA. The package index is cached under tempdir() here.
-#' old <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
-#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))
-#'
+#' # availability is NA.
 #' check_inventory(c("dplyr", "ggplot2"))
 #'
 #' # Check every pre-built package a collection has configured
 #' check_inventory(path = collection_example("data-analysis"))
-#'
-#' if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else Sys.setenv(R_USER_CACHE_DIR = old)
 #' }
+#' \dontshow{if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 check_inventory <- function(packages = NULL, path = ".") {
   config <- if (!is.null(collection_root(path))) collection_settings(path) else NULL
 
@@ -272,6 +271,8 @@ get_problematic_packages <- function() {
 #' @export
 #'
 #' @examples
+#' \dontshow{.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 #' \donttest{
 #' # Probes the webR repository and GitHub; without a network connection those
 #' # checks report the failure and the others still run.
@@ -281,6 +282,8 @@ get_problematic_packages <- function() {
 #' result$problems[result$problems$severity == "error", ]
 #' unlink(path, recursive = TRUE)
 #' }
+#' \dontshow{if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 diagnose_collection <- function(path = ".") {
   cli::cli_h1("Webrarian Diagnostics")
 

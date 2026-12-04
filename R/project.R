@@ -158,28 +158,28 @@ detect_file_patterns <- function(path) {
 #' @export
 #'
 #' @examples
+#' \dontshow{.dir <- tempfile("catalog-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 #' # Create a collection in a new directory
-#' collection <- file.path(tempdir(), "my-webr-app")
-#' catalog(collection)
-#' is_collection(collection)
+#' catalog("my-webr-app")
+#' is_collection("my-webr-app")
 #'
 #' # Start from a template, with packages registered up front
-#' analysis <- file.path(tempdir(), "my-analysis")
 #' catalog(
-#'   analysis,
+#'   "my-analysis",
 #'   packages = c("dplyr", "ggplot2"),
 #'   template = "data-analysis"
 #' )
-#' collection_packages(analysis)
-#'
-#' unlink(c(collection, analysis), recursive = TRUE)
+#' collection_packages("my-analysis")
 #'
 #' # An existing folder of R scripts: its packages and files are detected
-#' scripts <- file.path(tempdir(), "my-scripts")
-#' dir.create(scripts)
-#' writeLines("library(dplyr)\nsummary(1:10)", file.path(scripts, "analysis.R"))
-#' catalog(scripts)
-#' unlink(scripts, recursive = TRUE)
+#' dir.create("my-scripts")
+#' writeLines("library(dplyr)\nsummary(1:10)", "my-scripts/analysis.R")
+#' catalog("my-scripts")
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 catalog <- function(
   path = ".",
   template = c("minimal", "data-analysis", "package"),

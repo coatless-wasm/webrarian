@@ -20,9 +20,12 @@ which of them webR can install.
 List the packages a collection uses
 }
 \examples{
-collection <- file.path(tempdir(), "webrarian-packages-demo")
-catalog(collection, packages = c("dplyr", "ggplot2"))
-collection_packages(collection)
-
-unlink(collection, recursive = TRUE)
+\dontshow{.dir <- tempfile("collection-packages-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+catalog(packages = c("dplyr", "ggplot2"))
+collection_packages()
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

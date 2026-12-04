@@ -17,25 +17,28 @@
 #' @export
 #'
 #' @examples
-#' collection <- file.path(tempdir(), "webrarian-acquire-files")
-#' catalog(collection)
-#' dir.create(file.path(collection, "data"))
-#' dir.create(file.path(collection, "scripts"))
-#' writeLines("x,y\n1,2", file.path(collection, "data", "dataset.csv"))
-#' writeLines("summary(1:10)", file.path(collection, "scripts", "analysis.R"))
+#' \dontshow{.dir <- tempfile("files-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+#' catalog()
+#' dir.create("data")
+#' dir.create("scripts")
+#' writeLines("x,y\n1,2", "data/dataset.csv")
+#' writeLines("summary(1:10)", "scripts/analysis.R")
 #'
 #' # Add a directory
-#' acquire_file("data/", path = collection)
+#' acquire_file("data/")
 #'
 #' # Add a specific file
-#' acquire_file("scripts/analysis.R", path = collection)
+#' acquire_file("scripts/analysis.R")
 #'
 #' # Add with a glob pattern
-#' acquire_file("scripts/*.R", path = collection)
+#' acquire_file("scripts/*.R")
 #'
-#' collection_files(collection)
-#'
-#' unlink(collection, recursive = TRUE)
+#' collection_files()
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 acquire_file <- function(paths, path = ".") {
   check_collection(path)
   root <- collection_root(path)
@@ -105,20 +108,23 @@ acquire_file <- function(paths, path = ".") {
 #' @export
 #'
 #' @examples
-#' collection <- file.path(tempdir(), "webrarian-withdraw-files")
-#' catalog(collection)
-#' dir.create(file.path(collection, "data", "temp"), recursive = TRUE)
-#' dir.create(file.path(collection, "scripts"))
-#' writeLines("x,y\n1,2", file.path(collection, "data", "temp", "scratch.csv"))
-#' writeLines("old <- TRUE", file.path(collection, "scripts", "old.R"))
-#' acquire_file(c("data/", "scripts/old.R", "data/temp/"), path = collection)
+#' \dontshow{.dir <- tempfile("withdraw-files-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+#' catalog()
+#' dir.create("data/temp", recursive = TRUE)
+#' dir.create("scripts")
+#' writeLines("x,y\n1,2", "data/temp/scratch.csv")
+#' writeLines("old <- TRUE", "scripts/old.R")
+#' acquire_file(c("data/", "scripts/old.R", "data/temp/"))
 #'
-#' withdraw_file("data/", path = collection)
-#' withdraw_file(c("scripts/old.R", "data/temp/"), path = collection)
+#' withdraw_file("data/")
+#' withdraw_file(c("scripts/old.R", "data/temp/"))
 #'
-#' collection_files(collection)
-#'
-#' unlink(collection, recursive = TRUE)
+#' collection_files()
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 withdraw_file <- function(paths, path = ".") {
   check_collection(path)
   root <- collection_root(path)
@@ -159,17 +165,20 @@ withdraw_file <- function(paths, path = ".") {
 #' @export
 #'
 #' @examples
-#' collection <- file.path(tempdir(), "webrarian-files-demo")
-#' catalog(collection)
-#' dir.create(file.path(collection, "data"))
-#' writeLines("x,y\n1,2", file.path(collection, "data", "a.csv"))
-#' acquire_file("data/", path = collection)
+#' \dontshow{.dir <- tempfile("collection-files-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+#' catalog()
+#' dir.create("data")
+#' writeLines("x,y\n1,2", "data/a.csv")
+#' acquire_file("data/")
 #'
-#' files <- collection_files(collection)
+#' files <- collection_files()
 #' files$files
 #' files
-#'
-#' unlink(collection, recursive = TRUE)
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 collection_files <- function(path = ".") {
   check_collection(path)
   config <- collection_settings(path)

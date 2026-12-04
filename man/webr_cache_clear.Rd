@@ -22,12 +22,10 @@ engine again, so in an interactive session clearing the whole cache asks
 first. See "Package options" in \code{?webrarian} for where the cache is.
 }
 \examples{
-# Use a throwaway cache for this example
-old <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
-Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-cache-demo"))
-
+\dontshow{.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 webr_cache_info()
 webr_cache_clear()
-
-if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else Sys.setenv(R_USER_CACHE_DIR = old)
+\dontshow{if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

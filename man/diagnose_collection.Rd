@@ -28,6 +28,8 @@ configuration and its packages. Every problem is collected and reported, and
 nothing stops the checks early.
 }
 \examples{
+\dontshow{.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 \donttest{
 # Probes the webR repository and GitHub; without a network connection those
 # checks report the failure and the others still run.
@@ -37,4 +39,6 @@ result$ok
 result$problems[result$problems$severity == "error", ]
 unlink(path, recursive = TRUE)
 }
+\dontshow{if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

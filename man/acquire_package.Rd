@@ -36,28 +36,26 @@ A prebuilt name that no repository has (repo.r-wasm.org, then
 the names are not looked up.
 }
 \examples{
+\dontshow{.dir <- tempfile("acquire-packages-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 # Prebuilt names are looked up in the package repositories, and nothing is
-# said without a network connection. The index is cached under tempdir()
-# here.
-old <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
-Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))
-collection <- file.path(tempdir(), "webrarian-acquire-packages")
-catalog(collection)
+# said without a network connection.
+catalog()
 
 # Add pre-built packages
-acquire_package(c("dplyr", "ggplot2"), path = collection)
+acquire_package(c("dplyr", "ggplot2"))
 
 # Add a GitHub package (compiled to WebAssembly later, by bind())
-acquire_package("tidyverse/ggplot2", source = "github", path = collection)
+acquire_package("tidyverse/ggplot2", source = "github")
 
 # Add a local package directory
-pkg <- file.path(collection, "mypackage")
-dir.create(pkg)
-writeLines(c("Package: mypackage", "Version: 0.1.0"), file.path(pkg, "DESCRIPTION"))
-acquire_package("mypackage", source = "local", path = collection)
+dir.create("mypackage")
+writeLines(c("Package: mypackage", "Version: 0.1.0"), "mypackage/DESCRIPTION")
+acquire_package("mypackage", source = "local")
 
-collection_packages(collection)
-
-unlink(collection, recursive = TRUE)
-if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else Sys.setenv(R_USER_CACHE_DIR = old)
+collection_packages()
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

@@ -18,11 +18,16 @@ the preview server.
 Close the reading room (stop preview server)
 }
 \examples{
+\dontshow{.dir <- tempfile("close-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 if (interactive() && requireNamespace("httpuv", quietly = TRUE)) {
-  collection <- file.path(tempdir(), "webrarian-close-demo")
-  catalog(collection)
-  bind(collection)
-  room <- reading_room(collection, block = FALSE, open_browser = FALSE)
+  catalog()
+  bind()
+  room <- reading_room(block = FALSE, open_browser = FALSE)
   reading_room_close(room)
 }
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

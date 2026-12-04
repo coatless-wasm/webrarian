@@ -19,15 +19,18 @@ empty when nothing is configured.
 List the files a collection bundles
 }
 \examples{
-collection <- file.path(tempdir(), "webrarian-files-demo")
-catalog(collection)
-dir.create(file.path(collection, "data"))
-writeLines("x,y\n1,2", file.path(collection, "data", "a.csv"))
-acquire_file("data/", path = collection)
+\dontshow{.dir <- tempfile("collection-files-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+catalog()
+dir.create("data")
+writeLines("x,y\n1,2", "data/a.csv")
+acquire_file("data/")
 
-files <- collection_files(collection)
+files <- collection_files()
 files$files
 files
-
-unlink(collection, recursive = TRUE)
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

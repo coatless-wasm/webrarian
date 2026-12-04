@@ -18,18 +18,21 @@ Invisibly returns the updated configuration.
 Removes file paths or patterns from the project configuration.
 }
 \examples{
-collection <- file.path(tempdir(), "webrarian-withdraw-files")
-catalog(collection)
-dir.create(file.path(collection, "data", "temp"), recursive = TRUE)
-dir.create(file.path(collection, "scripts"))
-writeLines("x,y\n1,2", file.path(collection, "data", "temp", "scratch.csv"))
-writeLines("old <- TRUE", file.path(collection, "scripts", "old.R"))
-acquire_file(c("data/", "scripts/old.R", "data/temp/"), path = collection)
+\dontshow{.dir <- tempfile("withdraw-files-"); dir.create(.dir); .old_wd <- setwd(.dir)
+.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
+catalog()
+dir.create("data/temp", recursive = TRUE)
+dir.create("scripts")
+writeLines("x,y\n1,2", "data/temp/scratch.csv")
+writeLines("old <- TRUE", "scripts/old.R")
+acquire_file(c("data/", "scripts/old.R", "data/temp/"))
 
-withdraw_file("data/", path = collection)
-withdraw_file(c("scripts/old.R", "data/temp/"), path = collection)
+withdraw_file("data/")
+withdraw_file(c("scripts/old.R", "data/temp/"))
 
-collection_files(collection)
-
-unlink(collection, recursive = TRUE)
+collection_files()
+\dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }

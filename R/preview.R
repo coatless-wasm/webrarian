@@ -43,19 +43,24 @@
 #' @export
 #'
 #' @examples
+#' \dontshow{.dir <- tempfile("preview-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 #' if (interactive() && requireNamespace("httpuv", quietly = TRUE)) {
-#'   collection <- file.path(tempdir(), "webrarian-preview-demo")
-#'   catalog(collection)
-#'   bind(collection)
+#'   catalog()
+#'   bind()
 #'
 #'   # Serve in the background and keep the console free
-#'   room <- reading_room(collection, block = FALSE)
+#'   room <- reading_room(block = FALSE)
 #'   room$url
 #'   room$close()
 #'
 #'   # Rebuild on every change, and reload the page, until you press Ctrl+C
-#'   reading_room(collection, watch = TRUE)
+#'   reading_room(watch = TRUE)
 #' }
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 reading_room <- function(
   path = ".",
   port = NULL,
@@ -123,13 +128,18 @@ reading_room <- function(
 #' @export
 #'
 #' @examples
+#' \dontshow{.dir <- tempfile("close-"); dir.create(.dir); .old_wd <- setwd(.dir)
+#' .old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+#' Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 #' if (interactive() && requireNamespace("httpuv", quietly = TRUE)) {
-#'   collection <- file.path(tempdir(), "webrarian-close-demo")
-#'   catalog(collection)
-#'   bind(collection)
-#'   room <- reading_room(collection, block = FALSE, open_browser = FALSE)
+#'   catalog()
+#'   bind()
+#'   room <- reading_room(block = FALSE, open_browser = FALSE)
 #'   reading_room_close(room)
 #' }
+#' \dontshow{setwd(.old_wd); unlink(.dir, recursive = TRUE)
+#' if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'   Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 reading_room_close <- function(room = NULL) {
   rooms <- if (is.null(room)) unname(webrarian_env$servers) else list(room)
   if (length(rooms) == 0L) {

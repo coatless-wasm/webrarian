@@ -37,17 +37,16 @@ downloads from. Known limitations of some packages are added as notes, but
 they never change whether a package is available.
 }
 \examples{
+\dontshow{.old_cache <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))}
 \donttest{
 # Queries the webR package repositories; without a network connection the
-# availability is NA. The package index is cached under tempdir() here.
-old <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
-Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-example-cache"))
-
+# availability is NA.
 check_inventory(c("dplyr", "ggplot2"))
 
 # Check every pre-built package a collection has configured
 check_inventory(path = collection_example("data-analysis"))
-
-if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else Sys.setenv(R_USER_CACHE_DIR = old)
 }
+\dontshow{if (is.na(.old_cache)) Sys.unsetenv("R_USER_CACHE_DIR") else
+  Sys.setenv(R_USER_CACHE_DIR = .old_cache)}
 }
