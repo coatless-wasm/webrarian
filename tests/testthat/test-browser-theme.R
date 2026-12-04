@@ -3,10 +3,7 @@
 # choice, else their system), from the first paint.
 
 theme_page <- function(root, env = parent.frame()) {
-  port <- httpuv::randomPort()
-  server <- serve_dir_isolated(fs::path(root, "_site"), port)
-  withr::defer(stop_dir_server(server), envir = env)
-  page <- local_browser_page(sprintf("http://127.0.0.1:%d/", port), env = env)
+  page <- local_browser_page(local_site_server(fs::path(root, "_site"), env = env), env = env)
   page$system <- function(scheme) {
     page$session$Emulation$setEmulatedMedia(
       features = list(list(name = "prefers-color-scheme", value = scheme))
@@ -48,13 +45,6 @@ choose_from_gear <- function(page, choice) {
 has_gear <- "!!document.querySelector('button[aria-label=\"Settings\"]')"
 # The workspace has mounted: its Files pane is on the page.
 workspace_up <- "!!document.querySelector('[aria-label=\"Files Pane\"]')"
-
-skip_unless_browser <- function() {
-  skip_on_cran()
-  skip_if_not_installed("chromote")
-  skip_if_not_installed("httpuv")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
-}
 
 light_brand <- c(
   "color:",
@@ -277,4 +267,40 @@ test_that("a brand's light and dark logos each show in their scheme", {
   page$system("light")
   page$stored_scheme("dark")
   expect_equal(shown(), "dark")
+})
+
+test_that("a light brand palette themes light mode only; dark mode gets exlibris's dark palette", {
+  skip_unless_browser()
+
+  root <- local_collection()
+  writeLines(
+    c(
+      "color:",
+      "  palette:",
+      "    brick: '#B84130'",
+      "    umber: '#62291F'",
+      "    parchment: '#F8F1E0'",
+      "  primary: brick",
+      "  background: parchment",
+      "  foreground: umber"
+    ),
+    fs::path(root, "_brand.yml")
+  )
+  suppressMessages(bind(root))
+
+  page <- theme_page(root)
+
+  page$system("light")
+  page$navigate()
+  expect_equal(page$root_var("--bg-primary"), "#f8f1e0")
+  expect_equal(page$root_var("--text-primary"), "#62291f")
+  expect_equal(page$root_var("--accent-color"), "#b84130")
+
+  # exlibris's own dark surfaces and text; the accent stays the
+  # brand's.
+  page$system("dark")
+  page$navigate()
+  expect_equal(page$root_var("--bg-primary"), "#1e1e1e")
+  expect_equal(page$root_var("--text-primary"), "#e0e0e0")
+  expect_equal(page$root_var("--accent-color"), "#b84130")
 })

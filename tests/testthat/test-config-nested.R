@@ -71,40 +71,34 @@ test_that("apply_config_defaults keeps a blank (NULL) key at its default", {
 })
 
 test_that("settings_set persists a nested value and collection_settings reflects it", {
-  withr::with_tempdir({
-    suppressMessages(catalog("."))
+  local_wd_collection()
 
-    suppressMessages(settings_set(".", "webr/version" = "0.4.2"))
+  suppressMessages(settings_set(".", "webr/version" = "0.4.2"))
 
-    cfg <- suppressMessages(collection_settings("."))
-    expect_equal(cfg$webr$version, "0.4.2")
-  })
+  cfg <- suppressMessages(collection_settings("."))
+  expect_equal(cfg$webr$version, "0.4.2")
 })
 
 test_that("settings_set on a nested key does not wipe sibling defaults", {
-  withr::with_tempdir({
-    suppressMessages(catalog("."))
+  local_wd_collection()
 
-    suppressMessages(settings_set(".", "webr/version" = "0.9.9"))
+  suppressMessages(settings_set(".", "webr/version" = "0.9.9"))
 
-    cfg <- suppressMessages(collection_settings("."))
-    expect_equal(cfg$webr$version, "0.9.9")
-    # Unrelated branch defaults still present
-    expect_equal(cfg$build$output_dir, "_site")
-    expect_equal(cfg$repl$share_links, "open")
-  })
+  cfg <- suppressMessages(collection_settings("."))
+  expect_equal(cfg$webr$version, "0.9.9")
+  # Unrelated branch defaults still present
+  expect_equal(cfg$build$output_dir, "_site")
+  expect_equal(cfg$repl$share_links, "open")
 })
 
 test_that("settings_set can update multiple keys at once", {
-  withr::with_tempdir({
-    suppressMessages(catalog("."))
+  local_wd_collection()
 
-    suppressMessages(
-      settings_set(".", "project/name" = "renamed", "build/clean" = FALSE)
-    )
+  suppressMessages(
+    settings_set(".", "project/name" = "renamed", "build/clean" = FALSE)
+  )
 
-    cfg <- suppressMessages(collection_settings("."))
-    expect_equal(cfg$project$name, "renamed")
-    expect_false(cfg$build$clean)
-  })
+  cfg <- suppressMessages(collection_settings("."))
+  expect_equal(cfg$project$name, "renamed")
+  expect_false(cfg$build$clean)
 })

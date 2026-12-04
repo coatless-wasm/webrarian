@@ -49,10 +49,7 @@ test_that("building a copy never writes into the installed package", {
 
 test_that("every example's README builds a copy, never the installed example", {
   for (name in example_names()) {
-    readme <- paste(
-      readLines(system.file("examples", name, "README.md", package = "webrarian"), warn = FALSE),
-      collapse = "\n"
-    )
+    readme <- read_text(system.file("examples", name, "README.md", package = "webrarian"))
     if (name == "mirror") {
       # A script, not a collection: it builds into a directory the user names.
       expect_match(readme, "collection_mirror(", fixed = TRUE, info = name)
@@ -111,12 +108,7 @@ test_that("bind() builds the basic example with the CDN engine", {
   # Fast, no network, no Docker: verifies the core build pipeline (VFS + HTML)
   # actually runs and produces a bundle. Skipped on CRAN to keep check time low.
   skip_on_cran()
-  proj <- withr::local_tempdir()
-  file.copy(
-    list.files(collection_example("basic"), full.names = TRUE),
-    proj,
-    recursive = TRUE
-  )
+  proj <- local_example("basic")
   suppressMessages(settings_set(proj, "build.bundle-engine" = FALSE))
   suppressMessages(bind(proj))
 
@@ -130,7 +122,7 @@ test_that("bind() builds the basic example with the CDN engine", {
   # The config is inlined into index.html as window.__VIEWER_CONFIG__ - no
   # separate webrarian-config.json is written or fetched at runtime.
   expect_false(file.exists(file.path(site, "webrarian-config.json")))
-  html <- paste(readLines(file.path(site, "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(file.path(site, "index.html"))
   expect_match(html, "<script>window\\.__VIEWER_CONFIG__ = \\{", perl = TRUE)
 })
 
@@ -139,12 +131,7 @@ test_that("bind() builds a bundled webR bundle end-to-end (downloads webR)", {
   # and CRAN; the webR download is cached after the first run.
   skip_on_cran()
   skip_if_offline()
-  proj <- withr::local_tempdir()
-  file.copy(
-    list.files(collection_example("basic"), full.names = TRUE),
-    proj,
-    recursive = TRUE
-  )
+  proj <- local_example("basic")
   suppressMessages(bind(proj))
 
   site <- file.path(proj, "_site")
@@ -164,7 +151,7 @@ test_that("the data-analysis example bundles its packages and records their sour
   held <- names(read_library_image(fs::path(site, sub("^\\./", "", images)))$files)
   expect_true(all(c("dplyr/DESCRIPTION", "ggplot2/DESCRIPTION", "scales/DESCRIPTION") %in% held))
   expect_false(fs::dir_exists(fs::path(site, "repo")))
-  md <- paste(readLines(fs::path(path, "_site", "LICENSES", "PACKAGES.md")), collapse = "\n")
+  md <- read_text(fs::path(path, "_site", "LICENSES", "PACKAGES.md"))
   expect_match(md, "| dplyr |", fixed = TRUE)
   expect_match(md, "https://repo.r-wasm.org/src/contrib/dplyr_", fixed = TRUE)
 })

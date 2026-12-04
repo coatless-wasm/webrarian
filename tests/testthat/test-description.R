@@ -28,17 +28,18 @@ test_that("the Description explains webR at its first mention and names the mirr
 })
 
 rd_files <- function() {
-  man <- test_path("..", "..", "man")
+  man <- repo_path("man")
   skip_if_not(dir.exists(man), "man/ is not in this tree")
   list.files(man, pattern = "\\.Rd$", full.names = TRUE)
 }
 
 rd_tags <- function(x) {
-  tags <- character()
+  found <- new.env()
+  found$tags <- character()
   walk <- function(node) {
     tag <- attr(node, "Rd_tag")
     if (!is.null(tag)) {
-      tags <<- c(tags, tag)
+      found$tags <- c(found$tags, tag)
     }
     if (is.list(node)) {
       for (child in node) {
@@ -47,7 +48,7 @@ rd_tags <- function(x) {
     }
   }
   walk(x)
-  tags
+  found$tags
 }
 
 test_that("\\dontrun is kept for Docker builds, large downloads and whole-repository mirrors", {
@@ -85,7 +86,7 @@ test_that("examples that build a site download no engine in R CMD check", {
 test_that("examples name only webR versions this webrarian offers", {
   listed <- vapply(webr_versions_table()$versions, `[[`, character(1), "version")
   for (f in rd_files()) {
-    text <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    text <- read_text(f)
     examples <- sub("(?s)^.*?\\\\examples\\{", "", text, perl = TRUE)
     if (identical(examples, text)) {
       next
@@ -101,11 +102,11 @@ test_that("examples name only webR versions this webrarian offers", {
 
 test_that("every export has a help page with examples", {
   for (fn in namespace_exports()) {
-    f <- test_path("..", "..", "man", paste0(fn, ".Rd"))
+    f <- repo_path("man", paste0(fn, ".Rd"))
     skip_if_not(dir.exists(dirname(f)), "man/ is not in this tree")
     expect_true(file.exists(f), info = fn)
     expect_match(
-      paste(readLines(f, warn = FALSE), collapse = "\n"),
+      read_text(f),
       "\\examples{",
       fixed = TRUE,
       info = fn

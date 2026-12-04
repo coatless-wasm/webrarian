@@ -1,6 +1,17 @@
-# chromote helpers shared by the browser tests. Callers skip first, as
-# test-browser.R does: skip_on_cran(), skip_if_offline(),
-# skip_if_not_installed("chromote"), and a check for a usable Chrome.
+# chromote helpers shared by the browser tests.
+
+# Skips a test that drives headless Chrome: never on CRAN, and only with chromote, httpuv and a
+# Chrome to drive. `online = TRUE` also needs the internet, for a page that loads its engine or
+# packages from it.
+skip_unless_browser <- function(online = FALSE) {
+  skip_on_cran()
+  if (online) {
+    skip_if_offline()
+  }
+  skip_if_not_installed("chromote")
+  skip_if_not_installed("httpuv")
+  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+}
 
 local_browser_page <- function(url, env = parent.frame()) {
   b <- chromote::ChromoteSession$new()

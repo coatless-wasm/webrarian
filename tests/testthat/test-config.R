@@ -1,44 +1,36 @@
 test_that("collection_settings reads configuration", {
-  withr::with_tempdir({
-    suppressMessages(catalog())
+  local_wd_collection()
 
-    config <- collection_settings()
-    expect_s3_class(config, "webrarian_config")
-    expect_true(!is.null(config$project$name))
-    expect_true(!is.null(config$webr$version))
-  })
+  config <- collection_settings()
+  expect_s3_class(config, "webrarian_config")
+  expect_true(!is.null(config$project$name))
+  expect_true(!is.null(config$webr$version))
 })
 
 test_that("collection_settings applies defaults", {
-  withr::with_tempdir({
-    suppressMessages(catalog())
+  local_wd_collection()
 
-    config <- collection_settings()
-    expect_equal(config$build$output_dir, "_site")
-    expect_equal(config$webr$version, default_webr_version())
-  })
+  config <- collection_settings()
+  expect_equal(config$build$output_dir, "_site")
+  expect_equal(config$webr$version, default_webr_version())
 })
 
 test_that("settings_get retrieves nested values", {
-  withr::with_tempdir({
-    suppressMessages(catalog())
+  local_wd_collection()
 
-    config <- collection_settings()
-    expect_equal(settings_get(config, "webr.version"), config$webr$version)
-    expect_equal(settings_get(config, "build.output-dir"), "_site")
-  })
+  config <- collection_settings()
+  expect_equal(settings_get(config, "webr.version"), config$webr$version)
+  expect_equal(settings_get(config, "build.output-dir"), "_site")
 })
 
 test_that("settings_get returns default for missing values", {
-  withr::with_tempdir({
-    suppressMessages(catalog())
+  local_wd_collection()
 
-    config <- collection_settings()
-    expect_equal(
-      settings_get(config, "nonexistent.key", default = "fallback"),
-      "fallback"
-    )
-  })
+  config <- collection_settings()
+  expect_equal(
+    settings_get(config, "nonexistent.key", default = "fallback"),
+    "fallback"
+  )
 })
 
 test_that("collection_settings fails for non-project", {

@@ -237,7 +237,6 @@ test_that("after a download, package caches for R lines no kept or offered engin
 })
 
 test_that("webr_cache_clear() removes one engine version or the whole cache", {
-  expect_identical(formals_text(webr_cache_clear), c(versions = "NULL"))
   cache <- local_engine_cache()
   complete_engine("0.6.0")
   fs::dir_create(fs::path(cache, "packages", "4.6"))
@@ -284,22 +283,15 @@ test_that("of the webr_* family only webr_cache_info() and webr_cache_clear() ar
     grep("^webr_", namespace_exports(), value = TRUE),
     c("webr_cache_info", "webr_cache_clear")
   )
-  expect_false(exists(
-    "webr_assets_install_link",
-    envir = asNamespace("webrarian"),
-    inherits = FALSE
-  ))
-  expect_false(exists(
-    "webr_assets_install_copy",
-    envir = asNamespace("webrarian"),
-    inherits = FALSE
-  ))
+  for (name in c("webr_assets_install_link", "webr_assets_install_copy")) {
+    expect_false(exists(name, envir = asNamespace("webrarian"), inherits = FALSE), info = name)
+  }
 })
 
 test_that("?webrarian documents the package options", {
-  rd <- test_path("..", "..", "man", "webrarian-package.Rd")
+  rd <- repo_path("man", "webrarian-package.Rd")
   skip_if_not(file.exists(rd), "man/ is not in this tree")
-  text <- paste(readLines(rd, warn = FALSE), collapse = "\n")
+  text <- read_text(rd)
   for (name in c(
     "R_USER_CACHE_DIR",
     "webrarian.package_cache",

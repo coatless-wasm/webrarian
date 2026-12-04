@@ -74,7 +74,7 @@ check_brand_yaml <- function(text, where) {
 }
 
 for (file in doc_sources()) {
-  if (!any(vapply(fenced_blocks(file), function(b) identical(b$lang, "yaml"), logical(1)))) {
+  if (length(fenced_blocks(file, "yaml")) == 0L) {
     next
   }
   test_that(paste("every YAML block in", file, "names its file and is valid"), {

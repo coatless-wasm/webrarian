@@ -1,11 +1,21 @@
 # The Docker check must probe the daemon, not just the CLI.
 
-make_local_pkg <- function(env = parent.frame()) {
-  pkg_root <- withr::local_tempdir(.local_envir = env)
+# Compiles demotools, a local package with nothing but a DESCRIPTION, with
+# build_packages_rwasm_docker() into a temporary directory. The package and the
+# output directory are deleted when it returns.
+build_local_pkg <- function() {
+  pkg_root <- withr::local_tempdir()
   pkg <- fs::path(pkg_root, "demotools")
   fs::dir_create(pkg)
   writeLines(c("Package: demotools", "Version: 0.1.0"), fs::path(pkg, "DESCRIPTION"))
-  pkg_root
+  suppressMessages(build_packages_rwasm_docker(
+    character(),
+    "demotools",
+    pkg_root,
+    withr::local_tempdir(),
+    "4.6",
+    "0.6.0"
+  ))
 }
 
 test_that("docker_status tells a running daemon from a stopped one and a missing CLI", {
@@ -45,34 +55,25 @@ test_that("bind() with the daemon down fails before touching the previous site",
 
 test_that("a container that cannot start is not reported as a compile error", {
   local_fake_docker("broken")
-  pkg_root <- make_local_pkg()
-  expect_error(
-    suppressMessages(build_packages_rwasm_docker(
-      character(),
-      "demotools",
-      pkg_root,
-      withr::local_tempdir(),
-      "4.6",
-      "0.6.0"
-    )),
-    "could not start the webR build container"
-  )
+  expect_error(build_local_pkg(), "could not start the webR build container")
 })
 
 test_that("a compile failure is reported as one", {
   local_fake_docker("fail")
-  pkg_root <- make_local_pkg()
-  expect_error(
-    suppressMessages(build_packages_rwasm_docker(
-      character(),
-      "demotools",
-      pkg_root,
-      withr::local_tempdir(),
-      "4.6",
-      "0.6.0"
-    )),
-    "failed inside the webR container"
-  )
+  expect_error(build_local_pkg(), "failed inside the webR container")
+})
+
+test_that("a failed Docker build removes its temporary build directory", {
+  local_fake_docker(mode = "fail")
+  seen <- new.env()
+  local_mocked_bindings(docker_build_dir = function() {
+    seen$dir <- fs::path(tempfile("webrarian-docker-test-"))
+    seen$dir
+  })
+
+  expect_error(build_local_pkg(), "exit code 1")
+  expect_false(is.null(seen$dir))
+  expect_false(fs::dir_exists(seen$dir))
 })
 
 test_that("diagnose_tools reports the daemon state", {

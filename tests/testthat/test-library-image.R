@@ -73,95 +73,97 @@ test_that("an image lists its files in the same order in every locale, so its na
   )
 })
 
-test_that("build_library_image() unpacks the repo's binaries into one content-named image", {
-  site <- withr::local_tempdir()
-  pkg_dir <- fs::path(site, "repo", "bin", "emscripten", "contrib", "4.6")
+# A site directory with an empty repo/, laid out as bind() writes it: `dir` is the site, and
+# `pkg_dir` the directory that holds its binaries and their PACKAGES index.
+local_repo_site <- function(env = parent.frame()) {
+  dir <- withr::local_tempdir(.local_envir = env)
+  pkg_dir <- fs::path(dir, "repo", "bin", "emscripten", "contrib", "4.6")
   fs::dir_create(pkg_dir)
+  list(dir = dir, pkg_dir = pkg_dir)
+}
+
+test_that("build_library_image() unpacks the repo's binaries into one content-named image", {
+  site <- local_repo_site()
   for (pkg in c("alpha", "beta")) {
-    write_fake_binary(pkg_dir, pkg, "1.0")
+    write_fake_binary(site$pkg_dir, pkg, "1.0")
   }
   write.dcf(
     data.frame(Package = c("alpha", "beta"), Version = "1.0"),
-    fs::path(pkg_dir, "PACKAGES")
+    fs::path(site$pkg_dir, "PACKAGES")
   )
-  stale <- fs::path(site, "library", "library-00000000.tgz")
+  stale <- fs::path(site$dir, "library", "library-00000000.tgz")
   fs::dir_create(fs::path_dir(stale))
   writeLines("old", stale)
 
-  rel <- build_library_image(pkg_dir, site)
+  rel <- build_library_image(site$pkg_dir, site$dir)
   expect_match(rel, "^library/library-[0-9a-f]{8}\\.tgz$")
   expect_identical(
-    as.character(fs::dir_ls(fs::path(site, "library"))),
-    as.character(fs::path(site, rel))
+    as.character(fs::dir_ls(fs::path(site$dir, "library"))),
+    as.character(fs::path(site$dir, rel))
   )
   expect_setequal(
-    names(read_library_image(fs::path(site, rel))$files),
+    names(read_library_image(fs::path(site$dir, rel))$files),
     c("alpha/DESCRIPTION", "beta/DESCRIPTION")
   )
 
   # Same packages, same name: the name is a hash of the contents.
-  expect_identical(build_library_image(pkg_dir, site), rel)
+  expect_identical(build_library_image(site$pkg_dir, site$dir), rel)
 })
 
 test_that("build_library_image() writes nothing for a repo with no binaries", {
-  site <- withr::local_tempdir()
-  pkg_dir <- fs::path(site, "repo", "bin", "emscripten", "contrib", "4.6")
-  fs::dir_create(pkg_dir)
-  expect_null(build_library_image(pkg_dir, site))
-  expect_false(fs::dir_exists(fs::path(site, "library")))
+  site <- local_repo_site()
+  expect_null(build_library_image(site$pkg_dir, site$dir))
+  expect_false(fs::dir_exists(fs::path(site$dir, "library")))
 })
 
 # A rebuild in place (build.clean: false) can leave an older binary of a package next to the one
 # the index names; unpacking both would merge two versions' files into one broken package.
 test_that("build_library_image() takes each package's binary from the index, not every .tgz there", {
-  site <- withr::local_tempdir()
-  pkg_dir <- fs::path(site, "repo", "bin", "emscripten", "contrib", "4.6")
-  fs::dir_create(pkg_dir)
-  write_fake_binary(pkg_dir, "alpha", "1.0", files = list("R/alpha" = "old", "R/removed" = "stale"))
-  write_fake_binary(pkg_dir, "alpha", "2.0", files = list("R/alpha" = "new"))
-  write.dcf(data.frame(Package = "alpha", Version = "2.0"), fs::path(pkg_dir, "PACKAGES"))
-  img <- read_library_image(fs::path(site, build_library_image(pkg_dir, site)))
+  site <- local_repo_site()
+  write_fake_binary(
+    site$pkg_dir,
+    "alpha",
+    "1.0",
+    files = list("R/alpha" = "old", "R/removed" = "stale")
+  )
+  write_fake_binary(site$pkg_dir, "alpha", "2.0", files = list("R/alpha" = "new"))
+  write.dcf(data.frame(Package = "alpha", Version = "2.0"), fs::path(site$pkg_dir, "PACKAGES"))
+  img <- read_library_image(fs::path(site$dir, build_library_image(site$pkg_dir, site$dir)))
   expect_setequal(names(img$files), c("alpha/DESCRIPTION", "alpha/R/alpha"))
   expect_identical(rawToChar(img$files[["alpha/R/alpha"]]), "new")
   expect_match(rawToChar(img$files[["alpha/DESCRIPTION"]]), "Version: 2.0", fixed = TRUE)
 })
 
 test_that("build_library_image() writes no image, and says why, when the index names a missing binary", {
-  site <- withr::local_tempdir()
-  pkg_dir <- fs::path(site, "repo", "bin", "emscripten", "contrib", "4.6")
-  fs::dir_create(pkg_dir)
-  write_fake_binary(pkg_dir, "alpha", "1.0")
+  site <- local_repo_site()
+  write_fake_binary(site$pkg_dir, "alpha", "1.0")
   write.dcf(
     data.frame(Package = c("alpha", "beta"), Version = "1.0"),
-    fs::path(pkg_dir, "PACKAGES")
+    fs::path(site$pkg_dir, "PACKAGES")
   )
-  expect_warning(res <- build_library_image(pkg_dir, site), "beta_1.0.tgz", fixed = TRUE)
+  expect_warning(res <- build_library_image(site$pkg_dir, site$dir), "beta_1.0.tgz", fixed = TRUE)
   expect_null(res)
-  expect_false(fs::dir_exists(fs::path(site, "library")))
+  expect_false(fs::dir_exists(fs::path(site$dir, "library")))
 })
 
 # A mounted image makes the viewer skip webr::install() for the packages it holds, and that is
 # what fetches a dependency the site does not bundle.
 test_that("build_library_image() writes no image when a package needs one the repository does not hold", {
-  site <- withr::local_tempdir()
-  pkg_dir <- fs::path(site, "repo", "bin", "emscripten", "contrib", "4.6")
-  fs::dir_create(pkg_dir)
-  write_fake_binary(pkg_dir, "demotools", "0.1.0")
+  site <- local_repo_site()
+  write_fake_binary(site$pkg_dir, "demotools", "0.1.0")
   write.dcf(
     data.frame(Package = "demotools", Version = "0.1.0", Imports = "glue (>= 1.6.0), utils"),
-    fs::path(pkg_dir, "PACKAGES")
+    fs::path(site$pkg_dir, "PACKAGES")
   )
-  expect_message(res <- build_library_image(pkg_dir, site), "glue")
+  expect_message(res <- build_library_image(site$pkg_dir, site$dir), "glue")
   expect_null(res)
-  expect_false(fs::dir_exists(fs::path(site, "library")))
+  expect_false(fs::dir_exists(fs::path(site$dir, "library")))
 })
 
 test_that("build_library_image() writes an image when every dependency is bundled or part of R", {
-  site <- withr::local_tempdir()
-  pkg_dir <- fs::path(site, "repo", "bin", "emscripten", "contrib", "4.6")
-  fs::dir_create(pkg_dir)
-  write_fake_binary(pkg_dir, "demotools", "0.1.0")
-  write_fake_binary(pkg_dir, "glue", "1.8.0")
+  site <- local_repo_site()
+  write_fake_binary(site$pkg_dir, "demotools", "0.1.0")
+  write_fake_binary(site$pkg_dir, "glue", "1.8.0")
   write.dcf(
     data.frame(
       Package = c("demotools", "glue"),
@@ -169,11 +171,11 @@ test_that("build_library_image() writes an image when every dependency is bundle
       Depends = c("R (>= 4.1.0)", NA),
       Imports = c("glue (>= 1.6.0), utils", "methods")
     ),
-    fs::path(pkg_dir, "PACKAGES")
+    fs::path(site$pkg_dir, "PACKAGES")
   )
-  rel <- build_library_image(pkg_dir, site)
+  rel <- build_library_image(site$pkg_dir, site$dir)
   expect_setequal(
-    names(read_library_image(fs::path(site, rel))$files),
+    names(read_library_image(fs::path(site$dir, rel))$files),
     c("demotools/DESCRIPTION", "glue/DESCRIPTION")
   )
 })
@@ -181,25 +183,23 @@ test_that("build_library_image() writes an image when every dependency is bundle
 # The image is one file holding every bundled package; some hosts refuse a single file over
 # 25 MiB (Cloudflare Pages), so a large one is written with a message saying how to leave it out.
 test_that("build_library_image() says how to leave out an image larger than some hosts accept", {
-  site <- withr::local_tempdir()
-  pkg_dir <- fs::path(site, "repo", "bin", "emscripten", "contrib", "4.6")
-  fs::dir_create(pkg_dir)
+  site <- local_repo_site()
   # Random bytes do not compress, so the gzipped image stays larger than the lowered threshold.
   withr::local_seed(1)
   noise <- rawToChar(as.raw(sample(c(1:9, 11:255), 4000, replace = TRUE)))
-  write_fake_binary(pkg_dir, "alpha", "1.0", files = list("data/blob" = noise))
-  write.dcf(data.frame(Package = "alpha", Version = "1.0"), fs::path(pkg_dir, "PACKAGES"))
+  write_fake_binary(site$pkg_dir, "alpha", "1.0", files = list("data/blob" = noise))
+  write.dcf(data.frame(Package = "alpha", Version = "1.0"), fs::path(site$pkg_dir, "PACKAGES"))
 
   expect_message(
-    rel <- build_library_image(pkg_dir, site, warn_bytes = 1000),
+    rel <- build_library_image(site$pkg_dir, site$dir, warn_bytes = 1000),
     "library-image: false",
     fixed = TRUE
   )
-  expect_true(fs::file_exists(fs::path(site, rel)))
-  expect_gt(fs::file_size(fs::path(site, rel)), 1000)
+  expect_true(fs::file_exists(fs::path(site$dir, rel)))
+  expect_gt(fs::file_size(fs::path(site$dir, rel)), 1000)
 
   # Under the default (25 MiB) the same image is written without a word.
-  expect_no_message(build_library_image(pkg_dir, site))
+  expect_no_message(build_library_image(site$pkg_dir, site$dir))
 })
 
 # --- bind() ships the image -----------------------------------------------------
@@ -315,30 +315,13 @@ test_that("build.package-repo on a site that bundles no packages says there is n
   expect_false(fs::dir_exists(fs::path(root, "_site", "repo")))
 })
 
-# A package's source directory, as test-compiled-packages.R makes them for the fake docker.
-make_source_package <- function(dir, name, version = "0.1.0", imports = NULL) {
-  fs::dir_create(fs::path(dir, "R"))
-  writeLines(
-    c(
-      paste("Package:", name),
-      paste("Version:", version),
-      if (!is.null(imports)) paste("Imports:", imports)
-    ),
-    fs::path(dir, "DESCRIPTION")
-  )
-  writeLines("f <- function() 1", fs::path(dir, "R", "f.R"))
-  dir
-}
-
 # With build.bundle-engine: false the site bundles only what it compiles. The compiled package's
 # dependencies (glue here) come from the public repository when the page opens, fetched by
 # webr::install(); a mounted image would report the package installed and skip that, and
 # attaching it would fail.
 test_that("a compiled package whose dependencies the site does not bundle ships no library image", {
   skip_if_not_installed("httpuv")
-  gh_src <- withr::local_tempdir()
-  make_source_package(fs::path(gh_src, "demotools"), "demotools", imports = "glue")
-  local_fake_docker("ok", github = gh_src)
+  local_fake_github_package("demotools", imports = "glue")
   root <- local_collection()
   suppressMessages(settings_set(root, "packages.github" = list("someone/demotools")))
   suppressMessages(bind(root))
@@ -355,9 +338,7 @@ test_that("a compiled package whose dependencies the site does not bundle ships 
 # site ships no repo/: the image is the only copy.
 test_that("a compiled package whose dependencies are bundled ships in the image, without repo/", {
   skip_if_not_installed("httpuv")
-  gh_src <- withr::local_tempdir()
-  make_source_package(fs::path(gh_src, "demotools"), "demotools", imports = "glue")
-  local_fake_docker("ok", github = gh_src)
+  local_fake_github_package("demotools", imports = "glue")
   b <- build_with_glue("packages.github" = list("someone/demotools"))
   images <- unlist(read_site_config(b$site)$packages[["library-images"]])
   expect_length(images, 1L)
@@ -373,10 +354,7 @@ test_that("library images are cached for good, by _headers and by the service wo
     rules[[match("/library/*", paths)]]$headers[["Cache-Control"]],
     "public, max-age=31536000, immutable"
   )
-  sw <- paste(
-    readLines(system.file("templates", "sw.js", package = "webrarian"), warn = FALSE),
-    collapse = "\n"
-  )
+  sw <- read_text(system.file("templates", "sw.js", package = "webrarian"))
   expect_true(grepl("\\/library\\/library-[0-9a-f]{8}\\.tgz$", sw, fixed = TRUE))
 })
 

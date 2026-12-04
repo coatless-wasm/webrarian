@@ -5,10 +5,7 @@
 # must carry too.
 
 enterprise_blocks <- function(lang) {
-  Filter(
-    function(b) identical(b$lang, lang),
-    fenced_blocks(fs::path("vignettes", "enterprise.qmd"))
-  )
+  fenced_blocks(fs::path("vignettes", "enterprise.qmd"), lang)
 }
 
 test_that("the mirror's _headers opens /repo/ to other origins, as the article's configurations do", {
@@ -42,14 +39,7 @@ test_that("the mirror's _headers opens /repo/ to other origins, as the article's
 
 test_that("the article shows sites installing from a mirror and from a site's repo/", {
   skip_if_no_source_tree()
-  text <- gsub(
-    "\\s+",
-    " ",
-    paste(
-      readLines(repo_path("vignettes", "enterprise.qmd"), warn = FALSE, encoding = "UTF-8"),
-      collapse = "\n"
-    )
-  )
+  text <- doc_text("vignettes", "enterprise.qmd")
   expect_match(text, "## Installing from the mirror in your sites", fixed = TRUE)
   expect_match(text, "](images/shared-repo.svg)", fixed = TRUE)
   yaml <- vapply(
@@ -72,14 +62,7 @@ test_that("the article shows sites installing from a mirror and from a site's re
 # repo/, internet pages included, so internal packages need a named origin.
 test_that("the article tells an intranet to name its origins for internal packages", {
   skip_if_no_source_tree()
-  text <- gsub(
-    "\\s+",
-    " ",
-    paste(
-      readLines(repo_path("vignettes", "enterprise.qmd"), warn = FALSE, encoding = "UTF-8"),
-      collapse = "\n"
-    )
-  )
+  text <- doc_text("vignettes", "enterprise.qmd")
   expect_match(text, "including a page from the internet", fixed = TRUE)
   expect_match(text, "For a `repo/` that holds internal packages, name the origin", fixed = TRUE)
 })
@@ -100,10 +83,7 @@ test_that("the bind()/mirror table says a site installs what it does not bundle"
 # build of a collection with two packages writes.
 test_that("the ecosystem article's config shows a default build's package sources", {
   skip_if_no_source_tree()
-  blocks <- Filter(
-    function(b) identical(b$lang, "json"),
-    fenced_blocks(fs::path("vignettes", "ecosystem.qmd"))
-  )
+  blocks <- fenced_blocks(fs::path("vignettes", "ecosystem.qmd"), "json")
   wire <- Filter(function(b) any(grepl('"library-images"', b$lines, fixed = TRUE)), blocks)
   expect_length(wire, 1L)
   pkgs <- jsonlite::fromJSON(

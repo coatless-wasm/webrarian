@@ -1,13 +1,18 @@
 # Real Docker. Runs only when asked (WEBRARIAN_TEST_DOCKER=true), which the
 # ubuntu CI job with a Docker daemon sets; never on CRAN.
 
-test_that("the local-package example compiles with real Docker and installs its package", {
+# Skips unless WEBRARIAN_TEST_DOCKER=true and a Docker daemon is running.
+skip_unless_real_docker <- function() {
   skip_on_cran()
   skip_if_not(
     identical(Sys.getenv("WEBRARIAN_TEST_DOCKER"), "true"),
     "set WEBRARIAN_TEST_DOCKER=true to run"
   )
   skip_if_not(identical(docker_status(), "running"), "Docker daemon not running")
+}
+
+test_that("the local-package example compiles with real Docker and installs its package", {
+  skip_unless_real_docker()
 
   root <- fs::path(withr::local_tempdir(), "local-package")
   suppressMessages(collection_example("local-package", dest = root))
@@ -22,15 +27,8 @@ test_that("the local-package example compiles with real Docker and installs its 
 })
 
 test_that("an online site installs its compiled package from the site's own repo/", {
-  skip_on_cran()
-  skip_if_not(
-    identical(Sys.getenv("WEBRARIAN_TEST_DOCKER"), "true"),
-    "set WEBRARIAN_TEST_DOCKER=true to run"
-  )
-  skip_if_not(identical(docker_status(), "running"), "Docker daemon not running")
-  skip_if_offline()
-  skip_if_not_installed("chromote")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  skip_unless_real_docker()
+  skip_unless_browser(online = TRUE)
 
   root <- fs::path(withr::local_tempdir(), "local-package")
   suppressMessages(collection_example("local-package", dest = root))
@@ -54,10 +52,7 @@ test_that("an online site installs its compiled package from the site's own repo
   expect_equal(wire$packages[["repo-url"]], "./repo")
   expect_null(wire$packages[["library-images"]])
 
-  port <- httpuv::randomPort()
-  server <- serve_dir_isolated(fs::path(root, "_site"), port)
-  withr::defer(stop_dir_server(server))
-  page <- local_browser_page(sprintf("http://127.0.0.1:%d/", port))
+  page <- local_browser_page(local_site_server(fs::path(root, "_site")))
   page$navigate()
   expect_true(
     page$wait_for(

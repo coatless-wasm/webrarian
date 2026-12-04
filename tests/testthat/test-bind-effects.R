@@ -22,7 +22,7 @@ effect_site <- function(settings = list(), files = list(), env = parent.frame())
     root = root,
     site = site,
     wire = read_site_config(site),
-    html = paste(readLines(fs::path(site, "index.html"), warn = FALSE), collapse = "\n")
+    html = read_text(fs::path(site, "index.html"))
   )
 }
 

@@ -14,18 +14,41 @@
 # `Cache-Control: immutable, no-cache`.
 
 # A minimal collection that builds with no download: the engine comes from the
-# webR CDN (build.bundle-engine: false).
+# webR CDN (build.bundle-engine: false). `...` goes to settings_set().
 local_built_site <- function(..., env = parent.frame()) {
-  proj <- withr::local_tempdir(.local_envir = env)
-  suppressMessages(catalog(proj))
-  settings <- c(list("build.bundle-engine" = FALSE), list(...))
-  suppressMessages(do.call(settings_set, c(list(proj), settings)))
+  proj <- local_collection(env = env)
+  if (...length() > 0L) {
+    suppressMessages(settings_set(proj, ...))
+  }
   suppressMessages(bind(proj))
   list(project = proj, site = fs::path(proj, "_site"))
 }
 
 read_index <- function(site) {
-  paste(readLines(fs::path(site, "index.html"), warn = FALSE), collapse = "\n")
+  read_text(fs::path(site, "index.html"))
+}
+
+# The sw.js of a site built with build.service-worker on.
+built_service_worker <- function() {
+  read_text(fs::path(local_built_site("build/service_worker" = TRUE)$site, "sw.js"))
+}
+
+# Writes a hand-written netlify.toml of the lines in `...` into `dir`, and returns its path.
+write_netlify_toml <- function(dir, ...) {
+  path <- fs::path(dir, "netlify.toml")
+  writeLines(c(...), path)
+  path
+}
+
+# A netlify.toml [[headers]] table in its [headers.values] form, setting `values` (header
+# name = value) for `path`.
+netlify_headers_table <- function(path, values) {
+  c(
+    "[[headers]]",
+    sprintf('  for = "%s"', path),
+    "  [headers.values]",
+    sprintf('    %s = "%s"', names(values), values)
+  )
 }
 
 # ---------------------------------------------------------------------------
@@ -170,15 +193,15 @@ test_that("_headers defers COOP/COEP to a hand-written netlify.toml that sets th
   # valid COOP token and would silently drop crossOriginIsolated, so when a
   # toml already owns the isolation headers, _headers must not restate them.
   proj <- local_collection()
-  writeLines(
-    c(
-      "[[headers]]",
-      '  for = "/*"',
-      "  [headers.values]",
-      '    Cross-Origin-Opener-Policy = "same-origin"',
-      '    Cross-Origin-Embedder-Policy = "require-corp"'
-    ),
-    fs::path(proj, "netlify.toml")
+  write_netlify_toml(
+    proj,
+    netlify_headers_table(
+      "/*",
+      c(
+        "Cross-Origin-Opener-Policy" = "same-origin",
+        "Cross-Origin-Embedder-Policy" = "require-corp"
+      )
+    )
   )
 
   suppressMessages(bind(proj))
@@ -199,7 +222,7 @@ test_that("the site directory alone carries COOP/COEP", {
   # drag-and-drop of the output directory alike: the site's own _headers.
   proj <- local_collection()
   suppressMessages(circulate_via_netlify(proj))
-  toml <- paste(readLines(fs::path(proj, "netlify.toml")), collapse = "\n")
+  toml <- read_text(fs::path(proj, "netlify.toml"))
   expect_false(grepl("Cross-Origin", toml, fixed = TRUE))
 
   suppressMessages(bind(proj))
@@ -291,14 +314,9 @@ test_that("a hand-written netlify.toml that sets only COOP keeps COEP in _header
   # All-or-nothing on COOP would drop COEP too, and the page would lose
   # crossOriginIsolated with nothing to say so.
   proj <- local_collection()
-  writeLines(
-    c(
-      "[[headers]]",
-      '  for = "/*"',
-      "  [headers.values]",
-      '    Cross-Origin-Opener-Policy = "same-origin"'
-    ),
-    fs::path(proj, "netlify.toml")
+  write_netlify_toml(
+    proj,
+    netlify_headers_table("/*", c("Cross-Origin-Opener-Policy" = "same-origin"))
   )
 
   suppressMessages(bind(proj))
@@ -307,7 +325,7 @@ test_that("a hand-written netlify.toml that sets only COOP keeps COEP in _header
   expect_equal(rules[["/*"]][["Cross-Origin-Embedder-Policy"]], "require-corp")
   expect_false("Cross-Origin-Opener-Policy" %in% names(rules[["/*"]]))
   expect_match(
-    paste(readLines(headers), collapse = "\n"),
+    read_text(headers),
     "#   Cross-Origin-Opener-Policy",
     fixed = TRUE
   )
@@ -317,13 +335,11 @@ test_that("a hand-written netlify.toml that sets only COEP keeps COOP and does n
   # Both files setting COEP would send `require-corp, require-corp`, which is
   # not a valid value.
   proj <- local_collection()
-  writeLines(
-    c(
-      "[[headers]]",
-      '  for = "/*"',
-      '  values = { Cross-Origin-Embedder-Policy = "require-corp" }'
-    ),
-    fs::path(proj, "netlify.toml")
+  write_netlify_toml(
+    proj,
+    "[[headers]]",
+    '  for = "/*"',
+    '  values = { Cross-Origin-Embedder-Policy = "require-corp" }'
   )
 
   suppressMessages(bind(proj))
@@ -339,25 +355,17 @@ test_that("the repository root's netlify.toml is read too", {
   proj <- local_collection(name = "site")
   base <- fs::path_dir(proj)
   fs::dir_create(fs::path(base, ".git"))
-  writeLines(
-    c(
-      "[[headers]]",
-      '  for = "/*"',
-      "  [headers.values]",
-      '    Cross-Origin-Opener-Policy = "same-origin"',
-      "",
-      "[[headers]]",
-      '  for = "/webr/*"',
-      "  [headers.values]",
-      '    Cache-Control = "public, max-age=600"'
-    ),
-    fs::path(base, "netlify.toml")
+  write_netlify_toml(
+    base,
+    netlify_headers_table("/*", c("Cross-Origin-Opener-Policy" = "same-origin")),
+    "",
+    netlify_headers_table("/webr/*", c("Cache-Control" = "public, max-age=600"))
   )
   expect_equal(as.character(repo_root(proj)), as.character(fs::path_real(base)))
   expect_length(netlify_tomls(proj), 1L)
 
   # The collection's own file is read as well.
-  writeLines(c("[build]", '  publish = "_site"'), fs::path(proj, "netlify.toml"))
+  write_netlify_toml(proj, "[build]", '  publish = "_site"')
   expect_length(netlify_tomls(proj), 2L)
 
   suppressMessages(bind(proj))
@@ -373,19 +381,19 @@ test_that("a mirror inside a git repository keeps COOP/COEP when the repository 
   # must not take its isolation headers away.
   base <- withr::local_tempdir()
   fs::dir_create(fs::path(base, ".git"))
-  writeLines(
-    c(
-      "[[headers]]",
-      '  for = "/*"',
-      "  [headers.values]",
-      '    Cross-Origin-Opener-Policy = "same-origin"',
-      '    Cross-Origin-Embedder-Policy = "require-corp"',
-      "",
-      "[[headers]]",
-      '  for = "/*.wasm"',
-      '  values = { Content-Type = "application/wasm" }'
+  write_netlify_toml(
+    base,
+    netlify_headers_table(
+      "/*",
+      c(
+        "Cross-Origin-Opener-Policy" = "same-origin",
+        "Cross-Origin-Embedder-Policy" = "require-corp"
+      )
     ),
-    fs::path(base, "netlify.toml")
+    "",
+    "[[headers]]",
+    '  for = "/*.wasm"',
+    '  values = { Content-Type = "application/wasm" }'
   )
 
   mirror <- fs::path(base, "webr-mirror")
@@ -410,29 +418,23 @@ test_that("repo_root() finds the nearest .git, a directory or a worktree's file"
     as.character(fs::path_real(fs::path(base, "a")))
   )
   # A collection at its repository's root has one netlify.toml to read.
-  writeLines(c("[build]", '  publish = "_site"'), fs::path(base, "a", "netlify.toml"))
+  write_netlify_toml(fs::path(base, "a"), "[build]", '  publish = "_site"')
   expect_length(netlify_tomls(fs::path(base, "a")), 1L)
 })
 
 test_that("a rule a hand-written netlify.toml duplicates is left out of _headers", {
   proj <- local_collection()
-  writeLines(
-    c(
-      "[build]",
-      '  publish = "_site"',
-      "",
-      "[[headers]]",
-      '  for = "/webr/*"',
-      "  [headers.values]",
-      '    Cache-Control = "public, max-age=600"',
-      "",
-      "[[headers]]",
-      '  for = "/exlibris-r.*"',
-      '  values = { X-Robots-Tag = "noindex" }'
-    ),
-    fs::path(proj, "netlify.toml")
+  toml <- write_netlify_toml(
+    proj,
+    "[build]",
+    '  publish = "_site"',
+    "",
+    netlify_headers_table("/webr/*", c("Cache-Control" = "public, max-age=600")),
+    "",
+    "[[headers]]",
+    '  for = "/exlibris-r.*"',
+    '  values = { X-Robots-Tag = "noindex" }'
   )
-  toml <- fs::path(proj, "netlify.toml")
   expect_setequal(names(netlify_header_blocks(toml)), c("/webr/*", "/exlibris-r.*"))
   expect_equal(netlify_duplicated_headers(toml), list("/webr/*" = "Cache-Control"))
 
@@ -445,21 +447,18 @@ test_that("a rule a hand-written netlify.toml duplicates is left out of _headers
   expect_equal(rules[["/exlibris-r.*"]][["Cache-Control"]], "public, max-age=31536000, immutable")
   # It sets no isolation header, so _headers keeps them.
   expect_equal(rules[["/*"]][["Cross-Origin-Opener-Policy"]], "same-origin")
-  expect_match(paste(readLines(headers), collapse = "\n"), "#   /webr/*", fixed = TRUE)
+  expect_match(read_text(headers), "#   /webr/*", fixed = TRUE)
 })
 
 # Netlify joins only a header both files set for a path, so _headers leaves out
 # that header and keeps the rest of the rule.
 test_that("a hand-written netlify.toml that sets one header of a rule leaves out only that header", {
   b <- build_with_glue("build.package-repo" = TRUE)
-  writeLines(
-    c("[[headers]]", '  for = "/repo/*"', "  [headers.values]", '    Cache-Control = "max-age=60"'),
-    fs::path(b$root, "netlify.toml")
+  toml <- write_netlify_toml(
+    b$root,
+    netlify_headers_table("/repo/*", c("Cache-Control" = "max-age=60"))
   )
-  expect_equal(
-    netlify_duplicated_headers(fs::path(b$root, "netlify.toml")),
-    list("/repo/*" = "Cache-Control")
-  )
+  expect_equal(netlify_duplicated_headers(toml), list("/repo/*" = "Cache-Control"))
 
   suppressMessages(bind(b$root))
   headers <- fs::path(b$site, "_headers")
@@ -467,7 +466,7 @@ test_that("a hand-written netlify.toml that sets one header of a rule leaves out
   expect_identical(rules[["/repo/*"]][["Access-Control-Allow-Origin"]], "*")
   expect_false("Cache-Control" %in% names(rules[["/repo/*"]]))
   expect_match(
-    paste(readLines(headers), collapse = "\n"),
+    read_text(headers),
     "#   /repo/*: Cache-Control",
     fixed = TRUE
   )
@@ -475,7 +474,7 @@ test_that("a hand-written netlify.toml that sets one header of a rule leaves out
 
 test_that("_headers keeps COOP/COEP when a hand-written netlify.toml does not set them", {
   proj <- local_collection()
-  writeLines(c("[build]", '  publish = "_site"'), fs::path(proj, "netlify.toml"))
+  write_netlify_toml(proj, "[build]", '  publish = "_site"')
   suppressMessages(bind(proj))
   rules <- parse_headers_file(fs::path(proj, "_site", "_headers"))
   expect_equal(rules[["/*"]][["Cross-Origin-Opener-Policy"]], "same-origin")
@@ -502,7 +501,7 @@ test_that("bind() registers no service worker by default and ships the retire wo
   # Visitors whose browser still runs a worker from an earlier build fetch
   # this on their next update check; it clears that worker's caches and
   # unregisters it.
-  js <- paste(readLines(fs::path(built$site, "sw.js"), warn = FALSE), collapse = "\n")
+  js <- read_text(fs::path(built$site, "sw.js"))
   expect_match(js, "self.registration.unregister()", fixed = TRUE)
   expect_match(js, "name.startsWith(CACHE_PREFIX)", fixed = TRUE)
   expect_false(grepl("respondWith", js, fixed = TRUE))
@@ -531,8 +530,7 @@ test_that("build: service-worker: true emits sw.js and registers it", {
 })
 
 test_that("the emitted worker has its build id substituted", {
-  built <- local_built_site("build/service_worker" = TRUE)
-  js <- paste(readLines(fs::path(built$site, "sw.js"), warn = FALSE), collapse = "\n")
+  js <- built_service_worker()
 
   expect_false(grepl("{{", js, fixed = TRUE))
   id <- sub('^.*const BUILD_ID = "([^"]+)".*$', "\\1", js)
@@ -540,10 +538,8 @@ test_that("the emitted worker has its build id substituted", {
 })
 
 test_that("a second bind() changes the cache name", {
-  proj <- withr::local_tempdir()
-  suppressMessages(catalog(proj))
-  suppressMessages(settings_set(proj, "build.bundle-engine" = FALSE))
-  settings_set(proj, "build/service_worker" = TRUE)
+  proj <- local_collection()
+  suppressMessages(settings_set(proj, "build/service_worker" = TRUE))
 
   build_id_of <- function() {
     suppressMessages(bind(proj))
@@ -568,14 +564,7 @@ test_that("the worker never synthesizes a Response", {
   # COOP/COEP, so replaying one for the document would silently disable
   # SharedArrayBuffer. Every reply must be the network response or a verbatim
   # Cache Storage replay.
-  js <- paste(
-    readLines(
-      local_built_site("build/service_worker" = TRUE)$site |>
-        fs::path("sw.js"),
-      warn = FALSE
-    ),
-    collapse = "\n"
-  )
+  js <- built_service_worker()
   code <- gsub("/\\*.*?\\*/", "", js) # strip block comments
   code <- gsub("(?m)//.*$", "", code, perl = TRUE) # strip line comments
 
@@ -586,14 +575,7 @@ test_that("the worker never synthesizes a Response", {
 })
 
 test_that("the worker scopes cache eviction to its own registration", {
-  js <- paste(
-    readLines(
-      local_built_site("build/service_worker" = TRUE)$site |>
-        fs::path("sw.js"),
-      warn = FALSE
-    ),
-    collapse = "\n"
-  )
+  js <- built_service_worker()
   # activate() may only delete caches belonging to this deployment, never a
   # sibling webrarian site sharing the origin.
   expect_match(js, "self.registration.scope", fixed = TRUE)
@@ -601,14 +583,7 @@ test_that("the worker scopes cache eviction to its own registration", {
 })
 
 test_that("the worker leaves user files and the config page on the network", {
-  js <- paste(
-    readLines(
-      local_built_site("build/service_worker" = TRUE)$site |>
-        fs::path("sw.js"),
-      warn = FALSE
-    ),
-    collapse = "\n"
-  )
+  js <- built_service_worker()
   # The body of `const <name> = [ ... \n];` - up to the array's own closing
   # line, not the first "]" (the patterns contain bracket expressions).
   list_body <- function(name) {
@@ -642,13 +617,7 @@ test_that("emit_service_worker() refuses to ship an unsubstituted template", {
 })
 
 test_that("a cache-first miss revalidates instead of copying the HTTP cache", {
-  js <- paste(
-    readLines(
-      fs::path(local_built_site("build/service_worker" = TRUE)$site, "sw.js"),
-      warn = FALSE
-    ),
-    collapse = "\n"
-  )
+  js <- built_service_worker()
   expect_match(js, 'fetch(request, { cache: "no-cache" })', fixed = TRUE)
   expect_false(grepl("offline reload", js, fixed = TRUE))
 })

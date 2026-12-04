@@ -1,13 +1,17 @@
 # Facts the documentation states are read from the package, not typed in
 # (every doc named an exlibris tag that was no longer vendored).
 
+# The ecosystem article's R chunks whose label is pin.
+pin_chunks <- function() {
+  Filter(
+    function(b) any(grepl("^#\\| label: pin$", b$lines)),
+    fenced_blocks("vignettes/ecosystem.qmd", "r")
+  )
+}
+
 test_that("the pin chunk falls back to the source tree when the package is not installed", {
   skip_if_no_source_tree()
-  chunk <- Filter(
-    function(b) identical(b$lang, "r") && any(grepl("^#\\| label: pin$", b$lines)),
-    fenced_blocks("vignettes/ecosystem.qmd")
-  )[[1]]$lines
-  code <- paste(chunk, collapse = "\n")
+  code <- paste(pin_chunks()[[1]]$lines, collapse = "\n")
   expect_match(
     code,
     'if (!nzchar(prov)) prov <- file.path("..", "inst", "viewer", "PROVENANCE.json")',
@@ -18,10 +22,7 @@ test_that("the pin chunk falls back to the source tree when the package is not i
 
 test_that("the ecosystem article reads the exlibris pin from PROVENANCE.json", {
   skip_if_no_source_tree()
-  chunks <- Filter(
-    function(b) identical(b$lang, "r") && any(grepl("^#\\| label: pin$", b$lines)),
-    fenced_blocks("vignettes/ecosystem.qmd")
-  )
+  chunks <- pin_chunks()
   expect_length(chunks, 1L)
   env <- new.env()
   eval(parse(text = chunks[[1]]$lines), envir = env)
@@ -29,7 +30,7 @@ test_that("the ecosystem article reads the exlibris pin from PROVENANCE.json", {
   expect_identical(env$pin$exlibrisCommit, provenance$exlibrisCommit)
   expect_true(nzchar(env$pin$webrClientVersion))
 
-  text <- paste(readLines(repo_path("vignettes", "ecosystem.qmd"), warn = FALSE), collapse = "\n")
+  text <- read_text(repo_path("vignettes", "ecosystem.qmd"))
   for (field in c("pin$exlibrisRef", "pin_commit", "pin$webrClientVersion")) {
     expect_match(text, paste0("`r ", field, "`"), fixed = TRUE)
   }
@@ -37,11 +38,7 @@ test_that("the ecosystem article reads the exlibris pin from PROVENANCE.json", {
 
 test_that("the ecosystem article presents pyodidarian as the Python counterpart, released separately", {
   skip_if_no_source_tree()
-  text <- gsub(
-    "\\s+",
-    " ",
-    paste(readLines(repo_path("vignettes", "ecosystem.qmd"), warn = FALSE), collapse = "\n")
-  )
+  text <- doc_text("vignettes", "ecosystem.qmd")
   expect_match(
     text,
     "**pyodidarian**, released separately, does for Python and Pyodide",
@@ -55,12 +52,12 @@ test_that("the ecosystem article presents pyodidarian as the Python counterpart,
 test_that("no documentation links to the unreleased exlibris or pyodidarian", {
   skip_if_no_source_tree()
   for (file in c(doc_sources(), "README.md")) {
-    text <- paste(readLines(repo_path(file), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    text <- read_text(repo_path(file))
     expect_false(grepl("github\\.com/coatless-wasm/(exlibris|pyodidarian)", text), info = file)
     expect_false(grepl("pypi.org", text, fixed = TRUE), info = file)
     expect_false(grepl("pip install pyodidarian", text, fixed = TRUE), info = file)
   }
-  readme <- gsub("\\s+", " ", paste(prose_lines("README.qmd"), collapse = " "))
+  readme <- prose_text("README.qmd")
   expect_match(readme, "pyodidarian, the Python counterpart, is released separately", fixed = TRUE)
 })
 
@@ -71,11 +68,7 @@ test_that("no documentation links to the unreleased exlibris or pyodidarian", {
 # [R] note in the API table.
 test_that("the ecosystem article lists where webrarian's API differs from pyodidarian's", {
   skip_if_no_source_tree()
-  text <- gsub(
-    "\\s+",
-    " ",
-    paste(readLines(repo_path("vignettes", "ecosystem.qmd"), warn = FALSE), collapse = "\n")
-  )
+  text <- doc_text("vignettes", "ecosystem.qmd")
   differences <- c(
     "`upgrade`",
     "`favicon`",
@@ -96,35 +89,32 @@ test_that("the ecosystem article lists where webrarian's API differs from pyodid
 # later change to either the code or the article shows here.
 test_that("the ecosystem article's API differences match the functions", {
   skip_if_no_source_tree()
-  text <- gsub(
-    "\\s+",
-    " ",
-    paste(readLines(repo_path("vignettes", "ecosystem.qmd"), warn = FALSE), collapse = "\n")
-  )
+  text <- doc_text("vignettes", "ecosystem.qmd")
 
   # diagnose_collection() files problems through its local report(level, area,
   # message); the areas are the literal second arguments of those calls.
-  areas <- character()
+  found <- new.env()
+  found$areas <- character()
   walk <- function(e) {
     if (!is.call(e)) {
       return(invisible())
     }
     if (identical(e[[1]], quote(report)) && length(e) >= 3L && is.character(e[[3]])) {
-      areas <<- c(areas, e[[3]])
+      found$areas <- c(found$areas, e[[3]])
     }
     for (i in seq_along(e)) {
       if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
     }
   }
   walk(body(diagnose_collection))
-  expect_true(length(areas) > 0L)
+  expect_true(length(found$areas) > 0L)
   bullet <- regmatches(text, regexpr("- `diagnose_collection\\(\\)` [^.]*\\.", text))
   expect_length(bullet, 1L)
   named <- character()
   if (length(bullet) == 1L) {
     named <- gsub('`"|"`', "", regmatches(bullet, gregexpr('`"[a-z]+"`', bullet))[[1]])
   }
-  expect_setequal(named, unique(areas))
+  expect_setequal(named, unique(found$areas))
 
   # collection_mirror() ends by returning its dest, invisibly.
   last <- utils::tail(as.list(body(collection_mirror)), 1L)[[1]]
@@ -142,7 +132,7 @@ test_that("no documentation names an exlibris tag or commit by hand", {
     if (!file.exists(repo_path(file))) {
       next
     }
-    text <- paste(readLines(repo_path(file), warn = FALSE), collapse = "\n")
+    text <- read_text(repo_path(file))
     expect_false(grepl("vendored-20[0-9]{2}-", text), info = file)
     expect_false(grepl("\\b[0-9a-f]{40}\\b", text), info = file)
   }
@@ -162,7 +152,8 @@ eval_on_pattern <- "(?i)\\beval\\s*[:=]\\s*(!expr\\s+)?(true|t|yes|on)\\b"
 # chunk after it on.
 opts_eval_not_false <- function(lines) {
   exprs <- tryCatch(parse(text = lines, keep.source = FALSE), error = function(e) expression())
-  found <- 0L
+  found <- new.env()
+  found$n <- 0L
   walk <- function(e) {
     if (!is.call(e)) {
       return(invisible())
@@ -170,7 +161,7 @@ opts_eval_not_false <- function(lines) {
     if (grepl("opts_chunk\\$set$", paste(deparse(e[[1]]), collapse = ""))) {
       value <- as.list(e)[["eval"]]
       if (!is.null(value) && !identical(value, FALSE) && !identical(value, quote(F))) {
-        found <<- found + 1L
+        found$n <- found$n + 1L
       }
     }
     for (i in seq_along(e)) {
@@ -180,7 +171,7 @@ opts_eval_not_false <- function(lines) {
   for (e in exprs) {
     walk(e)
   }
-  found
+  found$n
 }
 
 # The two detectors above catch what they must and nothing else, so the test
@@ -222,7 +213,7 @@ test_that("vignettes evaluate nothing but the ecosystem article's provenance chu
       front <- text[seq_len(end + 1L)]
       expect_false(any(grepl(eval_on_pattern, front, perl = TRUE)), info = paste(f, "front matter"))
     }
-    r_blocks <- Filter(function(b) identical(b$lang, "r"), fenced_blocks(file))
+    r_blocks <- fenced_blocks(file, "r")
     if (length(r_blocks) > 0L) {
       expect_true(any(grepl("eval = FALSE", text, fixed = TRUE)), info = f)
     }
@@ -258,7 +249,7 @@ test_that("the when-to-use article compares webrarian with the other webR tools"
   skip_if_no_source_tree()
   path <- repo_path("vignettes", "when-to-use.qmd")
   expect_true(file.exists(path))
-  text <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  text <- read_text(path)
   for (url in c(
     "https://posit-dev.github.io/r-shinylive/",
     "https://r-wasm.github.io/quarto-live/",
@@ -326,7 +317,7 @@ old_keys <- c(
 test_that("no documentation repeats a claim known to be false", {
   skip_if_no_source_tree()
   for (file in doc_sources()) {
-    text <- paste(readLines(repo_path(file), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    text <- read_text(repo_path(file))
     for (phrase in stale_phrases) {
       expect_false(grepl(phrase, text, fixed = TRUE), info = paste(file, phrase))
     }
@@ -341,7 +332,7 @@ test_that("the documentation names only webR versions this webrarian offers", {
   offered <- vapply(webr_versions_table()$versions, `[[`, character(1), "version")
   pattern <- "(webR |webr:v|webr/v|webr_version = \"|version: \")[0-9]+\\.[0-9]+\\.[0-9]+"
   for (file in doc_sources()) {
-    text <- paste(readLines(repo_path(file), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    text <- read_text(repo_path(file))
     found <- regmatches(text, gregexpr(pattern, text))[[1]]
     versions <- sub("^.*?([0-9]+\\.[0-9]+\\.[0-9]+)$", "\\1", found)
     expect_identical(setdiff(versions, offered), character(), info = file)
@@ -364,7 +355,7 @@ test_that("files the documentation names in inst/viewer exist", {
     if (!file.exists(repo_path(file))) {
       next
     }
-    text <- paste(readLines(repo_path(file), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    text <- read_text(repo_path(file))
     for (name in viewer_files_named(text)) {
       expect_true(
         file.exists(repo_path("inst", "viewer", name)),

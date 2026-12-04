@@ -86,10 +86,7 @@ test_that("NEWS.md says the API is experimental, as the README's badge does", {
   expect_match(text, "The API is experimental before 1.0", fixed = TRUE)
   expect_match(text, "deprecation warnings where practical", fixed = TRUE)
   expect_false(grepl("API is stable", text, ignore.case = TRUE))
-  readme <- paste(
-    readLines(repo_path("README.qmd"), warn = FALSE, encoding = "UTF-8"),
-    collapse = "\n"
-  )
+  readme <- read_text(repo_path("README.qmd"))
   expect_match(readme, "lifecycle-experimental", fixed = TRUE)
   expect_false(grepl("lifecycle-stable", readme, fixed = TRUE))
 })

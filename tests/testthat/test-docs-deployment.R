@@ -2,11 +2,6 @@
 # (the rule shared with pyodidarian: "_headers" is the only source of the isolation
 # headers and the cache rules, and LICENSES/ uses names both tools share).
 
-deployment_text <- function() {
-  lines <- readLines(repo_path("vignettes", "deployment.qmd"), warn = FALSE, encoding = "UTF-8")
-  gsub("\\s+", " ", paste(lines, collapse = " "))
-}
-
 test_that("the generated netlify.toml carries no headers, as the article says", {
   skip_if_no_source_tree()
   root <- local_collection()
@@ -15,7 +10,7 @@ test_that("the generated netlify.toml carries no headers, as the article says", 
   toml <- readLines(written[fs::path_file(written) == "netlify.toml"], warn = FALSE)
   expect_false(any(grepl("[[headers]]", toml, fixed = TRUE)))
   expect_true(any(grepl("^\\s*publish\\s*=", toml)))
-  text <- deployment_text()
+  text <- doc_text("vignettes", "deployment.qmd")
   expect_match(
     text,
     "`netlify.toml` tells Netlify to publish `_site/` and sets no headers",
@@ -26,7 +21,7 @@ test_that("the generated netlify.toml carries no headers, as the article says", 
 
 test_that("the article names the LICENSES/ files every site carries", {
   skip_if_no_source_tree()
-  text <- deployment_text()
+  text <- doc_text("vignettes", "deployment.qmd")
   for (f in c(
     "index.html",
     "exlibris.md",

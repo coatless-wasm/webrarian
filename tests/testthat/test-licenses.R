@@ -2,8 +2,6 @@
 # and where the source is.
 
 licenses_of <- function(root) fs::path(root, "_site", "LICENSES")
-read_md <- function(path) paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
-
 # The default site is online (build.offline: false) and still
 # carries its engine and packages (build.bundle-engine: true).
 test_that("the default online site carries the engine's GPL notice and lists its bundled packages", {
@@ -27,7 +25,7 @@ test_that("the default online site carries the engine's GPL notice and lists its
     c("webrarian.md", "exlibris.md", "THIRD-PARTY-r.md", "webR.md", "PACKAGES.md", "index.html")
   )
 
-  own <- read_md(fs::path(lic, "webrarian.md"))
+  own <- read_text(fs::path(lic, "webrarian.md"))
   expect_match(
     own,
     "Additional permission under GNU AGPL version 3 section 7 (output exception)",
@@ -41,7 +39,7 @@ test_that("the default online site carries the engine's GPL notice and lists its
   )
 
   prov <- jsonlite::read_json(system.file("viewer", "PROVENANCE.json", package = "webrarian"))
-  exlibris <- read_md(fs::path(lic, "exlibris.md"))
+  exlibris <- read_text(fs::path(lic, "exlibris.md"))
   expect_match(
     exlibris,
     sprintf("https://github.com/coatless-wasm/exlibris/tree/%s", prov$exlibrisCommit),
@@ -69,19 +67,19 @@ test_that("the default online site carries the engine's GPL notice and lists its
     readLines(system.file("viewer", "THIRD-PARTY.md", package = "webrarian"), encoding = "UTF-8")
   )
   expect_match(
-    read_md(fs::path(lic, "THIRD-PARTY-r.md")),
+    read_text(fs::path(lic, "THIRD-PARTY-r.md")),
     "## Code nested inside bundled packages",
     fixed = TRUE
   )
 
-  webr <- read_md(fs::path(lic, "webR.md"))
+  webr <- read_text(fs::path(lic, "webR.md"))
   expect_match(webr, "`webr/v0.6.0/`", fixed = TRUE)
   expect_match(webr, "https://github.com/r-wasm/webr/tree/v0.6.0", fixed = TRUE)
   expect_match(webr, "https://cran.r-project.org/src/base/R-4/R-4.6.0.tar.gz", fixed = TRUE)
   expect_match(webr, "GNU GENERAL PUBLIC LICENSE", fixed = TRUE)
   expect_match(webr, sprintf("`webr` %s", prov$webrClientVersion), fixed = TRUE)
 
-  pkgs <- read_md(fs::path(lic, "PACKAGES.md"))
+  pkgs <- read_text(fs::path(lic, "PACKAGES.md"))
   # The default site carries its packages in the library image alone.
   expect_match(
     pkgs,
@@ -101,7 +99,7 @@ test_that("the default online site carries the engine's GPL notice and lists its
   expect_match(pkgs, "### GPL-2", fixed = TRUE)
   expect_match(pkgs, "### GPL-3", fixed = TRUE)
 
-  index <- read_md(fs::path(lic, "index.html"))
+  index <- read_text(fs::path(lic, "index.html"))
   for (f in c("webrarian.md", "exlibris.md", "THIRD-PARTY-r.md", "webR.md", "PACKAGES.md")) {
     expect_match(index, sprintf('href="%s"', f), fixed = TRUE)
   }
@@ -112,12 +110,12 @@ test_that("a site that loads its engine from the CDN says so and carries no GPL 
   root <- local_collection() # build.bundle-engine: false
   suppressMessages(settings_set(root, "packages.prebuilt" = list("glue")))
   suppressMessages(bind(root))
-  webr <- read_md(fs::path(licenses_of(root), "webR.md"))
+  webr <- read_text(fs::path(licenses_of(root), "webR.md"))
   expect_match(webr, "is not part of this site", fixed = TRUE)
   expect_match(webr, "https://webr.r-wasm.org/v0.6.0/", fixed = TRUE)
   expect_false(grepl("GNU GENERAL PUBLIC LICENSE", webr, fixed = TRUE))
 
-  pkgs <- read_md(fs::path(licenses_of(root), "PACKAGES.md"))
+  pkgs <- read_text(fs::path(licenses_of(root), "PACKAGES.md"))
   expect_match(pkgs, "This site bundles no R packages.", fixed = TRUE)
   expect_match(
     pkgs,
@@ -141,7 +139,7 @@ test_that("a GitHub package from a mono-repo gets its own source link", {
     "packages.github" = list("someone/tools-mono/pkgs/praise@v2", "other/unrelated")
   ))
   suppressMessages(bind(root))
-  pkgs <- read_md(fs::path(licenses_of(root), "PACKAGES.md"))
+  pkgs <- read_text(fs::path(licenses_of(root), "PACKAGES.md"))
   expect_match(
     pkgs,
     "| praise | 1.0.0.9000 | MIT + file LICENSE | <https://github.com/someone/tools-mono/tree/v2/pkgs/praise> |",
@@ -152,15 +150,9 @@ test_that("a GitHub package from a mono-repo gets its own source link", {
 test_that("a local package is named as the collection's own directory", {
   local_fake_docker("ok")
   root <- local_collection()
-  pkg <- fs::path(root, "pkgs", "demotools")
-  fs::dir_create(pkg)
-  writeLines(
-    c("Package: demotools", "Version: 0.1.0", "License: MIT"),
-    fs::path(pkg, "DESCRIPTION")
-  )
-  suppressMessages(settings_set(root, "packages.local" = list("pkgs/demotools")))
+  add_local_package(root, License = "MIT")
   suppressMessages(expect_no_message(bind(root), class = "webrarian_message_gpl_local"))
-  pkgs <- read_md(fs::path(licenses_of(root), "PACKAGES.md"))
+  pkgs <- read_text(fs::path(licenses_of(root), "PACKAGES.md"))
   expect_match(
     pkgs,
     "| demotools | 0.1.0 | MIT | local package `pkgs/demotools` in the collection |",
@@ -173,19 +165,13 @@ test_that("a local package is named as the collection's own directory", {
 test_that("a GPL local package draws a reminder that whoever publishes the site must offer its source", {
   local_fake_docker("ok")
   root <- local_collection()
-  pkg <- fs::path(root, "pkgs", "gpldemo")
-  fs::dir_create(pkg)
-  writeLines(
-    c("Package: gpldemo", "Version: 0.1.0", "License: GPL-3"),
-    fs::path(pkg, "DESCRIPTION")
-  )
-  suppressMessages(settings_set(root, "packages.local" = list("pkgs/gpldemo")))
+  add_local_package(root, "gpldemo", License = "GPL-3")
   suppressMessages(expect_message(
     bind(root),
     "gpldemo",
     class = "webrarian_message_gpl_local"
   ))
-  pkgs <- read_md(fs::path(licenses_of(root), "PACKAGES.md"))
+  pkgs <- read_text(fs::path(licenses_of(root), "PACKAGES.md"))
   expect_match(
     pkgs,
     "| gpldemo | 0.1.0 | GPL-3 | local package `pkgs/gpldemo` in the collection |",
@@ -217,7 +203,7 @@ test_that("an untested webR patch still gets a webR.md", {
   root <- local_collection(bundle_engine = TRUE)
   suppressMessages(settings_set(root, "webr.version" = "0.6.1"))
   expect_warning(suppressMessages(bind(root)), "not been tested")
-  webr <- read_md(fs::path(licenses_of(root), "webR.md"))
+  webr <- read_text(fs::path(licenses_of(root), "webR.md"))
   expect_match(webr, "webR 0.6.1 (R 4.6.x)", fixed = TRUE)
   expect_match(webr, "<https://cran.r-project.org/src/base/>", fixed = TRUE)
 })
@@ -241,11 +227,11 @@ test_that("_headers revalidates LICENSES/ and serves its notes as text", {
 
   root <- local_collection()
   suppressMessages(bind(root))
-  headers <- read_md(fs::path(root, "_site", "_headers"))
+  headers <- read_text(fs::path(root, "_site", "_headers"))
   expect_match(headers, "/LICENSES/*.md", fixed = TRUE)
   # _headers is the only source of cache rules (decision 6): a generated
   # netlify.toml sets none.
-  toml <- read_md(suppressMessages(circulate_via_netlify(root))[[1]])
+  toml <- read_text(suppressMessages(circulate_via_netlify(root))[[1]])
   expect_false(grepl("LICENSES", toml, fixed = TRUE))
   expect_false(grepl("[[headers]]", toml, fixed = TRUE))
 })

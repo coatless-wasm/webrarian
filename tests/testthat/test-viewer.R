@@ -29,26 +29,6 @@ fake_site <- function(files = character()) {
   )
 }
 
-# Extract the raw JSON text of the inline window.__VIEWER_CONFIG__ script
-# from a rendered index.html. Non-greedy up to the *first* "</script>" after
-# the anchor - which is exactly what a real <script> tag parser does, so
-# this also doubles as the "does a raw </script> truncate the tag early"
-# probe: if projectName's escaping ever regressed, this capture would stop
-# mid-JSON and the parse below would fail loudly.
-extract_viewer_config_json <- function(html) {
-  m <- regmatches(
-    html,
-    regexpr("<script>window\\.__VIEWER_CONFIG__ = (.*?);</script>", html, perl = TRUE)
-  )
-  expect_length(m, 1)
-  sub("^<script>window\\.__VIEWER_CONFIG__ = (.*);</script>$", "\\1", m)
-}
-
-# Parsed back into an R list.
-extract_viewer_config <- function(html) {
-  jsonlite::fromJSON(extract_viewer_config_json(html), simplifyVector = FALSE)
-}
-
 test_that("emit_viewer copies the vendored viewer and injects the config inline", {
   dir <- withr::local_tempdir()
   suppressMessages(emit_viewer(fake_config(), dir, root = dir, site = fake_site()))
@@ -59,7 +39,7 @@ test_that("emit_viewer copies the vendored viewer and injects the config inline"
   # No runtime config fetch: the JSON contract is dropped entirely.
   expect_false(file.exists(file.path(dir, "webrarian-config.json")))
 
-  html <- paste(readLines(file.path(dir, "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(file.path(dir, "index.html"))
 
   # The site title is patched into the copied index.html
   expect_match(html, "<title>Demo</title>", fixed = TRUE)
@@ -100,7 +80,7 @@ test_that("a </script> in project-name does not break out of the inline <script>
     )
   )
 
-  html <- paste(readLines(file.path(dir, "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(file.path(dir, "index.html"))
 
   # jsonlite escapes "/" so the raw byte sequence "</script>" never appears
   # inside the config JSON itself - only as the tag's own closing delimiter.
@@ -121,7 +101,7 @@ test_that("a </script> in project-name does not break out of the inline <script>
 test_that("emit_viewer injects the loading-dismiss observer before the module script", {
   dir <- withr::local_tempdir()
   suppressMessages(emit_viewer(fake_config(), dir, root = dir, site = fake_site()))
-  html <- paste(readLines(file.path(dir, "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(file.path(dir, "index.html"))
 
   expect_match(html, "webrarian-loading") # branded splash still present
   expect_match(html, "MutationObserver") # dismiss observer present
@@ -135,7 +115,7 @@ test_that("emit_viewer injects the loading-dismiss observer before the module sc
 test_that("emit_viewer carries the share-links mode and never the old override global", {
   dir <- withr::local_tempdir()
   suppressMessages(emit_viewer(fake_config(), dir, root = dir, site = fake_site()))
-  html <- paste(readLines(file.path(dir, "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(file.path(dir, "index.html"))
   expect_equal(extract_viewer_config(html)[["share-links"]], "open")
   expect_false(grepl("__VIEWER_ALLOW_URL_OVERRIDE__", html, fixed = TRUE))
 })
@@ -145,7 +125,7 @@ test_that("repl$share_links = 'off' reaches the page", {
   cfg <- fake_config()
   cfg$repl$share_links <- "off"
   suppressMessages(emit_viewer(cfg, dir, root = dir, site = fake_site()))
-  html <- paste(readLines(file.path(dir, "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(file.path(dir, "index.html"))
   expect_equal(extract_viewer_config(html)[["share-links"]], "off")
 })
 

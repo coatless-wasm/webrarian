@@ -6,7 +6,7 @@ community_file <- function(name) {
   skip_if_not(dir.exists(dir), ".github/ is not in this tree")
   path <- file.path(dir, name)
   expect_true(file.exists(path), info = name)
-  paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  read_text(path)
 }
 
 maintainer_email <- function() {

@@ -2,19 +2,14 @@
 # the demo, reference and license facts, and README.md is rendered from
 # README.qmd.
 
-# The README's prose, on one line.
-readme_prose <- function(file = "README.qmd") {
-  gsub("\\s+", " ", paste(prose_lines(file), collapse = " "))
-}
-
-# The package is on GitHub only until it reaches r-universe or CRAN.
+# The package is on GitHub only until it reaches CRAN.
 test_that("the README installs from GitHub", {
   skip_if_no_source_tree()
-  blocks <- Filter(function(b) identical(b$lang, "r"), fenced_blocks("README.qmd"))
+  blocks <- fenced_blocks("README.qmd", "r")
   code <- unlist(lapply(blocks, `[[`, "lines"))
   expect_true(any(grepl('pak::pak("coatless-wasm/webrarian")', code, fixed = TRUE)))
   expect_false(any(grepl("install.packages(", code, fixed = TRUE)))
-  text <- readme_prose()
+  text <- prose_text("README.qmd")
   expect_match(text, 'remotes::install_github("coatless-wasm/webrarian")', fixed = TRUE)
   expect_false(grepl("r-universe.dev", text, fixed = TRUE))
 })
@@ -22,11 +17,7 @@ test_that("the README installs from GitHub", {
 test_that("the README links the reference and states the license terms", {
   skip_if_no_source_tree()
   for (file in c("README.qmd", "README.md")) {
-    text <- gsub(
-      "\\s+",
-      " ",
-      paste(readLines(repo_path(file), warn = FALSE, encoding = "UTF-8"), collapse = " ")
-    )
+    text <- doc_text(file)
     expect_match(
       text,
       "https://coatless-wasm.github.io/webrarian/reference/",
@@ -38,7 +29,7 @@ test_that("the README links the reference and states the license terms", {
     expect_match(text, "/blob/main/inst/viewer/THIRD-PARTY.md)", fixed = TRUE, info = file)
   }
   expect_match(
-    readme_prose(),
+    prose_text("README.qmd"),
     "the sites and mirrors webrarian generates are yours to license",
     fixed = TRUE
   )
@@ -91,10 +82,7 @@ test_that("README.md is rendered from README.qmd", {
 # declares "Development Status :: 3 - Alpha" and says so in its README.
 test_that("the README's lifecycle badge says the API is experimental, as NEWS does", {
   skip_if_no_source_tree()
-  text <- paste(
-    readLines(repo_path("README.qmd"), warn = FALSE, encoding = "UTF-8"),
-    collapse = "\n"
-  )
+  text <- read_text(repo_path("README.qmd"))
   expect_match(text, "lifecycle-experimental", fixed = TRUE)
   expect_false(grepl("lifecycle-stable", text, fixed = TRUE))
 })
@@ -103,7 +91,7 @@ test_that("the README's lifecycle badge says the API is experimental, as NEWS do
 # sentence each for files and deployment.
 test_that("the README's quick start catalogs, adds a package, binds and previews", {
   skip_if_no_source_tree()
-  blocks <- Filter(function(b) identical(b$lang, "r"), fenced_blocks("README.qmd"))
+  blocks <- fenced_blocks("README.qmd", "r")
   quick <- Filter(function(b) any(b$lines == "#| label: quick-start"), blocks)
   expect_length(quick, 1L)
   code <- setdiff(quick[[1]]$lines, "#| label: quick-start")
@@ -117,7 +105,7 @@ test_that("the README's quick start catalogs, adds a package, binds and previews
       'reading_room("my-site")'
     )
   )
-  text <- readme_prose()
+  text <- prose_text("README.qmd")
   expect_match(text, "`acquire_file()`", fixed = TRUE)
   expect_match(text, "`circulate_via_github()`", fixed = TRUE)
   code <- unlist(lapply(blocks, `[[`, "lines"))
@@ -128,7 +116,7 @@ test_that("the README's quick start catalogs, adds a package, binds and previews
 # "Shared API alignment"), and collection_example() takes the directory name.
 test_that("the README names the shipped examples", {
   skip_if_no_source_tree()
-  text <- gsub("\\s+", " ", paste(prose_lines("README.qmd"), collapse = " "))
+  text <- prose_text("README.qmd")
   sentence <- regmatches(text, regexpr("The examples are [^.]*\\.", text))
   expect_length(sentence, 1L)
   named <- gsub("[`\"]", "", unlist(regmatches(sentence, gregexpr("`\"[a-z-]+\"`", sentence))))
@@ -137,10 +125,7 @@ test_that("the README names the shipped examples", {
 
 # The alt text of the README's hero image (the <img class="wr-hero"> tag).
 readme_hero_alt <- function() {
-  text <- paste(
-    readLines(repo_path("README.qmd"), warn = FALSE, encoding = "UTF-8"),
-    collapse = "\n"
-  )
+  text <- read_text(repo_path("README.qmd"))
   m <- regmatches(text, regexec('<img class="wr-hero"[^>]*? alt="([^"]*)"', text, perl = TRUE))[[1]]
   if (length(m) == 0L) NA_character_ else m[[2]]
 }
@@ -197,7 +182,7 @@ test_that("the README heading carries the animated hex logo, and only the home p
   for (name in c("logo.svg", "webrarian-logo-dark-animated.svg")) {
     expect_true(any(grepl("@keyframes", figure(name), fixed = TRUE)), info = name)
   }
-  css <- paste(readLines(repo_path("pkgdown", "extra.css"), warn = FALSE), collapse = "\n")
+  css <- read_text(repo_path("pkgdown", "extra.css"))
   expect_match(
     css,
     '[data-bs-theme="dark"] img.logo {\n  content: url("reference/figures/webrarian-logo-dark-animated.svg");',

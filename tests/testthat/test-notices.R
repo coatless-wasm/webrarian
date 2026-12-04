@@ -2,9 +2,6 @@
 # and tools/vendor-exlibris.sh regenerates them from it.
 
 viewer_file <- function(name) system.file("viewer", name, package = "webrarian")
-read_text <- function(path) {
-  paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
-}
 prov <- function() jsonlite::read_json(viewer_file("PROVENANCE.json"))
 
 # The part of THIRD-PARTY.md webrarian writes; exlibris's own notices follow.
@@ -147,7 +144,7 @@ test_that("CI's vendor-check builds the exlibris commit PROVENANCE.json pins, no
   # It vendors the dist/ it just built, and says so: --from-dist means the same
   # in pyodidarian's script, where the bare form builds a pinned ref instead.
   expect_match(vendor[[1]]$run, "--from-dist", fixed = TRUE)
-  text <- paste(readLines(wf_path, warn = FALSE), collapse = "\n")
+  text <- read_text(wf_path)
   expect_false(grepl("vendored-2026-08-02|37e1595", text))
 })
 

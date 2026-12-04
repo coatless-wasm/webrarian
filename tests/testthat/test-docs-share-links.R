@@ -4,7 +4,7 @@
 test_that("?bind documents what share links may do", {
   rd <- repo_path("man", "bind.Rd")
   skip_if_not(file.exists(rd), "man/ is not in this tree")
-  text <- paste(readLines(rd, warn = FALSE), collapse = "\n")
+  text <- read_text(rd)
   expect_match(text, "\\section{Share links}", fixed = TRUE)
   expect_match(text, "repl.share-links", fixed = TRUE)
   for (mode in c("\"open\"", "\"fixed\"", "\"off\"")) {
@@ -20,9 +20,9 @@ test_that("?bind documents what share links may do", {
 
 test_that("the CSS variables the customization article sets are the ones branding writes", {
   skip_if_no_source_tree()
-  article <- readLines(repo_path("vignettes", "customization.qmd"), warn = FALSE)
+  article <- doc_text("vignettes", "customization.qmd")
   css <- unlist(lapply(
-    Filter(function(b) identical(b$lang, "css"), fenced_blocks("vignettes/customization.qmd")),
+    fenced_blocks("vignettes/customization.qmd", "css"),
     `[[`,
     "lines"
   ))
@@ -42,13 +42,10 @@ test_that("the CSS variables the customization article sets are the ones brandin
   for (v in documented) {
     expect_match(written, paste0(v, ":"), fixed = TRUE, info = v)
   }
+  html_r <- read_text(repo_path("R", "html.R"))
   for (hook in c("#webrarian-loading", ".webrarian-spinner")) {
-    expect_true(any(grepl(hook, article, fixed = TRUE)), info = hook)
-    expect_match(
-      paste(readLines(repo_path("R", "html.R"), warn = FALSE), collapse = "\n"),
-      sub("^[#.]", "", hook),
-      fixed = TRUE
-    )
+    expect_true(grepl(hook, article, fixed = TRUE), info = hook)
+    expect_match(html_r, sub("^[#.]", "", hook), fixed = TRUE)
   }
 })
 
@@ -57,8 +54,7 @@ test_that("the CSS variables the customization article sets are the ones brandin
 # brand_css_variables() writes it.
 test_that("the article's dark-mode rule for brand palettes is the one branding writes", {
   skip_if_no_source_tree()
-  lines <- readLines(repo_path("vignettes", "customization.qmd"), warn = FALSE, encoding = "UTF-8")
-  text <- gsub("\\s+", " ", paste(lines, collapse = " "))
+  text <- doc_text("vignettes", "customization.qmd")
   expect_match(text, "apply in light mode only", fixed = TRUE)
   expect_match(text, "the whole palette applies in both modes", fixed = TRUE)
   css <- function(color) {
@@ -75,14 +71,7 @@ test_that("the article's dark-mode rule for brand palettes is the one branding w
 # an author must now do, and what the choice does not reach.
 test_that("the docs say how custom CSS and the loading screen meet the Settings gear", {
   skip_if_no_source_tree()
-  squash <- function(...) {
-    gsub(
-      "\\s+",
-      " ",
-      paste(readLines(repo_path(...), warn = FALSE, encoding = "UTF-8"), collapse = " ")
-    )
-  }
-  article <- squash("vignettes", "customization.qmd")
+  article <- doc_text("vignettes", "customization.qmd")
   # A dark palette written in custom CSS is one palette: the site must be pinned.
   expect_match(article, "pin the site with `ui.theme: dark`", fixed = TRUE)
   # When the loading screen follows the scheme, and when it stays as drawn.
@@ -92,7 +81,7 @@ test_that("the docs say how custom CSS and the loading screen meet the Settings 
     "a logo with `light` and `dark` variants shows each in its scheme",
     fixed = TRUE
   )
-  news <- squash("NEWS.md")
+  news <- doc_text("NEWS.md")
   expect_match(news, "keep following the visitor's system", fixed = TRUE)
   expect_match(
     news,
@@ -107,8 +96,7 @@ test_that("the docs say how custom CSS and the loading screen meet the Settings 
 # config_spec(), which the key reference prints, and pyodidarian uses the same.
 test_that("the article describes ui.loading.custom-html in config_spec()'s words", {
   skip_if_no_source_tree()
-  lines <- readLines(repo_path("vignettes", "customization.qmd"), warn = FALSE, encoding = "UTF-8")
-  text <- gsub("\\s+", " ", paste(lines, collapse = " "))
+  text <- doc_text("vignettes", "customization.qmd")
   entry <- Filter(function(e) identical(e$key, "ui.loading.custom_html"), config_spec())
   expect_length(entry, 1L)
   doc <- entry[[1]]$doc

@@ -30,7 +30,6 @@ test_that("dotted, slashed, hyphenated and snake spellings address the same key"
 })
 
 test_that("settings_get takes one key, in either spelling", {
-  expect_identical(formals_text(settings_get), c(config = "", key = "", default = "NULL"))
   dir <- local_collection()
   cfg <- collection_settings(dir)
   expect_equal(settings_get(cfg, "build.output-dir"), "_site")

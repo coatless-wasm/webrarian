@@ -43,10 +43,7 @@ test_that("inst/templates/_webrarian.yml is what the generator writes", {
 
 test_that("the reference names every key", {
   skip_if_no_source_tree()
-  text <- paste(
-    readLines(repo_path("vignettes", "config-reference.qmd"), warn = FALSE),
-    collapse = "\n"
-  )
+  text <- read_text(repo_path("vignettes", "config-reference.qmd"))
   keys <- vapply(config_spec(), `[[`, character(1), "key")
   for (key in keys) {
     expect_match(

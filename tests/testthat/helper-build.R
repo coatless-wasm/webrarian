@@ -19,10 +19,41 @@ local_collection <- function(env = parent.frame(), name = "proj", bundle_engine 
 
 # The wire config inlined into a built site's index.html.
 read_site_config <- function(site) {
-  html <- paste(readLines(fs::path(site, "index.html"), warn = FALSE), collapse = "\n")
-  wire <- read_inline_viewer_config(html)
+  wire <- read_inline_viewer_config(read_text(fs::path(site, "index.html")))
   testthat::expect_false(is.null(wire))
   wire
+}
+
+# Extract the raw JSON text of the inline window.__VIEWER_CONFIG__ script
+# from a rendered index.html. Non-greedy up to the *first* "</script>" after
+# the anchor - which is exactly what a real <script> tag parser does, so
+# this also doubles as the "does a raw </script> truncate the tag early"
+# probe: if projectName's escaping ever regressed, this capture would stop
+# mid-JSON and the parse below would fail loudly.
+extract_viewer_config_json <- function(html) {
+  m <- regmatches(
+    html,
+    regexpr("<script>window\\.__VIEWER_CONFIG__ = (.*?);</script>", html, perl = TRUE)
+  )
+  expect_length(m, 1)
+  sub("^<script>window\\.__VIEWER_CONFIG__ = (.*);</script>$", "\\1", m)
+}
+
+# The same, parsed back into an R list.
+extract_viewer_config <- function(html) {
+  jsonlite::fromJSON(extract_viewer_config_json(html), simplifyVector = FALSE)
+}
+
+# A new collection in a fresh temporary directory that stays the working directory until the
+# calling test ends, for tests of the default path ".". `...` goes to catalog().
+local_wd_collection <- function(..., env = parent.frame()) {
+  withr::local_dir(withr::local_tempdir(.local_envir = env), .local_envir = env)
+  suppressMessages(catalog(".", ...))
+}
+
+# A copy of a shipped example, deleted when the calling test ends.
+local_example <- function(name, env = parent.frame()) {
+  suppressMessages(collection_example(name, withr::local_tempdir(.local_envir = env)))
 }
 
 # Replace the ~40 MB webR engine download with a few placeholder files, for

@@ -24,20 +24,10 @@
 # runs out of process).
 
 test_that("the service worker keeps the page cross-origin isolated", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not_installed("chromote")
-  skip_if_not_installed("httpuv")
-  skip_if_not_installed("callr")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  skip_unless_browser(online = TRUE)
 
   # Build the basic example with the engine bundled locally and the worker on.
-  proj <- withr::local_tempdir()
-  file.copy(
-    list.files(collection_example("basic"), full.names = TRUE),
-    proj,
-    recursive = TRUE
-  )
+  proj <- local_example("basic")
   settings_set(proj, "build/service_worker" = TRUE)
   suppressMessages(bind(proj))
   site <- file.path(proj, "_site")
@@ -51,10 +41,7 @@ test_that("the service worker keeps the page cross-origin isolated", {
   )
   expect_length(build_id, 1)
 
-  port <- httpuv::randomPort()
-  server <- serve_dir_isolated(site, port)
-  withr::defer(stop_dir_server(server))
-  url <- sprintf("http://127.0.0.1:%d/", port)
+  url <- local_site_server(site)
 
   b <- chromote::ChromoteSession$new()
   withr::defer(b$close())
@@ -173,23 +160,14 @@ test_that("the service worker keeps the page cross-origin isolated", {
 })
 
 test_that("turning the service worker off retires it for returning visitors", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not_installed("chromote")
-  skip_if_not_installed("httpuv")
-  skip_if_not_installed("callr")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  skip_unless_browser(online = TRUE)
 
-  proj <- withr::local_tempdir()
-  file.copy(list.files(collection_example("basic"), full.names = TRUE), proj, recursive = TRUE)
+  proj <- local_example("basic")
   settings_set(proj, "build.service-worker" = TRUE)
   suppressMessages(bind(proj))
   site <- file.path(proj, "_site")
 
-  port <- httpuv::randomPort()
-  server <- serve_dir_isolated(site, port)
-  withr::defer(stop_dir_server(server))
-  page <- local_browser_page(sprintf("http://127.0.0.1:%d/", port))
+  page <- local_browser_page(local_site_server(site))
 
   page$navigate()
   expect_true(page$wait_for("!!navigator.serviceWorker.controller", timeout = 60))

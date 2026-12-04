@@ -43,10 +43,10 @@ test_that("the engine download streams to disk and reports each step once", {
   tarball <- fs::path(base, "webr.tar.gz")
   withr::with_dir(base, utils::tar(tarball, "webr-0.6.0", compression = "gzip", tar = "internal"))
 
-  seen_path <- NULL
+  seen <- new.env()
   local_mocked_bindings(
     req_perform = function(req, path = NULL, ...) {
-      seen_path <<- path
+      seen$path <- path
       fs::file_copy(tarball, path, overwrite = TRUE)
       structure(list(status_code = 200L), class = "httr2_response")
     },
@@ -57,7 +57,7 @@ test_that("the engine download streams to disk and reports each step once", {
   local_mocked_bindings(webr_release_checksums = function(version) NULL)
 
   msgs <- testthat::capture_messages(dir <- webr_assets_download("0.6.0"))
-  expect_false(is.null(seen_path))
+  expect_false(is.null(seen$path))
   expect_true(fs::file_exists(fs::path(dir, "R.wasm")))
   expect_false(fs::file_exists(fs::path(dir, "webr.mjs.map")))
   expect_true(cache_is_complete(dir))

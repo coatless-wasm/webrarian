@@ -3,6 +3,16 @@
 # **/.git/**) must drop matching files at ANY depth, including the project root,
 # or private files leak into the published bundle.
 
+# A temporary directory holding `files` (paths relative to it).
+local_tree <- function(files, env = parent.frame()) {
+  root <- withr::local_tempdir(.local_envir = env)
+  for (f in files) {
+    fs::dir_create(fs::path_dir(fs::path(root, f)))
+    writeLines("x", fs::path(root, f))
+  }
+  root
+}
+
 test_that("glob_to_regex: **/ matches zero or more leading directories", {
   re <- glob_to_regex("**/*.Rhistory")
   expect_match("x.Rhistory", re) # root level (the regression)
@@ -34,13 +44,13 @@ test_that("glob_to_regex: **/dir/** matches the directory at any depth", {
 })
 
 test_that("resolve_file_patterns excludes matching files at every depth", {
-  root <- withr::local_tempdir()
-  dir.create(file.path(root, "sub", "cache"), recursive = TRUE)
-  writeLines("x", file.path(root, "keep.R"))
-  writeLines("x", file.path(root, "root.log")) # root-level, excluded
-  writeLines("x", file.path(root, "sub", "keep2.R"))
-  writeLines("x", file.path(root, "sub", "nested.log")) # nested, excluded
-  writeLines("x", file.path(root, "sub", "cache", "data.bin")) # in cache/, excluded
+  root <- local_tree(c(
+    "keep.R",
+    "root.log", # root-level, excluded
+    "sub/keep2.R",
+    "sub/nested.log", # nested, excluded
+    "sub/cache/data.bin" # in cache/, excluded
+  ))
 
   result <- resolve_file_patterns(
     include = ".", # a directory -> recurse into all files
@@ -55,15 +65,6 @@ test_that("resolve_file_patterns excludes matching files at every depth", {
 })
 
 # --- resolve_file_patterns(): recursive, gitignore-style -----------
-
-local_tree <- function(files, env = parent.frame()) {
-  root <- withr::local_tempdir(.local_envir = env)
-  for (f in files) {
-    fs::dir_create(fs::path_dir(fs::path(root, f)))
-    writeLines("x", fs::path(root, f))
-  }
-  root
-}
 
 tree_files <- c(
   "top.R",
@@ -167,13 +168,13 @@ test_that("the walk never enters renv's library, its staging area or the output 
   expect_equal(anyDuplicated(got), 0L)
 
   # resolve_file_patterns() prunes the output directory it is given.
-  seen <- NULL
+  seen <- new.env()
   local_mocked_bindings(list_collection_files = function(root, ...) {
-    seen <<- list(...)$prune_paths
+    seen$prune_paths <- list(...)$prune_paths
     character()
   })
   resolve_file_patterns(".", NULL, root, output_dir = "docs/site")
-  expect_true(all(c("renv/library", "renv/staging", "docs/site") %in% seen))
+  expect_true(all(c("renv/library", "renv/staging", "docs/site") %in% seen$prune_paths))
 })
 
 # collection_files(), the watch manifest, diagnose_config() and acquire_file()

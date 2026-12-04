@@ -30,7 +30,7 @@ test_that("every figure is a self-contained, labeled SVG", {
   for (path in figure_files()) {
     name <- basename(path)
     expect_true(file.exists(path), info = name)
-    drawing <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    drawing <- read_text(path)
     expect_match(drawing, '<svg xmlns="http://www.w3.org/2000/svg"', fixed = TRUE, info = name)
     expect_match(drawing, 'role="img" aria-labelledby="t d"', fixed = TRUE, info = name)
     expect_match(drawing, '<title id="t">[^<]+</title>', info = name)
@@ -53,7 +53,7 @@ test_that("every vignette figure carries its own name as its id", {
     full.names = TRUE
   )) {
     name <- sub("\\.svg$", "", basename(path))
-    drawing <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    drawing <- read_text(path)
     expect_match(drawing, sprintf('id="webrarian-%s"', name), fixed = TRUE, info = name)
   }
 })
@@ -61,7 +61,7 @@ test_that("every vignette figure carries its own name as its id", {
 test_that("every image a vignette shows exists and has alt text", {
   skip_if_no_source_tree()
   for (f in vignette_files()) {
-    text <- paste(readLines(f, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    text <- read_text(f)
     refs <- regmatches(text, gregexpr("!\\[[^]]*\\]\\([^)]+\\)(\\{[^}]*\\})?", text))[[1]]
     for (ref in refs) {
       p <- sub("^!\\[[^]]*\\]\\(([^) ]+).*$", "\\1", ref)

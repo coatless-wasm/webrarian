@@ -32,20 +32,14 @@ test_that("no old webrarian-repl bundle lingers in inst/viewer", {
 })
 
 test_that("the host index.html references exlibris-r.js, not the old bundle names", {
-  html <- paste(
-    readLines(system.file("viewer", "index.html", package = "webrarian"), warn = FALSE),
-    collapse = "\n"
-  )
+  html <- read_text(system.file("viewer", "index.html", package = "webrarian"))
   expect_match(html, "exlibris-r.js", fixed = TRUE)
   expect_false(grepl("webrarian-repl.js", html, fixed = TRUE))
   expect_false(grepl("app.js", html, fixed = TRUE))
 })
 
 test_that("the host index.html has the exact anchors emit_viewer()'s gsub targets", {
-  html <- paste(
-    readLines(system.file("viewer", "index.html", package = "webrarian"), warn = FALSE),
-    collapse = "\n"
-  )
+  html <- read_text(system.file("viewer", "index.html", package = "webrarian"))
   # <title>webrarian</title> -> patched to the project title
   expect_match(html, "<title>webrarian</title>", fixed = TRUE)
   # </head> -> exactly once, so both the ui-head and loading-style gsubs land
@@ -69,8 +63,6 @@ test_that("the host index.html has the exact anchors emit_viewer()'s gsub target
 
 # sha256 through helper-vendor.R: base R on R >= 4.5 (so the Windows leg
 # re-hashes too), else shasum/sha256sum.
-sha256_file <- function(path) sha256_hex(path)
-
 provenance_path <- function() {
   file.path(system.file("viewer", package = "webrarian"), "PROVENANCE.json")
 }
@@ -125,7 +117,7 @@ test_that("every sha256 in PROVENANCE.json matches the file that actually ships"
   for (key in names(files)) {
     target <- file.path(viewer_dir, key)
     expect_true(file.exists(target), info = key)
-    actual <- sha256_file(normalizePath(target, mustWork = TRUE))
+    actual <- sha256_hex(normalizePath(target, mustWork = TRUE))
     # A utility that is on PATH but produced nothing parseable is a broken
     # toolchain, not a bad bundle (this bites on Windows, where shasum /
     # sha256sum come from Rtools/Strawberry and may choke on the path). Skip
@@ -150,7 +142,7 @@ test_that("tools/vendor-exlibris.sh still emits every PROVENANCE.json key", {
   script <- test_path("..", "..", "tools", "vendor-exlibris.sh")
   skip_if_not(file.exists(script), "tools/vendor-exlibris.sh not in this tree")
 
-  src <- paste(readLines(script, warn = FALSE), collapse = "\n")
+  src <- read_text(script)
 
   # Guards the drift the script has already had once: PROVENANCE.json grew a
   # field the generator did not write, so the next vendor run would have
@@ -246,7 +238,7 @@ test_that("PROVENANCE.json records the webR client compiled into the viewer", {
 test_that("tools/vendor-exlibris.sh lets the caller name the ref it vendored", {
   script <- test_path("..", "..", "tools", "vendor-exlibris.sh")
   skip_if_not(file.exists(script), "tools/vendor-exlibris.sh not in this tree")
-  src <- paste(readLines(script, warn = FALSE), collapse = "\n")
+  src <- read_text(script)
   expect_match(src, 'EXLIBRIS_REF="$VENDOR_EXLIBRIS_REF"', fixed = TRUE)
 })
 
@@ -317,7 +309,7 @@ test_that("the vendored third-party notice carries the code nested inside the bu
   )
   expect_gte(length(notices), 1L)
   for (notice in notices) {
-    text <- paste(readLines(notice, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    text <- read_text(notice)
     for (name in c("lie", "immediate", "setimmediate", "pako", "Bellard")) {
       expect_match(
         text,

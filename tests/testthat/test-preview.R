@@ -241,20 +241,6 @@ test_that("bundled files with spaces, #, % and non-ASCII names are served at the
   }
 })
 
-test_that("reading_room() takes the shared arguments", {
-  expect_identical(
-    formals_text(reading_room),
-    c(
-      path = "\".\"",
-      port = "NULL",
-      watch = "FALSE",
-      block = "TRUE",
-      open_browser = "rlang::is_interactive()"
-    )
-  )
-  expect_identical(formals_text(reading_room_close), c(room = "NULL"))
-})
-
 test_that("the reading room closes itself", {
   room <- local_preview(local_site())
   expect_false(room$stopped)

@@ -8,12 +8,8 @@
 # the hashed viewer bundle immutable, everything else revalidating. Call it
 # again after a rebuild: the bundle's file name is part of the configuration.
 serve_like_a_host <- function(site, port) {
-  isolation <- list(
-    "Cross-Origin-Opener-Policy" = "same-origin",
-    "Cross-Origin-Embedder-Policy" = "require-corp"
-  )
-  immutable <- c(isolation, list("Cache-Control" = "public, max-age=31536000, immutable"))
-  revalidate <- c(isolation, list("Cache-Control" = "no-cache"))
+  immutable <- c(isolation_headers, list("Cache-Control" = "public, max-age=31536000, immutable"))
+  revalidate <- c(isolation_headers, list("Cache-Control" = "no-cache"))
   bundle <- fs::dir_ls(site, regexp = "exlibris-r\\.[0-9a-f]{8}\\.(js|css)$")
   paths <- c(
     stats::setNames(
@@ -42,11 +38,7 @@ serve_like_a_host <- function(site, port) {
 }
 
 test_that("a redeploy reaches a returning visitor: a new viewer bundle and new file contents", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not_installed("chromote")
-  skip_if_not_installed("httpuv")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  skip_unless_browser(online = TRUE)
   withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
 
   # The engine in the site, served immutable like the hashed bundle.

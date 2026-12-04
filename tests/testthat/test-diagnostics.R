@@ -11,11 +11,9 @@ test_that("diagnose_config reports valid = FALSE when the config cannot be read"
 })
 
 test_that("diagnose_config reports valid = TRUE for a real collection", {
-  withr::with_tempdir({
-    suppressMessages(catalog())
-    result <- suppressMessages(diagnose_config("."))
-    expect_true(result$valid)
-  })
+  local_wd_collection()
+  result <- suppressMessages(diagnose_config("."))
+  expect_true(result$valid)
 })
 
 # --- check_inventory() and diagnose_collection() -------------------
@@ -29,25 +27,15 @@ local_offline_endpoints <- function(env = parent.frame()) {
 
 test_that("check_inventory looks in the collection's extra repositories", {
   skip_if_not_installed("httpuv")
-  local_isolated_cache()
-  main <- local_fixture_repo(list(dplyr = c(Version = "1.1.4")))
-  extra <- local_fixture_repo(list(paintr = c(Version = "0.0.1")))
-  local_mocked_bindings(default_repo_url = function() main$url)
-  root <- local_collection()
-  suppressMessages(settings_set(
-    root,
-    "packages.prebuilt" = list("dplyr", "paintr"),
-    "packages.repos" = list(extra$url)
-  ))
+  s <- local_collection_with_extra_repo("packages.prebuilt" = list("dplyr", "paintr"))
 
-  res <- suppressMessages(check_inventory(path = root))
+  res <- suppressMessages(check_inventory(path = s$root))
   expect_equal(res$available, c(TRUE, TRUE))
-  expect_match(res$repository[[2]], extra$url, fixed = TRUE)
+  expect_match(res$repository[[2]], s$extra$url, fixed = TRUE)
 })
 
 test_that("check_inventory degrades to NA with one warning when no repository answers", {
-  local_isolated_cache()
-  local_mocked_bindings(default_repo_url = function() "http://127.0.0.1:9")
+  local_unreachable_repo()
   expect_warning(res <- suppressMessages(check_inventory(c("dplyr", "ggplot2"))), "unknown")
   expect_equal(res$available, c(NA, NA))
   expect_equal(nrow(res), 2L)
@@ -55,9 +43,7 @@ test_that("check_inventory degrades to NA with one warning when no repository an
 
 test_that("the problem list adds notes but never marks an installable package unavailable", {
   skip_if_not_installed("httpuv")
-  local_isolated_cache()
-  main <- local_fixture_repo(list(processx = c(Version = "3.9.0"), rJava = c(Version = "1.0")))
-  local_mocked_bindings(default_repo_url = function() main$url)
+  local_public_repo(list(processx = c(Version = "3.9.0"), rJava = c(Version = "1.0")))
   res <- suppressMessages(check_inventory(c("processx", "rJava")))
   expect_equal(res$available, c(TRUE, TRUE))
   expect_false(is.na(res$note[[2]]))
@@ -106,34 +92,18 @@ test_that("diagnose_collection reports an include pattern outside the collection
 
 test_that("a repository that did not answer makes its packages unknown, and is not cached", {
   skip_if_not_installed("httpuv")
-  local_isolated_cache()
-  main <- local_fixture_repo(list(dplyr = c(Version = "1.1.4")))
-  extra <- local_fixture_repo(list(paintr = c(Version = "0.0.1")))
-  local_mocked_bindings(default_repo_url = function() main$url)
-  root <- local_collection()
-  suppressMessages(settings_set(
-    root,
-    "packages.prebuilt" = list("dplyr", "paintr"),
-    "packages.repos" = list(extra$url)
-  ))
+  s <- local_collection_with_extra_repo("packages.prebuilt" = list("dplyr", "paintr"))
 
-  index_file <- fs::path(extra$contrib, "PACKAGES.rds")
-  away_file <- fs::path(extra$contrib, "PACKAGES.rds.away")
+  index_file <- fs::path(s$extra$contrib, "PACKAGES.rds")
+  away_file <- fs::path(s$extra$contrib, "PACKAGES.rds.away")
   fs::file_move(index_file, away_file)
 
-  expect_warning(res <- suppressMessages(check_inventory(path = root)), "unknown")
+  expect_warning(res <- suppressMessages(check_inventory(path = s$root)), "unknown")
   expect_equal(res$available, c(TRUE, NA))
 
   fs::file_move(away_file, index_file)
-  res2 <- suppressMessages(check_inventory(path = root))
+  res2 <- suppressMessages(check_inventory(path = s$root))
   expect_equal(res2$available, c(TRUE, TRUE))
-})
-
-# --- Shared signatures and a stable result --------------------
-
-test_that("check_inventory() and diagnose_collection() take the shared arguments", {
-  expect_identical(formals_text(check_inventory), c(packages = "NULL", path = "\".\""))
-  expect_identical(formals_text(diagnose_collection), c(path = "\".\""))
 })
 
 # [R] check_inventory() returns a data frame, not pyodidarian's InventoryRow.
@@ -169,10 +139,7 @@ test_that("diagnose_collection() is not ok when bind() would fail, and still rep
   root <- local_collection()
   sub <- fs::path(root, "analysis")
   fs::dir_create(sub)
-  pkg <- fs::path(root, "pkgs", "demotools")
-  fs::dir_create(pkg)
-  writeLines(c("Package: demotools", "Version: 0.1.0"), fs::path(pkg, "DESCRIPTION"))
-  suppressMessages(settings_set(root, "packages.local" = list("pkgs/demotools")))
+  add_local_package(root)
 
   res <- suppressMessages(diagnose_collection(sub))
   expect_false(res$ok)
@@ -199,9 +166,7 @@ test_that("outside a collection only the network and tools are checked", {
 test_that("a prebuilt package no repository has fails a bundling build's diagnosis and only warns otherwise", {
   skip_if_not_installed("httpuv")
   local_offline_endpoints()
-  local_isolated_cache()
-  repo <- local_fixture_repo(list(dplyr = c(Version = "1.1.4")))
-  local_mocked_bindings(default_repo_url = function() repo$url)
+  local_public_repo(list(dplyr = c(Version = "1.1.4")))
   root <- local_collection() # build.bundle-engine: false
   suppressMessages(settings_set(root, "packages.prebuilt" = list("dplyr", "notonwasm")))
 

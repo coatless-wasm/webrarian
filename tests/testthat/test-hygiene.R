@@ -74,7 +74,7 @@ test_that("every package in Imports is used", {
   skip_if_not(dir.exists(source_path("R")), "R/ is not in this tree")
   imports <- trimws(sub("\\(.*$", "", strsplit(read.dcf(desc, fields = "Imports")[1, 1], ",")[[1]]))
   code <- paste(r_code_lines(), collapse = "\n")
-  ns <- paste(readLines(source_path("NAMESPACE"), warn = FALSE), collapse = "\n")
+  ns <- read_text(source_path("NAMESPACE"))
   for (pkg in imports) {
     used <- grepl(paste0(pkg, "::"), code, fixed = TRUE) ||
       grepl(sprintf("importFrom(%s,", pkg), ns, fixed = TRUE)

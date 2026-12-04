@@ -162,6 +162,6 @@ test_that("the mirror page's config satisfies the vendored schema", {
     dir,
     list(webr_version = "0.6.0", page_title = "M", share_links = "off")
   ))
-  html <- paste(readLines(fs::path(dir, "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(fs::path(dir, "index.html"))
   expect_valid_wire(read_inline_viewer_config(html), "mirror")
 })

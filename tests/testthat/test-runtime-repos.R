@@ -20,6 +20,26 @@ expect_bundled_engine <- function(site, wire) {
   expect_false(fs::file_exists(fs::path(site, "R.wasm")))
 }
 
+# Runs the page's URL resolver under node on the config `wire`, for a page at `base_uri`, and
+# returns the config as the resolver leaves it.
+run_url_resolver <- function(wire, base_uri) {
+  body <- sub("</script>$", "", sub("^<script>", "", viewer_url_resolver_script()))
+  js <- fs::path(withr::local_tempdir(), "resolver.js")
+  writeLines(
+    c(
+      sprintf("var window = { __VIEWER_CONFIG__: %s };", viewer_config_json(wire)),
+      sprintf("var document = { baseURI: '%s' };", base_uri),
+      body,
+      "process.stdout.write(JSON.stringify(window.__VIEWER_CONFIG__));"
+    ),
+    js
+  )
+  jsonlite::fromJSON(
+    paste(system2("node", shQuote(js), stdout = TRUE), collapse = ""),
+    simplifyVector = FALSE
+  )
+}
+
 test_that("viewer_package_repos covers the four cases", {
   # Nothing bundled, online: the public repository, then the configured ones.
   expect_equal(
@@ -182,20 +202,11 @@ test_that("bind() rejects a non-logical offline value", {
   expect_error(suppressMessages(bind(root, offline = "yes")), "TRUE or FALSE")
 })
 
-test_that("bind() takes offline and no longer takes bundle_webr", {
-  # Checked on the signature rather than with a call: Step 4 rewrites the old
-  # argument throughout the tests, and a call written here would become a
-  # valid one.
-  args <- names(formals(bind))
-  expect_true("offline" %in% args)
-  expect_false("bundle_webr" %in% args)
-})
-
 test_that("the page resolves webR's URLs right after the config and before the viewer", {
   local_fake_engine()
   root <- local_collection(bundle_engine = TRUE)
   suppressMessages(bind(root))
-  html <- paste(readLines(fs::path(root, "_site", "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(fs::path(root, "_site", "index.html"))
   config_at <- regexpr("<script>window.__VIEWER_CONFIG__ = ", html, fixed = TRUE)
   resolver_at <- regexpr("document.baseURI", html, fixed = TRUE)
   module_at <- regexpr('<script type="module"', html, fixed = TRUE)
@@ -215,21 +226,7 @@ test_that("the resolver makes relative engine and repository URLs absolute again
       repos = list("https://repo.r-wasm.org", "../shared/repo")
     )
   )
-  body <- sub("</script>$", "", sub("^<script>", "", viewer_url_resolver_script()))
-  js <- fs::path(withr::local_tempdir(), "resolver.js")
-  writeLines(
-    c(
-      sprintf("var window = { __VIEWER_CONFIG__: %s };", viewer_config_json(wire)),
-      "var document = { baseURI: 'https://user.github.io/course/index.html?x=1' };",
-      body,
-      "process.stdout.write(JSON.stringify(window.__VIEWER_CONFIG__));"
-    ),
-    js
-  )
-  out <- jsonlite::fromJSON(
-    paste(system2("node", shQuote(js), stdout = TRUE), collapse = ""),
-    simplifyVector = FALSE
-  )
+  out <- run_url_resolver(wire, "https://user.github.io/course/index.html?x=1")
   expect_equal(out[["engine-base-url"]], "https://user.github.io/course/webr/v0.6.0/")
   expect_equal(out$packages[["repo-url"]], "https://user.github.io/course/repo")
   # An absolute URL is left exactly as written (no trailing slash added).
@@ -242,20 +239,6 @@ test_that("the resolver makes relative engine and repository URLs absolute again
 test_that("the resolver leaves a CDN engine and a config without package sources alone", {
   skip_if(!nzchar(Sys.which("node")), "node not available")
   wire <- list(`engine-base-url` = "https://webr.r-wasm.org/v0.6.0/", offline = TRUE)
-  body <- sub("</script>$", "", sub("^<script>", "", viewer_url_resolver_script()))
-  js <- fs::path(withr::local_tempdir(), "resolver.js")
-  writeLines(
-    c(
-      sprintf("var window = { __VIEWER_CONFIG__: %s };", viewer_config_json(wire)),
-      "var document = { baseURI: 'http://127.0.0.1:8000/' };",
-      body,
-      "process.stdout.write(JSON.stringify(window.__VIEWER_CONFIG__));"
-    ),
-    js
-  )
-  out <- jsonlite::fromJSON(
-    paste(system2("node", shQuote(js), stdout = TRUE), collapse = ""),
-    simplifyVector = FALSE
-  )
+  out <- run_url_resolver(wire, "http://127.0.0.1:8000/")
   expect_equal(out, list(`engine-base-url` = "https://webr.r-wasm.org/v0.6.0/", offline = TRUE))
 })

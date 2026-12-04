@@ -5,7 +5,7 @@
 test_that("cran-comments.md matches the package", {
   path <- repo_path("cran-comments.md")
   skip_if_not(file.exists(path), "cran-comments.md is not in this tree")
-  text <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  text <- read_text(path)
   version <- read.dcf(repo_path("DESCRIPTION"), fields = "Version")[1, 1]
   expect_match(text, paste("new submission of webrarian", version), fixed = TRUE)
 

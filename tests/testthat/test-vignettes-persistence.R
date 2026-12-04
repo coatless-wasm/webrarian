@@ -1,9 +1,8 @@
 # The user guide covers the persistence and library-image features and the Shiny answer.
 
 vignette_text <- function(name) {
-  path <- test_path("..", "..", "vignettes", name)
-  skip_if_not(file.exists(path), "vignettes/ is not in this tree")
-  gsub("\\s+", " ", paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n"))
+  skip_if_no_source_tree()
+  doc_text("vignettes", name)
 }
 
 test_that("the packages guide covers library images, the drift report and Shiny", {

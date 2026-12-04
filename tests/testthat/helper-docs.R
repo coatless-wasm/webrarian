@@ -10,6 +10,12 @@ skip_if_no_source_tree <- function() {
   skip_if_not(dir.exists(repo_path("vignettes")), "the source tree is not beside the tests")
 }
 
+# A file of the source tree on one line, every run of whitespace squashed to one space, so a
+# phrase matches wherever its lines break.
+doc_text <- function(...) {
+  gsub("\\s+", " ", read_text(repo_path(...)))
+}
+
 # Documentation sources, relative to the package root: the README source,
 # every vignette and every example's README.
 doc_sources <- function() {
@@ -30,8 +36,8 @@ doc_sources <- function() {
 # "text"), `classes` every word that started with a dot (```{.text .message}
 # gives "text" and "message"), `info` the info string as written (chunk options
 # such as ```{r eval=TRUE} live there), `line` the line number of the opening
-# fence and `lines` the block's content.
-fenced_blocks <- function(file) {
+# fence and `lines` the block's content. With `lang`, only the blocks in that language.
+fenced_blocks <- function(file, lang = NULL) {
   text <- readLines(repo_path(file), warn = FALSE, encoding = "UTF-8")
   blocks <- list()
   open <- NULL
@@ -60,6 +66,9 @@ fenced_blocks <- function(file) {
       open$lines <- c(open$lines, line)
     }
   }
+  if (!is.null(lang)) {
+    blocks <- Filter(function(b) identical(b$lang, lang), blocks)
+  }
   blocks
 }
 
@@ -74,6 +83,11 @@ prose_lines <- function(file) {
     in_code[block$line + seq_len(length(block$lines) + 2L) - 1L] <- TRUE
   }
   lines[!in_code]
+}
+
+# The same prose on one line, every run of whitespace squashed to one space.
+prose_text <- function(file) {
+  gsub("\\s+", " ", paste(prose_lines(file), collapse = " "))
 }
 
 # NULL when `key` names a setting webrarian reads, else what is wrong with it.

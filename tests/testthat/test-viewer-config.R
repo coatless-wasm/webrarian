@@ -208,7 +208,7 @@ test_that("bind() writes the collection's repl settings into the page", {
   expect_equal(unlist(wire[["auto-open"]]), "/home/web_user/precious.R")
   expect_equal(wire[["share-links"]], "fixed")
   expect_false(wire$panels$plot)
-  html <- paste(readLines(fs::path(root, "_site", "index.html")), collapse = "\n")
+  html <- read_text(fs::path(root, "_site", "index.html"))
   expect_false(grepl("__VIEWER_ALLOW_URL_OVERRIDE__", html, fixed = TRUE))
 })
 

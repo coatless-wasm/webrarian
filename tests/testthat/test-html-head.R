@@ -1,7 +1,7 @@
 # Everything spliced into <head> is either escaped or validated.
 
 head_of <- function(root) {
-  html <- paste(readLines(fs::path(root, "_site", "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(fs::path(root, "_site", "index.html"))
   sub("</head>.*$", "", html)
 }
 
@@ -160,12 +160,12 @@ test_that("a pinned site says so on <html>, and in its config", {
   expect_identical(read_site_config(fs::path(root, "_site"))$theme, "dark")
 })
 
+# The _brand.yml lines of a palette that is dark.
+dark_brand_colors <- c("color:", "  background: '#101820'", "  foreground: '#f2f2f2'")
+
 test_that("a dark brand pins the page to dark, and ui.theme: light is refused once", {
   root <- local_collection()
-  writeLines(
-    c("color:", "  background: '#101820'", "  foreground: '#f2f2f2'"),
-    fs::path(root, "_brand.yml")
-  )
+  writeLines(dark_brand_colors, fs::path(root, "_brand.yml"))
   suppressMessages(settings_set(root, "ui.theme" = "light"))
   warnings <- capture_warnings(suppressMessages(bind(root)))
   expect_length(grep("the site is pinned to dark", warnings, fixed = TRUE), 1L)
@@ -198,8 +198,22 @@ test_that("a loading screen with the author's own HTML keeps its light design", 
 })
 
 body_of <- function(root) {
-  html <- paste(readLines(fs::path(root, "_site", "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(fs::path(root, "_site", "index.html"))
   sub("^.*</head>", "", html)
+}
+
+# A _brand.yml with a light logo, day.png, and a dark one, night.png, followed
+# by `extra` lines, and the two logo files; `night = FALSE` leaves night.png
+# out.
+write_two_logo_brand <- function(root, extra = character(), night = TRUE) {
+  writeLines(
+    c("logo:", "  medium:", "    light: day.png", "    dark: night.png", extra),
+    fs::path(root, "_brand.yml")
+  )
+  writeLines("day", fs::path(root, "day.png"))
+  if (night) {
+    writeLines("night", fs::path(root, "night.png"))
+  }
 }
 
 test_that("a loading screen with one logo follows the scheme and shows that logo in both", {
@@ -228,12 +242,7 @@ test_that("a loading screen with one logo follows the scheme and shows that logo
 
 test_that("a brand with a light and a dark logo shows each in its scheme", {
   root <- local_collection()
-  writeLines(
-    c("logo:", "  medium:", "    light: day.png", "    dark: night.png"),
-    fs::path(root, "_brand.yml")
-  )
-  writeLines("day", fs::path(root, "day.png"))
-  writeLines("night", fs::path(root, "night.png"))
+  write_two_logo_brand(root)
   suppressMessages(bind(root))
   site <- fs::path(root, "_site")
   expect_identical(readLines(fs::path(site, "assets", "custom", "logo.png")), "day")
@@ -260,20 +269,7 @@ test_that("a brand with a light and a dark logo shows each in its scheme", {
 
 test_that("a dark brand with two logos shows its dark one", {
   root <- local_collection()
-  writeLines(
-    c(
-      "logo:",
-      "  medium:",
-      "    light: day.png",
-      "    dark: night.png",
-      "color:",
-      "  background: '#101820'",
-      "  foreground: '#f2f2f2'"
-    ),
-    fs::path(root, "_brand.yml")
-  )
-  writeLines("day", fs::path(root, "day.png"))
-  writeLines("night", fs::path(root, "night.png"))
+  write_two_logo_brand(root, extra = dark_brand_colors)
   suppressMessages(bind(root))
   head <- head_of(root)
   # Pinned to dark; one palette, so the screen's colors have no dark variant,
@@ -291,11 +287,7 @@ test_that("a dark brand with two logos shows its dark one", {
 # schemes. A dark logo whose file is not there leaves the brand with one.
 test_that("a dark logo whose file is missing falls back to the one logo, with a warning", {
   root <- local_collection()
-  writeLines(
-    c("logo:", "  medium:", "    light: day.png", "    dark: night.png"),
-    fs::path(root, "_brand.yml")
-  )
-  writeLines("day", fs::path(root, "day.png"))
+  write_two_logo_brand(root, night = FALSE)
   expect_message(suppressWarnings(bind(root)), "Logo not found")
   body <- body_of(root)
   expect_equal(lengths(regmatches(body, gregexpr("<img [^>]*alt=\"Logo\"", body))), 1L)

@@ -16,50 +16,52 @@ build_id_of <- function(root) {
 # half-rebuilt one: a bind() that deleted _site and rebuilt in place would
 # still pass that check. A file only the old site has (sentinel.txt) and the
 # old site's build id can: a delete-then-rebuild loses both.
-test_that("a failing build leaves the previous site untouched and no staging behind", {
-  root <- local_collection()
+local_previous_site <- function(env = parent.frame()) {
+  root <- local_collection(env = env)
   suppressMessages(bind(root))
-  before <- index_of(root)
   writeLines("old", fs::path(root, "_site", "sentinel.txt"))
-  old_id <- build_id_of(root)
-  expect_false(is.null(old_id))
+  list(root = root, index = index_of(root), build_id = build_id_of(root))
+}
+
+# The site local_previous_site() built is still there, and no staging directory is.
+expect_previous_site_intact <- function(previous) {
+  root <- previous$root
+  expect_true(fs::file_exists(fs::path(root, "_site", "sentinel.txt")))
+  expect_identical(build_id_of(root), previous$build_id)
+  expect_identical(index_of(root), previous$index)
+  expect_length(staging_leftovers(root), 0L)
+}
+
+test_that("a failing build leaves the previous site untouched and no staging behind", {
+  previous <- local_previous_site()
+  expect_false(is.null(previous$build_id))
 
   local_mocked_bindings(emit_cache_headers = function(...) stop("boom"))
-  expect_error(suppressMessages(bind(root)), "boom")
+  expect_error(suppressMessages(bind(previous$root)), "boom")
 
-  expect_true(fs::file_exists(fs::path(root, "_site", "sentinel.txt")))
-  expect_identical(build_id_of(root), old_id)
-  expect_identical(index_of(root), before)
-  expect_length(staging_leftovers(root), 0L)
+  expect_previous_site_intact(previous)
 })
 
 test_that("an interrupt mid-build leaves the previous site intact and no staging behind", {
-  root <- local_collection()
-  suppressMessages(bind(root))
-  before <- index_of(root)
-  writeLines("old", fs::path(root, "_site", "sentinel.txt"))
-  old_id <- build_id_of(root)
-  expect_false(is.null(old_id))
+  previous <- local_previous_site()
+  expect_false(is.null(previous$build_id))
 
   local_mocked_bindings(emit_cache_headers = function(...) rlang::interrupt())
   result <- tryCatch(
-    suppressMessages(bind(root)),
+    suppressMessages(bind(previous$root)),
     interrupt = function(cnd) "interrupted"
   )
 
   expect_identical(result, "interrupted")
-  expect_true(fs::file_exists(fs::path(root, "_site", "sentinel.txt")))
-  expect_identical(build_id_of(root), old_id)
-  expect_identical(index_of(root), before)
-  expect_length(staging_leftovers(root), 0L)
+  expect_previous_site_intact(previous)
 })
 
 test_that("a successful build replaces the site and leaves nothing in .webrarian/", {
   root <- local_collection()
   suppressMessages(bind(root))
-  first <- jsonlite::read_json(fs::path(root, "_site", ".webrarian-build"))$build_id
+  first <- build_id_of(root)
   suppressMessages(bind(root))
-  second <- jsonlite::read_json(fs::path(root, "_site", ".webrarian-build"))$build_id
+  second <- build_id_of(root)
 
   expect_false(identical(first, second))
   expect_length(staging_leftovers(root), 0L)
@@ -179,33 +181,4 @@ test_that("clean_shelves() also removes staging directories an earlier crash lef
   fs::dir_create(fs::path(root, ".webrarian", "old-staging-123-deadbeef"))
   suppressMessages(clean_shelves(root))
   expect_length(staging_leftovers(root), 0L)
-})
-
-test_that("a failed Docker build removes its temporary build directory", {
-  local_fake_docker(mode = "fail")
-  pkg_root <- withr::local_tempdir()
-  pkg <- fs::path(pkg_root, "demotools")
-  fs::dir_create(pkg)
-  writeLines(c("Package: demotools", "Version: 0.1.0"), fs::path(pkg, "DESCRIPTION"))
-  out <- withr::local_tempdir()
-
-  seen <- NULL
-  local_mocked_bindings(docker_build_dir = function() {
-    seen <<- fs::path(tempfile("webrarian-docker-test-"))
-    seen
-  })
-
-  expect_error(
-    suppressMessages(build_packages_rwasm_docker(
-      character(),
-      "demotools",
-      pkg_root,
-      out,
-      "4.6",
-      "0.6.0"
-    )),
-    "exit code 1"
-  )
-  expect_false(is.null(seen))
-  expect_false(fs::dir_exists(seen))
 })

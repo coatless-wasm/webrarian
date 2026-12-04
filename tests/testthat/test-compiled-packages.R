@@ -4,37 +4,24 @@
 
 skip_if_not_installed("httpuv")
 
-make_pkg <- function(dir, name, version = "0.1.0", imports = NULL) {
-  fs::dir_create(fs::path(dir, "R"))
-  writeLines(
-    c(
-      paste("Package:", name),
-      paste("Version:", version),
-      if (!is.null(imports)) paste("Imports:", imports)
-    ),
-    fs::path(dir, "DESCRIPTION")
-  )
-  writeLines("f <- function() 1", fs::path(dir, "R", "f.R"))
-  dir
-}
-
 contrib_of <- function(root) fs::path(root, "_site", "repo", "bin", "emscripten", "contrib", "4.6")
 
-test_that("a local package is compiled, installed at boot, and its dependencies are bundled", {
-  local_fake_docker("ok")
-  local_fake_engine()
-  local_isolated_cache()
-  repo <- local_fixture_repo(list(glue = c(Version = "1.8.0")))
-  local_mocked_bindings(default_repo_url = function() repo$url)
+# A collection that carries its engine and packages, with the local package demotools (importing
+# `imports`) in packages.local for the fake docker to compile; its dependencies come from a
+# fixture repository holding glue. `...` goes to settings_set().
+local_demotools_collection <- function(imports = NULL, ..., env = parent.frame()) {
+  local_fake_docker("ok", env = env)
+  local_fake_engine(env = env)
+  local_public_repo(list(glue = c(Version = "1.8.0")), env = env)
+  root <- local_collection(env = env, bundle_engine = TRUE)
+  make_source_package(fs::path(root, "pkgs", "demotools"), "demotools", imports = imports)
+  suppressMessages(settings_set(root, "packages.local" = list("pkgs/demotools"), ...))
+  root
+}
 
-  root <- local_collection(bundle_engine = TRUE)
-  make_pkg(fs::path(root, "pkgs", "demotools"), "demotools", imports = "stats, glue")
+test_that("a local package is compiled, installed at boot, and its dependencies are bundled", {
   # build.package-repo: the site ships repo/, whose index this test reads.
-  suppressMessages(settings_set(
-    root,
-    "packages.local" = list("pkgs/demotools"),
-    "build.package-repo" = TRUE
-  ))
+  root <- local_demotools_collection(imports = "stats, glue", "build.package-repo" = TRUE)
   suppressMessages(bind(root))
 
   wire <- read_site_config(fs::path(root, "_site"))
@@ -47,24 +34,8 @@ test_that("a local package is compiled, installed at boot, and its dependencies 
 })
 
 test_that("a local package's dependency that no repository has warns and the build goes on", {
-  local_fake_docker("ok")
-  local_fake_engine()
-  local_isolated_cache()
-  repo <- local_fixture_repo(list(glue = c(Version = "1.8.0")))
-  local_mocked_bindings(default_repo_url = function() repo$url)
-
-  root <- local_collection(bundle_engine = TRUE)
-  make_pkg(fs::path(root, "pkgs", "demotools"), "demotools", imports = "glue, notonwasm")
-  suppressMessages(settings_set(root, "packages.local" = list("pkgs/demotools")))
-
-  seen <- character()
-  withCallingHandlers(
-    suppressMessages(bind(root)),
-    warning = function(w) {
-      seen <<- c(seen, conditionMessage(w))
-      invokeRestart("muffleWarning")
-    }
-  )
+  root <- local_demotools_collection(imports = "glue, notonwasm")
+  seen <- testthat::capture_warnings(suppressMessages(bind(root)))
   expect_true(any(grepl("notonwasm", seen, fixed = TRUE)))
   wire <- read_site_config(fs::path(root, "_site"))
   expect_true("demotools" %in% unlist(wire$packages$install))
@@ -72,28 +43,14 @@ test_that("a local package's dependency that no repository has warns and the bui
 })
 
 test_that("a configured prebuilt package that no repository has is still an error", {
-  local_fake_docker("ok")
-  local_fake_engine()
-  local_isolated_cache()
-  repo <- local_fixture_repo(list(glue = c(Version = "1.8.0")))
-  local_mocked_bindings(default_repo_url = function() repo$url)
-
-  root <- local_collection(bundle_engine = TRUE)
-  make_pkg(fs::path(root, "pkgs", "demotools"), "demotools")
-  suppressMessages(settings_set(
-    root,
-    "packages.local" = list("pkgs/demotools"),
-    "packages.prebuilt" = list("notonwasm")
-  ))
+  root <- local_demotools_collection("packages.prebuilt" = list("notonwasm"))
   expect_error(suppressMessages(bind(root)), "notonwasm")
 })
 
 test_that("a GitHub package is installed at boot under its package name, and ./repo is reachable online", {
   # local_collection(): the engine comes from the CDN, and repo/ (shipped with
   # build.package-repo) holds only the compiled package.
-  gh_src <- withr::local_tempdir()
-  make_pkg(fs::path(gh_src, "praise"), "praise", version = "1.0.0.9000")
-  local_fake_docker("ok", github = gh_src)
+  local_fake_github_package("praise", version = "1.0.0.9000")
 
   root <- local_collection()
   suppressMessages(settings_set(
@@ -111,14 +68,12 @@ test_that("a GitHub package is installed at boot under its package name, and ./r
   expect_equal(unlist(wire$packages$repos)[[1]], "https://repo.r-wasm.org")
   # The CDN engine runs its worker from a blob: URL, where "./repo" means
   # nothing: the page must make it absolute before the viewer reads it.
-  html <- paste(readLines(fs::path(root, "_site", "index.html"), warn = FALSE), collapse = "\n")
+  html <- read_text(fs::path(root, "_site", "index.html"))
   expect_match(html, "document.baseURI", fixed = TRUE)
 })
 
 test_that("an online build searches the compiled development version before repo.r-wasm.org", {
-  gh_src <- withr::local_tempdir()
-  make_pkg(fs::path(gh_src, "R6"), "R6", version = "2.6.1.9000")
-  local_fake_docker("ok", github = gh_src)
+  local_fake_github_package("R6", version = "2.6.1.9000")
 
   root <- local_collection()
   suppressMessages(settings_set(
@@ -143,13 +98,9 @@ test_that("an online build searches the compiled development version before repo
 })
 
 test_that("a compiled development version replaces the prebuilt package of the same name", {
-  gh_src <- withr::local_tempdir()
-  make_pkg(fs::path(gh_src, "R6"), "R6", version = "2.6.1.9000")
-  local_fake_docker("ok", github = gh_src)
+  local_fake_github_package("R6", version = "2.6.1.9000")
   local_fake_engine()
-  local_isolated_cache()
-  repo <- local_fixture_repo(list(R6 = c(Version = "2.6.1")))
-  local_mocked_bindings(default_repo_url = function() repo$url)
+  local_public_repo(list(R6 = c(Version = "2.6.1")))
 
   root <- local_collection(bundle_engine = TRUE)
   suppressMessages(settings_set(
@@ -178,7 +129,7 @@ test_that("a compiled development version replaces the prebuilt package of the s
 test_that("an absolute local path is used as given; a missing one fails and leaves the old site", {
   local_fake_docker("ok")
   root <- local_collection()
-  elsewhere <- make_pkg(fs::path(withr::local_tempdir(), "abspkg"), "abspkg")
+  elsewhere <- make_source_package(fs::path(withr::local_tempdir(), "abspkg"), "abspkg")
   suppressMessages(settings_set(root, "packages.local" = list(as.character(elsewhere))))
   suppressMessages(bind(root))
   expect_true("abspkg" %in% unlist(read_site_config(fs::path(root, "_site"))$packages$install))
@@ -192,7 +143,7 @@ test_that("an absolute local path is used as given; a missing one fails and leav
 test_that("a collection that is itself the package does not copy its output or .git into the build", {
   log <- local_fake_docker("ok")
   root <- local_collection()
-  make_pkg(root, "selfpkg")
+  make_source_package(root, "selfpkg")
   fs::dir_create(fs::path(root, ".git"))
   writeLines("ref", fs::path(root, ".git", "HEAD"))
   suppressMessages(settings_set(root, "packages.local" = list(".")))
@@ -211,9 +162,7 @@ test_that("a collection that is itself the package does not copy its output or .
 })
 
 test_that("a compiled package whose built DESCRIPTION has an invalid name fails the build", {
-  gh_src <- withr::local_tempdir()
-  make_pkg(fs::path(gh_src, "badpkg"), "bad_name")
-  local_fake_docker("ok", github = gh_src)
+  local_fake_github_package("bad_name")
   root <- local_collection()
   suppressMessages(settings_set(root, "packages.github" = list("someone/badpkg")))
   expect_error(suppressMessages(bind(root)), "not a valid R package name")
@@ -225,7 +174,7 @@ test_that("a local package whose DESCRIPTION gives no valid package name fails b
   local_mocked_bindings(docker_build_dir = function() fs::path(scratch, "build"))
   root <- local_collection()
   # Copied as <build>/packages/../../escape, that is <scratch>/escape.
-  make_pkg(fs::path(root, "pkgs", "evil"), "../../escape")
+  make_source_package(fs::path(root, "pkgs", "evil"), "../../escape")
   suppressMessages(settings_set(root, "packages.local" = list("pkgs/evil")))
 
   expect_error(suppressMessages(bind(root)), "valid R package name")
@@ -245,7 +194,7 @@ test_that("the webR container compiles exactly the named packages, not rwasm's b
   script <- fs::path(withr::local_tempdir(), "build.R")
   local_fake_docker("ok", script = script)
   root <- local_collection()
-  make_pkg(fs::path(root, "pkgs", "demo"), "demo")
+  make_source_package(fs::path(root, "pkgs", "demo"), "demo")
   suppressMessages(settings_set(root, "packages.local" = list("pkgs/demo")))
   suppressMessages(bind(root))
 

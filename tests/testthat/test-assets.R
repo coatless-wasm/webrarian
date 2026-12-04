@@ -13,8 +13,7 @@ test_that("webr_assets_version() falls back to default_webr_version()", {
 })
 
 test_that("webr_cache_path() sits under the redirected R_user_dir cache", {
-  cache_root <- withr::local_tempdir()
-  withr::local_envvar(R_USER_CACHE_DIR = cache_root)
+  cache_root <- local_isolated_cache()
 
   path <- webr_cache_path()
   # R_user_dir inserts an "R/" component, so the path lives under cache_root.
@@ -23,8 +22,7 @@ test_that("webr_cache_path() sits under the redirected R_user_dir cache", {
 })
 
 test_that("webr_assets_dir() is under the cache and carries the version", {
-  cache_root <- withr::local_tempdir()
-  withr::local_envvar(R_USER_CACHE_DIR = cache_root)
+  local_isolated_cache()
 
   dir <- webr_assets_dir("0.5.8")
   expect_identical(
@@ -35,8 +33,7 @@ test_that("webr_assets_dir() is under the cache and carries the version", {
 })
 
 test_that("webr_packages_cache_dir() lives under the cache, optionally versioned", {
-  cache_root <- withr::local_tempdir()
-  withr::local_envvar(R_USER_CACHE_DIR = cache_root)
+  local_isolated_cache()
 
   base <- webr_packages_cache_dir()
   expect_identical(fs::path(fs::path_dir(base)), fs::path(webr_cache_path()))
@@ -57,16 +54,14 @@ test_that("webr_assets_list() returns empty character() when cache is absent", {
 })
 
 test_that("webr_assets_list() returns empty character() for an empty cache dir", {
-  cache_root <- withr::local_tempdir()
-  withr::local_envvar(R_USER_CACHE_DIR = cache_root)
+  local_isolated_cache()
 
   fs::dir_create(webr_cache_path())
   expect_identical(webr_assets_list(), character())
 })
 
 test_that("webr_assets_list() finds and sorts hand-created version dirs", {
-  cache_root <- withr::local_tempdir()
-  withr::local_envvar(R_USER_CACHE_DIR = cache_root)
+  local_isolated_cache()
 
   for (v in c("0.5.7", "0.5.8")) {
     fs::dir_create(webr_assets_dir(v))
@@ -80,16 +75,14 @@ test_that("webr_assets_list() finds and sorts hand-created version dirs", {
 })
 
 test_that("webr_assets_remove(NULL) is a no-op returning empty character()", {
-  cache_root <- withr::local_tempdir()
-  withr::local_envvar(R_USER_CACHE_DIR = cache_root)
+  local_isolated_cache()
 
   expect_identical(webr_assets_remove(NULL), character())
   expect_identical(webr_assets_remove(character()), character())
 })
 
 test_that("webr_assets_remove() deletes a hand-created version dir", {
-  cache_root <- withr::local_tempdir()
-  withr::local_envvar(R_USER_CACHE_DIR = cache_root)
+  local_isolated_cache()
 
   dir <- webr_assets_dir("0.5.8")
   ensure_dir(dir)
@@ -102,8 +95,7 @@ test_that("webr_assets_remove() deletes a hand-created version dir", {
 })
 
 test_that("webr_assets_remove() warns and returns empty for missing versions", {
-  cache_root <- withr::local_tempdir()
-  withr::local_envvar(R_USER_CACHE_DIR = cache_root)
+  local_isolated_cache()
 
   removed <- suppressMessages(webr_assets_remove("1.2.3"))
   expect_identical(removed, character())
@@ -120,8 +112,7 @@ test_that("webr_cache_info() reports non-existent cache as exists = FALSE", {
 })
 
 test_that("webr_cache_info() reports hand-created versions and exists = TRUE", {
-  cache_root <- withr::local_tempdir()
-  withr::local_envvar(R_USER_CACHE_DIR = cache_root)
+  local_isolated_cache()
 
   dir <- webr_assets_dir("0.5.8")
   ensure_dir(dir)

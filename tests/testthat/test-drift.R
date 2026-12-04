@@ -16,6 +16,18 @@ file_url <- function(dir) {
   paste0("file://", if (startsWith(path, "/")) "" else "/", path)
 }
 
+# check_inventory()'s columns: the five test-diagnostics.R pins, then the drift columns.
+inventory_columns <- c(
+  "package",
+  "available",
+  "version",
+  "note",
+  "repository",
+  "cran_version",
+  "local_version",
+  "drift"
+)
+
 test_that("version_drift() says whether the WebAssembly version is behind, current or ahead", {
   expect_identical(
     version_drift(c("1.8.1", "1.3.0", NA, "2.0", "1.0"), c("1.9.0", "1.3.0", "1.0", "1.0", NA)),
@@ -52,17 +64,18 @@ test_that("a repository's index is read at most once a day", {
 # PACKAGES.rds, .gz and plain) on every bind(), check_inventory() and diagnose_collection().
 test_that("a repository that cannot be read is not asked again the same day", {
   local_isolated_cache()
-  calls <- 0L
+  calls <- new.env()
+  calls$n <- 0L
   local_mocked_bindings(read_repo_index = function(repo) {
-    calls <<- calls + 1L
+    calls$n <- calls$n + 1L
     NULL
   })
   today <- as.Date("2026-09-25")
   expect_null(cran_index_versions("https://cran.unreachable.example", today))
   expect_null(cran_index_versions("https://cran.unreachable.example", today))
-  expect_identical(calls, 1L)
+  expect_identical(calls$n, 1L)
   expect_null(cran_index_versions("https://cran.unreachable.example", today + 1))
-  expect_identical(calls, 2L)
+  expect_identical(calls$n, 2L)
 })
 
 test_that("drift_cran_repo() honors the webrarian.cran_repo option", {
@@ -82,28 +95,12 @@ test_that("local_package_versions() reads the installed version, NA when absent"
 
 test_that("check_inventory() adds the CRAN and local versions and the drift", {
   skip_if_not_installed("httpuv")
-  local_isolated_cache()
-  repo <- local_fixture_repo(list(glue = c(Version = "1.8.0"), jsonlite = c(Version = "0.1.0")))
-  local_mocked_bindings(
-    default_repo_url = function() repo$url,
-    cran_package_versions = function(packages, repo = NULL) {
-      stats::setNames(c("1.9.0", "0.1.0")[seq_along(packages)], packages)
-    }
-  )
+  local_public_repo(list(glue = c(Version = "1.8.0"), jsonlite = c(Version = "0.1.0")))
+  local_mocked_bindings(cran_package_versions = function(packages, repo = NULL) {
+    stats::setNames(c("1.9.0", "0.1.0")[seq_along(packages)], packages)
+  })
   res <- suppressMessages(check_inventory(c("glue", "jsonlite")))
-  expect_identical(
-    names(res),
-    c(
-      "package",
-      "available",
-      "version",
-      "note",
-      "repository",
-      "cran_version",
-      "local_version",
-      "drift"
-    )
-  )
+  expect_identical(names(res), inventory_columns)
   expect_identical(res$cran_version, c("1.9.0", "0.1.0"))
   expect_identical(res$drift, c("behind", "current"))
   expect_identical(res$local_version[[2]], as.character(utils::packageVersion("jsonlite")))
@@ -115,32 +112,16 @@ test_that("check_inventory() has the same eight columns when there is nothing to
   root <- local_collection()
   res <- suppressMessages(check_inventory(path = root))
   expect_identical(nrow(res), 0L)
-  expect_identical(
-    names(res),
-    c(
-      "package",
-      "available",
-      "version",
-      "note",
-      "repository",
-      "cran_version",
-      "local_version",
-      "drift"
-    )
-  )
+  expect_identical(names(res), inventory_columns)
 })
 
 test_that("bind() names bundled packages that lag CRAN and writes packages.json", {
   skip_if_not_installed("httpuv")
   local_fake_engine()
-  local_isolated_cache()
-  repo <- local_fixture_repo(list(glue = c(Version = "1.8.0")))
-  local_mocked_bindings(
-    default_repo_url = function() repo$url,
-    cran_package_versions = function(packages, repo = NULL) {
-      stats::setNames(rep("1.9.0", length(packages)), packages)
-    }
-  )
+  local_public_repo(list(glue = c(Version = "1.8.0")))
+  local_mocked_bindings(cran_package_versions = function(packages, repo = NULL) {
+    stats::setNames(rep("1.9.0", length(packages)), packages)
+  })
   # build.bundle-engine: true copies glue into the site, so bind() compares it.
   root <- local_collection(bundle_engine = TRUE)
   suppressMessages(settings_set(root, "packages.prebuilt" = list("glue")))

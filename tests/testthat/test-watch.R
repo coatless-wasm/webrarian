@@ -27,45 +27,42 @@ test_that("change_signature distinguishes different change sets", {
   ))
 })
 
-test_that("build manifest round-trips through save/load", {
-  withr::with_tempdir({
-    suppressMessages(catalog())
-    config <- collection_settings(".")
-    m <- create_build_manifest(config, ".")
-    save_build_manifest(m, ".")
+# A new collection as the working directory until the calling test ends, with
+# its build manifest saved. Returns the manifest.
+local_collection_with_manifest <- function(env = parent.frame()) {
+  withr::local_dir(withr::local_tempdir(.local_envir = env), .local_envir = env)
+  suppressMessages(catalog())
+  m <- create_build_manifest(collection_settings("."), ".")
+  save_build_manifest(m, ".")
+  m
+}
 
-    loaded <- load_build_manifest(".")
-    expect_equal(loaded$config_hash, m$config_hash)
-    expect_equal(names(loaded$packages), names(m$packages))
-    # The functional contract (a round-tripped manifest reports no change) is
-    # covered by the detect_changes test below; raw structural equality is not
-    # asserted because empty character() serializes to an empty JSON array.
-  })
+test_that("build manifest round-trips through save/load", {
+  m <- local_collection_with_manifest()
+
+  loaded <- load_build_manifest(".")
+  expect_equal(loaded$config_hash, m$config_hash)
+  expect_equal(names(loaded$packages), names(m$packages))
+  # The functional contract (a round-tripped manifest reports no change) is
+  # covered by the detect_changes test below; raw structural equality is not
+  # asserted because empty character() serializes to an empty JSON array.
 })
 
 test_that("detect_changes reports no change right after a manifest is saved", {
-  withr::with_tempdir({
-    suppressMessages(catalog())
-    config <- collection_settings(".")
-    save_build_manifest(create_build_manifest(config, "."), ".")
+  local_collection_with_manifest()
 
-    changes <- detect_changes(config, ".")
-    expect_false(changes$any_changed)
-  })
+  changes <- detect_changes(collection_settings("."), ".")
+  expect_false(changes$any_changed)
 })
 
 test_that("detect_changes flags a configuration edit", {
-  withr::with_tempdir({
-    suppressMessages(catalog())
-    config <- collection_settings(".")
-    save_build_manifest(create_build_manifest(config, "."), ".")
+  local_collection_with_manifest()
 
-    suppressMessages(settings_set("project/name" = "changed-name"))
-    changes <- detect_changes(collection_settings("."), ".")
+  suppressMessages(settings_set("project/name" = "changed-name"))
+  changes <- detect_changes(collection_settings("."), ".")
 
-    expect_true(changes$config_changed)
-    expect_true(changes$any_changed)
-  })
+  expect_true(changes$config_changed)
+  expect_true(changes$any_changed)
 })
 
 # --- the watch loop ---------------------------------------------
@@ -104,9 +101,10 @@ test_that("an added or deleted file reaches the page's file list and vfs-files",
 
 test_that("a failing rebuild is not retried until something changes again", {
   root <- local_watched_collection()
-  calls <- 0L
+  binds <- new.env()
+  binds$n <- 0L
   local_mocked_bindings(bind = function(...) {
-    calls <<- calls + 1L
+    binds$n <- binds$n + 1L
     stop("boom")
   })
   state <- new_watch_state(root)
@@ -116,13 +114,13 @@ test_that("a failing rebuild is not retried until something changes again", {
   for (i in 0:5) {
     state <- step(state, t0 + i)
   }
-  expect_equal(calls, 1L)
+  expect_equal(binds$n, 1L)
 
   suppressMessages(settings_set(root, "project.name" = "renamed-again"))
   for (i in 6:8) {
     state <- step(state, t0 + i)
   }
-  expect_equal(calls, 2L)
+  expect_equal(binds$n, 2L)
 })
 
 test_that("a half-written config is reported once and does not stop the watch", {
@@ -162,20 +160,12 @@ test_that("a config warning is shown once per version of the file, not on every 
 queue_served_callbacks <- function(n) {
   dir <- withr::local_tempdir()
   writeLines("x", fs::path(dir, "x.txt"))
-  port <- httpuv::randomPort()
-  server <- httpuv::startServer(
-    "127.0.0.1",
-    port,
-    list(
-      call = function(req) {
-        list(status = 404L, headers = list("Content-Type" = "text/plain"), body = "Not Found")
-      },
-      staticPaths = list("/" = httpuv::staticPath(dir, fallthrough = FALSE))
-    )
+  base <- local_static_server(
+    list("/" = httpuv::staticPath(dir, fallthrough = FALSE)),
+    env = environment()
   )
-  on.exit(httpuv::stopServer(server), add = TRUE)
   handle <- curl::new_handle()
-  url <- sprintf("http://127.0.0.1:%d/x.txt", port)
+  url <- paste0(base, "/x.txt")
   for (i in seq_len(n)) {
     curl::curl_fetch_memory(url, handle = handle)
   }
@@ -191,60 +181,59 @@ queue_served_callbacks <- function(n) {
 # ran one callback a second and let a whole-suite backlog outlast the
 # deadline.
 fetch_serviced <- function(url, timeout = 10) {
-  result <- NULL
+  answer <- new.env()
   pool <- curl::new_pool()
   curl::curl_fetch_multi(
     url,
-    done = function(res) result <<- res,
-    fail = function(msg) result <<- simpleError(msg),
+    done = function(res) answer$result <- res,
+    fail = function(msg) answer$result <- simpleError(msg),
     pool = pool
   )
   deadline <- Sys.time() + timeout
-  while (is.null(result) && Sys.time() < deadline) {
+  while (is.null(answer$result) && Sys.time() < deadline) {
     # Runs one due callback, or waits up to 10 ms for one.
     httpuv::service(10)
     # Moves the transfer along without waiting.
     curl::multi_run(timeout = 0, pool = pool)
   }
-  if (is.null(result)) {
+  if (is.null(answer$result)) {
     stop("no answer from ", url)
   }
-  if (inherits(result, "error")) {
-    stop(result)
+  if (inherits(answer$result, "error")) {
+    stop(answer$result)
   }
-  result
+  answer$result
 }
 
 test_that("reading_room(watch = TRUE) builds, serves the page with the reload script and runs the watch loop", {
   skip_if_not_installed("httpuv")
   skip_if_not_installed("curl")
   root <- local_watched_collection()
-  opened <- NULL
+  seen <- new.env()
+  seen$calls <- 0L
   local_mocked_bindings(
-    open_in_browser = function(url) opened <<- url,
+    open_in_browser = function(url) seen$opened <- url,
     watch_poll_interval = function() 0.01
   )
-  seen <- list()
-  calls <- 0L
   local_mocked_bindings(watch_step = function(state, ...) {
-    calls <<- calls + 1L
+    seen$calls <- seen$calls + 1L
     id_url <- paste0(state$server_url, "/__reading_room__/build-id")
-    if (calls == 1L) {
+    if (seen$calls == 1L) {
       # A bundled file comes from httpuv's own thread, even while R waits in
       # curl; the page and the build id come from R.
       file <- curl::curl_fetch_memory(paste0(state$server_url, "/vfs-files/a.R"))
-      seen$file <<- file$status_code
-      seen$file_cache <<- curl::parse_headers_list(file$headers)[["cache-control"]]
+      seen$file <- file$status_code
+      seen$file_cache <- curl::parse_headers_list(file$headers)[["cache-control"]]
       # The page's request waits behind what earlier test files left queued.
       queue_served_callbacks(400)
-      seen$page <<- rawToChar(fetch_serviced(paste0(state$server_url, "/"))$content)
-      seen$id <<- rawToChar(fetch_serviced(id_url)$content)
+      seen$page <- rawToChar(fetch_serviced(paste0(state$server_url, "/"))$content)
+      seen$id <- rawToChar(fetch_serviced(id_url)$content)
       # A successful rebuild, as watch_step() counts it.
       state$builds <- state$builds + 1L
       return(state)
     }
     # watch_collection() recorded the count after the first poll.
-    seen$id_after <<- rawToChar(fetch_serviced(id_url)$content)
+    seen$id_after <- rawToChar(fetch_serviced(id_url)$content)
     rlang::interrupt()
   })
 
@@ -259,8 +248,8 @@ test_that("reading_room(watch = TRUE) builds, serves the page with the reload sc
   expect_identical(seen$id, "0")
   expect_identical(seen$id_after, "1")
   # Added at serve time only: the built page on disk has no reload script.
-  expect_false(grepl("__reading_room__", paste(readLines(index), collapse = "\n"), fixed = TRUE))
-  expect_identical(opened, room$url)
+  expect_false(grepl("__reading_room__", read_text(index), fixed = TRUE))
+  expect_identical(seen$opened, room$url)
   expect_true(room$stopped)
   expect_null(webrarian_env$watch_builds[[room$dir]])
   expect_false(isTRUE(webrarian_env$in_watch))
@@ -383,15 +372,24 @@ test_that("manifest timestamps are UTC", {
   expect_lt(abs(as.numeric(difftime(stamp, Sys.time(), units = "mins"))), 5)
 })
 
+# Saves `a <- 2` in the collection's a.R, and has every copy of the files into
+# vfs-files/ end by saving `a <- 3`, as an edit saved while a build runs would.
+local_edit_saved_mid_copy <- function(root, env = parent.frame()) {
+  real_build_files_vfs <- build_files_vfs
+  local_mocked_bindings(
+    build_files_vfs = function(files, root, output_dir) {
+      out <- real_build_files_vfs(files, root, output_dir)
+      writeLines("a <- 3", fs::path(root, "a.R"))
+      out
+    },
+    .env = env
+  )
+  writeLines("a <- 2", fs::path(root, "a.R"))
+}
+
 test_that("an edit saved while a files-only rebuild copies the files is picked up by the next poll", {
   root <- local_watched_collection()
-  real_build_files_vfs <- build_files_vfs
-  local_mocked_bindings(build_files_vfs = function(files, root, output_dir) {
-    out <- real_build_files_vfs(files, root, output_dir)
-    writeLines("a <- 3", fs::path(root, "a.R"))
-    out
-  })
-  writeLines("a <- 2", fs::path(root, "a.R"))
+  local_edit_saved_mid_copy(root)
 
   state <- new_watch_state(root)
   t0 <- Sys.time()
@@ -404,13 +402,7 @@ test_that("an edit saved while a files-only rebuild copies the files is picked u
 
 test_that("an edit saved while bind() copies the files is not recorded as built", {
   root <- local_watched_collection()
-  real_build_files_vfs <- build_files_vfs
-  local_mocked_bindings(build_files_vfs = function(files, root, output_dir) {
-    out <- real_build_files_vfs(files, root, output_dir)
-    writeLines("a <- 3", fs::path(root, "a.R"))
-    out
-  })
-  writeLines("a <- 2", fs::path(root, "a.R"))
+  local_edit_saved_mid_copy(root)
 
   suppressMessages(bind(root))
 
@@ -440,10 +432,7 @@ test_that("a files-only rebuild keeps the site's pinned color scheme", {
 })
 
 test_that("a files-only rebuild of a site that leaves the scheme to visitors writes no theme", {
-  root <- local_collection()
-  writeLines("a <- 1", fs::path(root, "a.R"))
-  suppressMessages(settings_set(root, "files.include" = list("*.R")))
-  suppressMessages(bind(root))
+  root <- local_watched_collection()
   writeLines("b <- 2", fs::path(root, "b.R"))
   suppressMessages(rebuild_files_only(root))
   expect_null(read_site_config(fs::path(root, "_site"))$theme)

@@ -1,10 +1,5 @@
-# bind() and clean_shelves() have the shared signatures: no
-# argument that does nothing, and one source for the output directory.
-
-test_that("bind() takes the collection, offline and clean, and nothing else", {
-  expect_identical(formals_text(bind), c(path = "\".\"", offline = "NULL", clean = "NULL"))
-  expect_identical(formals_text(clean_shelves), c(path = "\".\""))
-})
+# bind() and clean_shelves() have one source for the output directory. Their signatures are
+# in test-public-api.R.
 
 test_that("bind() and clean_shelves() use build.output-dir", {
   root <- local_collection()

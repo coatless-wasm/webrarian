@@ -31,10 +31,7 @@ describe_sources <- function(r, has_local_repo) {
 
 test_that("the article's table matches viewer_package_repos() in all four cases", {
   skip_if_no_source_tree()
-  text <- paste(
-    readLines(repo_path("vignettes", "packages.qmd"), warn = FALSE, encoding = "UTF-8"),
-    collapse = "\n"
-  )
+  text <- read_text(repo_path("vignettes", "packages.qmd"))
   cases <- list(
     list(label = "With `repo/`", offline = FALSE, repo = TRUE),
     list(label = "Without `repo/`", offline = FALSE, repo = FALSE),
@@ -57,10 +54,7 @@ test_that("the article's table matches viewer_package_repos() in all four cases"
 # anyway.
 test_that("the packages article says acquire_package() looks prebuilt names up", {
   skip_if_no_source_tree()
-  text <- paste(
-    readLines(repo_path("vignettes", "packages.qmd"), warn = FALSE, encoding = "UTF-8"),
-    collapse = "\n"
-  )
+  text <- read_text(repo_path("vignettes", "packages.qmd"))
   text <- gsub("\\s+", " ", text)
   expect_false(grepl("does not contact any repository", text, fixed = TRUE))
   expect_match(text, "warns about any name no repository has", fixed = TRUE)

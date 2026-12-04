@@ -10,12 +10,13 @@ webrarian_vocabulary <- paste0(
 )
 
 calls_in <- function(exprs) {
-  found <- list()
+  found <- new.env()
+  found$calls <- list()
   walk <- function(e) {
     if (!is.call(e)) {
       return(invisible())
     }
-    found[[length(found) + 1L]] <<- e
+    found$calls[[length(found$calls) + 1L]] <- e
     for (i in seq_along(e)) {
       if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])
     }
@@ -23,7 +24,7 @@ calls_in <- function(exprs) {
   for (e in exprs) {
     walk(e)
   }
-  found
+  found$calls
 }
 
 call_problems <- function(call, exports) {
@@ -66,16 +67,14 @@ call_problems <- function(call, exports) {
 }
 
 for (file in doc_sources()) {
-  if (!any(vapply(fenced_blocks(file), function(b) identical(b$lang, "r"), logical(1)))) {
+  r_blocks <- fenced_blocks(file, "r")
+  if (length(r_blocks) == 0L) {
     next
   }
   test_that(paste("R code in", file, "uses the exported API correctly"), {
     skip_if_no_source_tree()
     exports <- namespace_exports()
-    for (block in fenced_blocks(file)) {
-      if (!identical(block$lang, "r")) {
-        next
-      }
+    for (block in r_blocks) {
       where <- sprintf("%s:%d", file, block$line)
       exprs <- tryCatch(parse(text = block$lines, keep.source = FALSE), error = function(e) e)
       expect_false(inherits(exprs, "error"), info = paste(where, "does not parse"))

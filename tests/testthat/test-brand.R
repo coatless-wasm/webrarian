@@ -204,8 +204,13 @@ local_branded_collection <- function(brand_lines, env = parent.frame()) {
 }
 
 page_of <- function(root) {
-  paste(readLines(fs::path(root, "_site", "index.html"), warn = FALSE), collapse = "\n")
+  read_text(fs::path(root, "_site", "index.html"))
 }
+
+rule_for <- function(color) brand_css_variables(normalize_brand(list(color = color)))
+
+# The secondary background the browser mixes from the brand's background and text colors.
+mixed_bg_secondary <- "--bg-secondary: color-mix(in srgb, var(--bg-primary) 92%, var(--text-primary));"
 
 test_that("brand.yml shorthands from the spec build without error", {
   root <- local_branded_collection(c(
@@ -231,8 +236,7 @@ test_that("brand.yml shorthands from the spec build without error", {
 })
 
 test_that("the branded example themes the running viewer, after its stylesheet", {
-  root <- fs::path(withr::local_tempdir(), "branded")
-  fs::dir_copy(collection_example("branded"), root)
+  root <- local_example("branded")
   suppressMessages(settings_set(root, "build.bundle-engine" = FALSE))
   suppressMessages(bind(root))
   html <- page_of(root)
@@ -293,14 +297,7 @@ test_that("a hostile brand font family is dropped with a warning", {
     "    - family: 'F\"><script>alert(1)</script>'",
     "      source: google"
   ))
-  seen <- character()
-  withCallingHandlers(
-    suppressMessages(bind(root)),
-    warning = function(w) {
-      seen <<- c(seen, conditionMessage(w))
-      invokeRestart("muffleWarning")
-    }
-  )
+  seen <- testthat::capture_warnings(suppressMessages(bind(root)))
   expect_true(any(grepl("font family", seen)))
   expect_false(grepl("<script>alert", page_of(root), fixed = TRUE))
 })
@@ -315,15 +312,9 @@ test_that("brand: may name a brand.yml file", {
 })
 
 test_that("brand colors in other CSS forms get shades the browser mixes", {
-  vars <- brand_css_variables(normalize_brand(list(
-    color = list(background = "navy", foreground = "rgb(240, 240, 240)", primary = "tomato")
-  )))
+  vars <- rule_for(list(background = "navy", foreground = "rgb(240, 240, 240)", primary = "tomato"))
   expect_match(vars, "--bg-primary: navy;", fixed = TRUE)
-  expect_match(
-    vars,
-    "--bg-secondary: color-mix(in srgb, var(--bg-primary) 92%, var(--text-primary));",
-    fixed = TRUE
-  )
+  expect_match(vars, mixed_bg_secondary, fixed = TRUE)
   expect_match(
     vars,
     "--text-secondary: color-mix(in srgb, var(--bg-primary) 30%, var(--text-primary));",
@@ -337,15 +328,9 @@ test_that("brand colors in other CSS forms get shades the browser mixes", {
 })
 
 test_that("only a background is enough to derive the shades", {
-  vars <- brand_css_variables(normalize_brand(list(color = list(background = "#ffffff"))))
-  expect_match(
-    vars,
-    "--bg-secondary: color-mix(in srgb, var(--bg-primary) 92%, var(--text-primary));",
-    fixed = TRUE
-  )
-  both <- brand_css_variables(normalize_brand(list(
-    color = list(background = "#fff", foreground = "#000")
-  )))
+  vars <- rule_for(list(background = "#ffffff"))
+  expect_match(vars, mixed_bg_secondary, fixed = TRUE)
+  both <- rule_for(list(background = "#fff", foreground = "#000"))
   expect_match(both, "--bg-secondary: #ebebeb;", fixed = TRUE)
 })
 
@@ -369,8 +354,6 @@ test_that("normalize_brand expands every documented shorthand", {
 })
 
 # --- dark mode (exlibris's theming contract; the same rule as pyodidarian's brand.py) -------
-
-rule_for <- function(color) brand_css_variables(normalize_brand(list(color = color)))
 
 test_that("a light palette is scoped to light mode; the accent applies in both", {
   # In dark mode exlibris switches every default a producer leaves unset to

@@ -54,31 +54,22 @@ local_fixture_repo <- function(
     saveRDS(m, fs::path(contrib, "PACKAGES.rds"))
   }
 
-  port <- httpuv::randomPort()
-  server <- httpuv::startServer(
-    "127.0.0.1",
-    port,
-    list(
-      call = function(req) {
-        list(status = 404L, headers = list("Content-Type" = "text/plain"), body = "Not Found")
-      },
-      staticPaths = list("/" = httpuv::staticPath(dir, indexhtml = FALSE, fallthrough = FALSE))
-    )
+  url <- local_static_server(
+    list("/" = httpuv::staticPath(dir, indexhtml = FALSE, fallthrough = FALSE)),
+    env = env
   )
-  withr::defer(httpuv::stopServer(server), envir = env)
-  list(url = sprintf("http://127.0.0.1:%d", port), dir = dir, contrib = contrib)
+  list(url = url, dir = dir, contrib = contrib)
 }
 
 # Point the webrarian caches at a fresh temp dir for the calling test, with
 # the package cache on whatever the caller's environment says:
 # WEBRARIAN_PACKAGE_CACHE is an on/off switch (R/assets.R), so a caller that
 # exported WEBRARIAN_PACKAGE_CACHE=0 would otherwise turn every cache hit
-# these tests expect into a download.
+# these tests expect into a download. A stale webrarian.package_cache option from another test
+# must not leak in either. Returns the cache directory.
 local_isolated_cache <- function(env = parent.frame()) {
-  withr::local_envvar(
-    R_USER_CACHE_DIR = withr::local_tempdir(.local_envir = env),
-    WEBRARIAN_PACKAGE_CACHE = NA,
-    .local_envir = env
-  )
+  root <- withr::local_tempdir(.local_envir = env)
+  withr::local_envvar(R_USER_CACHE_DIR = root, WEBRARIAN_PACKAGE_CACHE = NA, .local_envir = env)
   withr::local_options(webrarian.package_cache = NULL, .local_envir = env)
+  invisible(root)
 }

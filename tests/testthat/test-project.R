@@ -347,16 +347,7 @@ test_that("the package name for the example falls back to the directory, then to
   expect_equal(local_package_name(dashed), "realname")
 })
 
-test_that("catalog() takes the shared arguments and names the project after its directory", {
-  expect_identical(
-    formals_text(catalog),
-    c(
-      path = "\".\"",
-      template = "c(\"minimal\", \"data-analysis\", \"package\")",
-      packages = "NULL",
-      detect = "TRUE"
-    )
-  )
+test_that("catalog() names the project after its directory and does not open RStudio", {
   base <- withr::local_tempdir()
   suppressMessages(catalog(fs::path(base, "field-notes"), detect = FALSE))
   expect_equal(collection_settings(fs::path(base, "field-notes"))$project$name, "field-notes")

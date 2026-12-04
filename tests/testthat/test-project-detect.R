@@ -12,17 +12,15 @@ test_that("is_collection is FALSE before catalog and TRUE after", {
 })
 
 test_that("collection_root resolves to the collection directory", {
-  withr::with_tempdir({
-    suppressMessages(catalog(".", detect = FALSE))
+  local_wd_collection(detect = FALSE)
 
-    root <- collection_root(".")
-    expect_false(is.null(root))
-    # Root should be the current temp dir (compare canonical paths)
-    expect_equal(
-      as.character(fs::path_real(root)),
-      as.character(fs::path_real("."))
-    )
-  })
+  root <- collection_root(".")
+  expect_false(is.null(root))
+  # Root should be the current temp dir (compare canonical paths)
+  expect_equal(
+    as.character(fs::path_real(root)),
+    as.character(fs::path_real("."))
+  )
 })
 
 test_that("collection_root returns NULL when no collection exists", {

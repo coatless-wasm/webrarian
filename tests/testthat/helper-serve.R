@@ -1,3 +1,29 @@
+# The cross-origin isolation headers webR needs (SharedArrayBuffer).
+isolation_headers <- list(
+  "Cross-Origin-Opener-Policy" = "same-origin",
+  "Cross-Origin-Embedder-Policy" = "require-corp"
+)
+
+# Serves `paths`, a list of httpuv::staticPath() by URL prefix, until the calling test (or
+# `env`) ends; anything else is a 404. httpuv answers static paths on its I/O thread, so the
+# server keeps answering while chromote blocks the R session. Returns the base URL, without a
+# trailing slash.
+local_static_server <- function(paths, env = parent.frame()) {
+  port <- httpuv::randomPort()
+  server <- httpuv::startServer(
+    "127.0.0.1",
+    port,
+    list(
+      call = function(req) {
+        list(status = 404L, headers = list("Content-Type" = "text/plain"), body = "Not Found")
+      },
+      staticPaths = paths
+    )
+  )
+  withr::defer(httpuv::stopServer(server), envir = env)
+  sprintf("http://127.0.0.1:%d", port)
+}
+
 # Serve a built site for the browser tests with the package's own preview
 # server (R/preview.R). It serves files from httpuv's I/O thread, so it keeps
 # answering while chromote blocks the R session waiting on the browser; the
@@ -5,6 +31,15 @@
 # body) is no longer needed.
 serve_dir_isolated <- function(dir, port) {
   start_static_server(dir, port = port)
+}
+
+# Serves a built site with serve_dir_isolated() until the calling test (or `env`) ends. Returns
+# the site's URL, with a trailing slash.
+local_site_server <- function(site, env = parent.frame()) {
+  port <- httpuv::randomPort()
+  server <- serve_dir_isolated(site, port)
+  withr::defer(stop_dir_server(server), envir = env)
+  sprintf("http://127.0.0.1:%d/", port)
 }
 
 # Stop a server started by serve_dir_isolated() or

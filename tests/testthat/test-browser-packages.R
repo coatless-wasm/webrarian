@@ -8,48 +8,43 @@
 # outside the prefix (the browser's /favicon.ico) is a 404 from httpuv's I/O
 # thread: an R request handler could not run while chromote blocks the session.
 serve_under_prefix <- function(site, prefix, env = parent.frame()) {
-  isolation <- list(
-    "Cross-Origin-Opener-Policy" = "same-origin",
-    "Cross-Origin-Embedder-Policy" = "require-corp"
-  )
   empty <- withr::local_tempdir(.local_envir = env)
-  port <- httpuv::randomPort()
-  server <- httpuv::startServer(
-    "127.0.0.1",
-    port,
+  paths <- stats::setNames(
     list(
-      call = function(req) {
-        list(status = 404L, headers = list("Content-Type" = "text/plain"), body = "Not Found")
-      },
-      staticPaths = stats::setNames(
-        list(
-          httpuv::staticPath(site, indexhtml = TRUE, fallthrough = FALSE, headers = isolation),
-          httpuv::staticPath(empty, indexhtml = FALSE, fallthrough = FALSE)
-        ),
-        c(prefix, "/")
-      )
-    )
+      httpuv::staticPath(site, indexhtml = TRUE, fallthrough = FALSE, headers = isolation_headers),
+      httpuv::staticPath(empty, indexhtml = FALSE, fallthrough = FALSE)
+    ),
+    c(prefix, "/")
   )
-  withr::defer(httpuv::stopServer(server), envir = env)
-  sprintf("http://127.0.0.1:%d%s/", port, prefix)
+  paste0(local_static_server(paths, env = env), prefix, "/")
+}
+
+# check.R lines that print GLUE_OK 2 once glue loads.
+glue_check <- c("library(glue)", 'cat(glue("GLUE_OK {1 + 1}"), "\\n")')
+
+# A site, with its engine bundled, whose page runs `check` (check.R's lines) at start-up; `...`
+# goes to settings_set(). Returns the built site.
+local_check_site <- function(check, ..., env = parent.frame()) {
+  root <- local_collection(env = env, bundle_engine = TRUE)
+  writeLines(check, fs::path(root, "check.R"))
+  suppressMessages(settings_set(
+    root,
+    "files.include" = list("check.R"),
+    "repl.auto-run" = list("check.R"),
+    ...
+  ))
+  suppressMessages(bind(root))
+  fs::path(root, "_site")
 }
 
 # An offline site (build.offline: true) that bundles glue and runs check.R.
 local_offline_glue_site <- function(env = parent.frame()) {
-  root <- local_collection(env = env, bundle_engine = TRUE)
-  writeLines(
-    c("library(glue)", 'cat(glue("GLUE_OK {1 + 1}"), "\\n")'),
-    fs::path(root, "check.R")
-  )
-  suppressMessages(settings_set(
-    root,
+  local_check_site(
+    glue_check,
     "packages.prebuilt" = list("glue"),
-    "files.include" = list("check.R"),
-    "repl.auto-run" = list("check.R"),
-    "build.offline" = TRUE
-  ))
-  suppressMessages(bind(root))
-  fs::path(root, "_site")
+    "build.offline" = TRUE,
+    env = env
+  )
 }
 
 terminal_shows <- function(text) {
@@ -59,12 +54,16 @@ terminal_shows <- function(text) {
   )
 }
 
+# Waits for the page's terminal to show `text`; a failure reports the page's console errors.
+expect_terminal_shows <- function(page, text, timeout = 180) {
+  expect_true(
+    page$wait_for(terminal_shows(text), timeout = timeout),
+    info = paste(page$errors(), collapse = " | ")
+  )
+}
+
 test_that("an offline site served from a sub-path boots its versioned engine and installs a bundled package", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not_installed("chromote")
-  skip_if_not_installed("httpuv")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  skip_unless_browser(online = TRUE)
   withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
 
   site <- local_offline_glue_site()
@@ -82,38 +81,29 @@ test_that("an offline site served from a sub-path boots its versioned engine and
 
   page <- local_browser_page(serve_under_prefix(site, "/course"))
   page$navigate()
-  expect_true(
-    page$wait_for(terminal_shows("GLUE_OK 2"), timeout = 180),
-    info = paste(page$errors(), collapse = " | ")
-  )
+  expect_terminal_shows(page, "GLUE_OK 2")
 })
 
 # Parent spec, "Offline sites and share links": on an offline site an open
 # link's ?packages= can add only bundled packages; anything else ends with a
 # ✗ and a reason, never a request to another origin.
 test_that("an offline site fails a link's unbundled package with a reason, and names no other origin", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not_installed("chromote")
-  skip_if_not_installed("httpuv")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  skip_unless_browser(online = TRUE)
   withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
 
   url <- serve_under_prefix(local_offline_glue_site(), "/course")
   origin <- sub("^(https?://[^/]+).*$", "\\1", url)
   # R6 is on repo.r-wasm.org but not in this site's library image.
   page <- local_browser_page(paste0(url, "?packages=R6"))
-  requested <- character()
+  seen <- new.env()
+  seen$urls <- character()
   page$session$Network$enable()
   page$session$Network$requestWillBeSent(callback_ = function(msg) {
-    requested <<- c(requested, msg$request$url)
+    seen$urls <- c(seen$urls, msg$request$url)
   })
   page$navigate()
 
-  expect_true(
-    page$wait_for(terminal_shows("✗ R6: "), timeout = 180),
-    info = paste(page$errors(), collapse = " | ")
-  )
+  expect_terminal_shows(page, "✗ R6: ")
   expect_true(page$wait_for(terminal_shows("GLUE_OK 2"), timeout = 60))
 
   # What the page hands webR's worker: the offline flag, and every engine and
@@ -130,18 +120,14 @@ test_that("an offline site fails a link's unbundled package with a reason, and n
   # Every request the page itself made stayed on the origin. (CDP's page
   # session does not report a dedicated worker's own fetches; checked in a
   # scratch run on 2026-09-25. The worker can only reach the sources above.)
-  off_origin <- requested[!startsWith(requested, origin) & !grepl("^(data|blob):", requested)]
+  off_origin <- seen$urls[!startsWith(seen$urls, origin) & !grepl("^(data|blob):", seen$urls)]
   expect_length(off_origin, 0L)
 })
 
 # The viewer links the site's licenses (the license exception):
 # LICENSES/index.html, which emit_licenses() writes into every site.
 test_that("a built site's footer links to its LICENSES page, and the link resolves", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not_installed("chromote")
-  skip_if_not_installed("httpuv")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  skip_unless_browser(online = TRUE)
 
   # local_collection() builds with build.bundle-engine: false, so the engine comes from the CDN;
   # the footer is drawn before the engine finishes booting.
@@ -171,42 +157,19 @@ test_that("a built site's footer links to its LICENSES page, and the link resolv
 # exlibris mounts the image and installs nothing: the package loads
 # from /exlibris/library/1, not from R's own library.
 test_that("a site that bundles its packages loads them from the mounted library image", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not_installed("chromote")
-  skip_if_not_installed("httpuv")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  skip_unless_browser(online = TRUE)
   withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
 
   # The real engine and glue, bundled (this test downloads them into the cache above).
-  root <- local_collection(bundle_engine = TRUE)
-  writeLines(
-    c(
-      "library(glue)",
-      'cat(glue("GLUE_OK {1 + 1}"), "\\n")',
-      'cat("GLUE_FROM", find.package("glue"), "\\n")'
-    ),
-    fs::path(root, "check.R")
+  site <- local_check_site(
+    c(glue_check, 'cat("GLUE_FROM", find.package("glue"), "\\n")'),
+    "packages.prebuilt" = list("glue")
   )
-  suppressMessages(settings_set(
-    root,
-    "packages.prebuilt" = list("glue"),
-    "files.include" = list("check.R"),
-    "repl.auto-run" = list("check.R")
-  ))
-  suppressMessages(bind(root))
-  site <- fs::path(root, "_site")
   expect_length(unlist(read_site_config(site)$packages[["library-images"]]), 1L)
 
   page <- local_browser_page(serve_under_prefix(site, "/course"))
   page$navigate()
-  expect_true(
-    page$wait_for(
-      "((document.querySelector('.xterm-rows') || document.body).innerText || '').indexOf('GLUE_FROM /exlibris/library/1/glue') >= 0",
-      timeout = 180
-    ),
-    info = paste(page$errors(), collapse = " | ")
-  )
+  expect_terminal_shows(page, "GLUE_FROM /exlibris/library/1/glue")
   expect_true(grepl("GLUE_OK 2", page$terminal_text(), fixed = TRUE))
 })
 
@@ -215,36 +178,26 @@ test_that("a site that bundles its packages loads them from the mounted library 
 # rule in _headers (cache_rules()) and the Enterprise Mirror article's server
 # configurations do.
 serve_repo_origin <- function(site, allow_origin, env = parent.frame()) {
-  isolation <- list(
-    "Cross-Origin-Opener-Policy" = "same-origin",
-    "Cross-Origin-Embedder-Policy" = "require-corp"
-  )
   repo_headers <- if (allow_origin) {
-    c(isolation, list("Access-Control-Allow-Origin" = "*"))
+    c(isolation_headers, list("Access-Control-Allow-Origin" = "*"))
   } else {
-    isolation
+    isolation_headers
   }
-  port <- httpuv::randomPort()
-  server <- httpuv::startServer(
-    "127.0.0.1",
-    port,
-    list(
-      call = function(req) {
-        list(status = 404L, headers = list("Content-Type" = "text/plain"), body = "Not Found")
-      },
-      staticPaths = list(
-        "/repo" = httpuv::staticPath(
-          fs::path(site, "repo"),
-          indexhtml = FALSE,
-          fallthrough = FALSE,
-          headers = repo_headers
-        ),
-        "/" = httpuv::staticPath(site, indexhtml = TRUE, fallthrough = FALSE, headers = isolation)
-      )
+  paths <- list(
+    "/repo" = httpuv::staticPath(
+      fs::path(site, "repo"),
+      indexhtml = FALSE,
+      fallthrough = FALSE,
+      headers = repo_headers
+    ),
+    "/" = httpuv::staticPath(
+      site,
+      indexhtml = TRUE,
+      fallthrough = FALSE,
+      headers = isolation_headers
     )
   )
-  withr::defer(httpuv::stopServer(server), envir = env)
-  sprintf("http://127.0.0.1:%d", port)
+  local_static_server(paths, env = env)
 }
 
 # Enterprise Mirror, "Installing from the mirror in your sites": a site's
@@ -252,11 +205,7 @@ serve_repo_origin <- function(site, allow_origin, env = parent.frame()) {
 # origins, and the browser lets them install only when it answers with
 # Access-Control-Allow-Origin.
 test_that("a page installs from another origin's repo/ only when it answers with Access-Control-Allow-Origin", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not_installed("chromote")
-  skip_if_not_installed("httpuv")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  skip_unless_browser(online = TRUE)
   withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
 
   # The site that serves glue: bundled, with repo/ shipped beside the image.
@@ -276,29 +225,16 @@ test_that("a page installs from another origin's repo/ only when it answers with
   # system.file() only looks: requireNamespace() on a missing package had webR
   # download it from the page's own repositories (repo.r-wasm.org here), which
   # hid the blocked install (seen 2026-12-03).
-  analysis <- local_collection(bundle_engine = TRUE)
-  writeLines(
-    c(
-      sprintf('try(webr::install("glue", repos = "%s/repo"), silent = TRUE)', closed),
-      'cat("WITHOUT_HEADER", nzchar(system.file(package = "glue")), "\\n")',
-      sprintf('webr::install("glue", repos = "%s/repo")', open),
-      'cat("WITH_HEADER", nzchar(system.file(package = "glue")), "\\n")'
-    ),
-    fs::path(analysis, "check.R")
-  )
-  suppressMessages(settings_set(
-    analysis,
-    "files.include" = list("check.R"),
-    "repl.auto-run" = list("check.R")
+  analysis <- local_check_site(c(
+    sprintf('try(webr::install("glue", repos = "%s/repo"), silent = TRUE)', closed),
+    'cat("WITHOUT_HEADER", nzchar(system.file(package = "glue")), "\\n")',
+    sprintf('webr::install("glue", repos = "%s/repo")', open),
+    'cat("WITH_HEADER", nzchar(system.file(package = "glue")), "\\n")'
   ))
-  suppressMessages(bind(analysis))
 
-  page <- local_browser_page(serve_under_prefix(fs::path(analysis, "_site"), "/analysis"))
+  page <- local_browser_page(serve_under_prefix(analysis, "/analysis"))
   page$navigate()
-  expect_true(
-    page$wait_for(terminal_shows("WITH_HEADER TRUE"), timeout = 180),
-    info = paste(page$errors(), collapse = " | ")
-  )
+  expect_terminal_shows(page, "WITH_HEADER TRUE")
   expect_true(
     grepl("WITHOUT_HEADER FALSE", page$terminal_text(), fixed = TRUE),
     info = page$terminal_text()
@@ -309,28 +245,15 @@ test_that("a page installs from another origin's repo/ only when it answers with
 # packages from there at start-up (packages.qmd, "Faster page loads"). Offline,
 # ./repo is the page's only source, so GLUE_OK proves the install came from it.
 test_that("an offline site without a library image installs its bundled package from its own repo/", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not_installed("chromote")
-  skip_if_not_installed("httpuv")
-  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  skip_unless_browser(online = TRUE)
   withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
 
-  root <- local_collection(bundle_engine = TRUE)
-  writeLines(
-    c("library(glue)", 'cat(glue("GLUE_OK {1 + 1}"), "\\n")'),
-    fs::path(root, "check.R")
-  )
-  suppressMessages(settings_set(
-    root,
+  site <- local_check_site(
+    glue_check,
     "packages.prebuilt" = list("glue"),
-    "files.include" = list("check.R"),
-    "repl.auto-run" = list("check.R"),
     "build.offline" = TRUE,
     "build.library-image" = FALSE
-  ))
-  suppressMessages(bind(root))
-  site <- fs::path(root, "_site")
+  )
   wire <- read_site_config(site)
   expect_null(wire$packages[["library-images"]])
   expect_equal(wire$packages[["repo-url"]], "./repo")
@@ -338,8 +261,5 @@ test_that("an offline site without a library image installs its bundled package 
 
   page <- local_browser_page(serve_under_prefix(site, "/course"))
   page$navigate()
-  expect_true(
-    page$wait_for(terminal_shows("GLUE_OK 2"), timeout = 180),
-    info = paste(page$errors(), collapse = " | ")
-  )
+  expect_terminal_shows(page, "GLUE_OK 2")
 })
