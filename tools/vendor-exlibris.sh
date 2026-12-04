@@ -14,7 +14,7 @@
 #   LICENSE.note                 tools/notices/LICENSE.note.in
 #   inst/viewer/index.html       the host page emit_viewer() patches
 #
-# Every shipped file is recorded, with its sha256, in PROVENANCE.json
+# Every vendored file is recorded, with its sha256, in PROVENANCE.json
 # ("files"), and the dist/ notices it was built from in "sources", so
 # tests/testthat/test-vendor.R and test-notices.R can check that the notices
 # and the bytes agree with the pin.
@@ -269,7 +269,7 @@ if [[ -z "$R_AGPL" || ! -f "$R_AGPL" ]]; then
   exit 1
 fi
 if ! cmp -s "$LICENSE_SRC" "$R_AGPL"; then
-  echo "error: $LICENSE_SRC is not the GNU AGPL v3 text R ships ($R_AGPL)" >&2
+  echo "error: $LICENSE_SRC is not the GNU AGPL v3 text R includes ($R_AGPL)" >&2
   exit 1
 fi
 
@@ -278,7 +278,7 @@ fi
 # lie, immediate, setimmediate and pako 1.x inside jszip.min.js, and the
 # jslinux notice (Fabrice Bellard) that xterm.js's stylesheet keeps. The
 # generator checks those versions against node_modules; a build without the
-# section predates it and would ship the viewer without those notices. webrarian keeps no copy of its own.
+# section predates it and would vendor the viewer without those notices. webrarian keeps no copy of its own.
 NESTED_HEADING="## Code nested inside bundled packages"
 nested_start="$(grep -n -x -F "$NESTED_HEADING" "$THIRD_PARTY_SRC" | head -n 1 | cut -d: -f1 || true)"
 if [[ -z "$nested_start" ]]; then

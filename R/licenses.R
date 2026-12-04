@@ -1,10 +1,10 @@
 # LICENSES/: what a generated site or mirror redistributes, under which
 # license, and where its source is. bind() and collection_mirror()
 # write it into every build. The standard license texts come from R's own
-# copies in share/licenses, which are the texts the upstream projects ship
+# copies in share/licenses, which are the texts the upstream projects publish
 # (exlibris's LICENSE is checked against R's AGPL-3 by tools/vendor-exlibris.sh).
 
-#' Text of a license R ships in share/licenses ("AGPL-3", "GPL-2", "GPL-3", ...)
+#' Text of a license in R's share/licenses ("AGPL-3", "GPL-2", "GPL-3", ...)
 #' @noRd
 r_license_text <- function(name) {
   path <- file.path(R.home("share"), "licenses", name)
@@ -202,13 +202,13 @@ site_package_table <- function(dir, r_version, sources = character()) {
 
 #' The texts of the standard licenses a set of license fields name
 #'
-#' Each `|`/`+` component of an R license spec picks the versions R ships
+#' Each `|`/`+` component of an R license spec picks the versions R includes
 #' that the component allows, and a component that names a GPL family in a
 #' form R does not standardize gets every text of that family.
-#' @return A named list: license name -> lines, for those R ships.
+#' @return A named list: license name -> lines, for those R includes.
 #' @noRd
 standard_license_texts <- function(licenses) {
-  shipped <- list(
+  r_versions <- list(
     GPL = c("GPL-2" = 2, "GPL-3" = 3),
     LGPL = c("LGPL-2" = 2, "LGPL-2.1" = 2.1, "LGPL-3" = 3),
     AGPL = c("AGPL-3" = 3)
@@ -221,11 +221,11 @@ standard_license_texts <- function(licenses) {
     if (length(m) == 0L) {
       family <- regmatches(part, regexpr("[AL]?GPL", part))
       if (length(family) == 1L) {
-        wanted <- c(wanted, names(shipped[[family]]))
+        wanted <- c(wanted, names(r_versions[[family]]))
       }
       next
     }
-    versions <- shipped[[m[2]]]
+    versions <- r_versions[[m[2]]]
     keep <- if (nzchar(m[3])) {
       versions == as.numeric(m[3])
     } else if (nzchar(m[4])) {
@@ -236,7 +236,7 @@ standard_license_texts <- function(licenses) {
     wanted <- c(wanted, names(versions)[keep])
   }
   out <- list()
-  for (name in intersect(unlist(lapply(shipped, names), use.names = FALSE), wanted)) {
+  for (name in intersect(unlist(lapply(r_versions, names), use.names = FALSE), wanted)) {
     out[[name]] <- r_license_text(name)
   }
   out

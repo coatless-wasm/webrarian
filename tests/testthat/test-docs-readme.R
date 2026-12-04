@@ -114,7 +114,7 @@ test_that("the README's quick start catalogs, adds a package, binds and previews
 
 # The example names are shared with pyodidarian (parent spec 2026-09-25,
 # "Shared API alignment"), and collection_example() takes the directory name.
-test_that("the README names the shipped examples", {
+test_that("the README names the included examples", {
   skip_if_no_source_tree()
   text <- prose_text("README.qmd")
   sentence <- regmatches(text, regexpr("The examples are [^.]*\\.", text))

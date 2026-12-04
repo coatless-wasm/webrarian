@@ -61,7 +61,8 @@ jobs:
       # bytes, and tests/testthat/test-vendor.R re-hashes those exact files
       # against the sha256 pins in inst/viewer/PROVENANCE.json - so the whole
       # Windows leg would fail on a checkout artifact rather than on anything
-      # in the package. Keep the working tree byte-identical to what ships.
+      # in the package. Keep the working tree byte-identical to the package's
+      # files.
       - name: Check out vendored bundle bytes verbatim
         if: runner.os == 'Windows'
         shell: bash

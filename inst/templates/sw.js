@@ -10,7 +10,7 @@
  *
  * Why it exists
  * -------------
- * A webrarian site ships a multi-megabyte webR runtime (the engine under
+ * A webrarian site includes a multi-megabyte webR runtime (the engine under
  * webr/v<version>/) plus the vendored viewer bundle. On a host that can set
  * response headers, the `_headers` file that `bind()` writes marks those as
  * immutable and the browser HTTP cache does the work. GitHub Pages cannot set
@@ -18,7 +18,7 @@
  * there avoids re-downloading the runtime. It speeds up repeat visits; it
  * does not make the site work offline (webR's lazy file system also issues
  * HEAD requests, which this worker leaves to the network). When the option is
- * turned off, `bind()` ships a retirement worker (sw-retire.js) in its place.
+ * turned off, `bind()` writes a retirement worker (sw-retire.js) in its place.
  *
  * Cross-origin isolation - read before editing
  * --------------------------------------------

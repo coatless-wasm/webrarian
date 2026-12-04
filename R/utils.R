@@ -276,7 +276,7 @@ html_escape <- function(x) {
 
 #' Names of the base R packages
 #'
-#' The set of packages that ship with R itself and therefore never need to be
+#' The set of packages that come with R itself and therefore never need to be
 #' fetched as WebAssembly builds.
 #'
 #' `utils::installed.packages()` would answer this too, but CRAN discourages it:

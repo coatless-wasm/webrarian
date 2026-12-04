@@ -147,7 +147,7 @@ test_that("catalog() writes no dead keys and the result validates silently", {
   expect_no_warning(collection_settings(dir))
 })
 
-test_that("every shipped example and the template validate without warnings", {
+test_that("every included example and the template validate without warnings", {
   for (name in c("basic", "branded", "local-package", "data-analysis")) {
     expect_no_warning(collection_settings(collection_example(name)))
   }

@@ -101,7 +101,7 @@ cached. Set `options(webrarian.cran_repo = FALSE)` to skip the comparison.
 A site bundles its packages by default
 ([Site size](getting-started.html#site-size)) and loads them from its library
 image. For anything else, the page installs from these repositories, in order.
-A site ships its own `repo/` only in the cases the next section describes.
+A site includes its own `repo/` only in the cases the next section describes.
 
 | Site | Where the page installs packages from |
 |------|---------------------------------------|
@@ -122,7 +122,7 @@ Local and GitHub packages are always bundled, even with
 
 ## Faster page loads: the package library image
 
-A site that bundles packages ships them installed, as one file,
+A site that bundles packages holds them installed, in one file,
 `library/library-<hash>.tgz`. The page mounts it instead of installing each
 package on every visit. For dplyr, ggplot2 and their dependencies, that is one
 download instead of 26, and nothing to install. The image is the site's only
@@ -130,7 +130,7 @@ copy of its packages.
 
 ![What the page downloads as it opens, to scale, for a site with dplyr and ggplot2: the library image, or `repo/`'s index and each package.](images/startup-downloads.svg){#fig-startup-downloads fig-alt="A chart drawn to scale. With library/, the default, the page downloads one file, library-1b1186a5.tgz, 19M, mounts it and installs nothing; it serves only the site's own page. With repo/, the page downloads the PACKAGES index and then 25 packages one after another, from cli, generics and glue to scales and ggplot2, which alone is 7.1M, and installs each in turn; any webR page can install from repo/. Both add up to the same 19M"}
 
-The site ships `repo/`, the binaries and their index, in its place in two
+The site includes `repo/`, the binaries and their index, in its place in two
 cases, and the page then installs from it:
 
 - when a bundled package depends on one the site does not bundle (for example
@@ -143,12 +143,12 @@ Two things need care.
 - Serve the image as is. A host that adds `Content-Encoding: gzip` to `.tgz`
   files makes webR fail with "Cannot read properties of undefined (reading
   'length')". The page then installs each package instead, from `repo/` if the
-  site ships it and otherwise from repo.r-wasm.org, which lacks local and
+  site includes it and otherwise from repo.r-wasm.org, which lacks local and
   GitHub packages and which an offline site cannot reach.
 - The image holds every package in one file, which can exceed a host's
   per-file limit (25 MiB on Cloudflare Pages). `bind()` warns above 25 MiB.
 
-One setting leaves the image out, and the site ships `repo/` instead.
+One setting leaves the image out, and the site includes `repo/` instead.
 
 ```yaml
 # _webrarian.yml
@@ -156,7 +156,7 @@ build:
   library-image: false
 ```
 
-To ship `repo/` beside the image, so that other webR pages can install from
+To include `repo/` beside the image, so that other webR pages can install from
 your site, turn on `build.package-repo`. Its rule in `_headers` lets pages on
 other origins fetch it (`Access-Control-Allow-Origin: *`), a header GitHub
 Pages sends already.

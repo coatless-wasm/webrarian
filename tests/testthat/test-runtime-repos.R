@@ -1,4 +1,4 @@
-# Where the page installs packages from (offline sites and share links): the site's own ./repo when it ships
+# Where the page installs packages from (offline sites and share links): the site's own ./repo when it has
 # one (build.package-repo, or no library image), then, unless the site is offline, repo.r-wasm.org and
 # packages.repos.
 # exlibris installs the boot list from c(repo-url, repos), and its webR driver
@@ -89,7 +89,7 @@ test_that("a default build bundles its packages in the image and searches the pu
   expect_null(wire$offline)
 })
 
-test_that("a build that ships repo/ searches ./repo before the public repositories", {
+test_that("a build that includes repo/ searches ./repo before the public repositories", {
   skip_if_not_installed("httpuv")
   b <- build_with_glue(
     "packages.repos" = list("https://x.r-universe.dev"),
@@ -102,7 +102,7 @@ test_that("a build that ships repo/ searches ./repo before the public repositori
 
 # An offline site with the defaults carries its packages in the image alone, so the page has no
 # package source: exlibris installs nothing an image holds, and anything else ends with a reason.
-test_that("an offline build with the defaults names no package source and ships the image", {
+test_that("an offline build with the defaults names no package source and includes the image", {
   skip_if_not_installed("httpuv")
   b <- build_with_glue(
     "packages.repos" = list("https://x.r-universe.dev"),
@@ -117,7 +117,7 @@ test_that("an offline build with the defaults names no package source and ships 
   expect_false(fs::dir_exists(fs::path(b$site, "repo")))
 })
 
-test_that("an offline build that ships repo/ installs only from it", {
+test_that("an offline build that includes repo/ installs only from it", {
   skip_if_not_installed("httpuv")
   b <- build_with_glue(
     "packages.repos" = list("https://x.r-universe.dev"),

@@ -199,13 +199,13 @@ config_spec <- function() {
       "build.library_image",
       "flag",
       TRUE,
-      "Ship the site's bundled packages installed, as one library image the page mounts at start-up instead of installing each package on every visit. No image is written when a bundled package needs one the site does not bundle; the site then ships repo/ and the page installs from it."
+      "Include the site's bundled packages installed, as one library image the page mounts at start-up instead of installing each package on every visit. No image is written when a bundled package needs one the site does not bundle; the site then includes repo/ and the page installs from it."
     ),
     spec_entry(
       "build.package_repo",
       "flag",
       FALSE,
-      "Also ship the bundled packages in repo/, a webR package repository (binaries and their index) that other pages can install from. The page itself loads them from the library image. With build.library-image false, or when no image can be written, repo/ is shipped whatever this says, since the page then installs from it."
+      "Also include the bundled packages in repo/, a webR package repository (binaries and their index) that other pages can install from. The page itself loads them from the library image. With build.library-image false, or when no image can be written, repo/ is included whatever this says, since the page then installs from it."
     )
   )
 }

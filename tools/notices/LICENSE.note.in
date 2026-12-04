@@ -4,7 +4,7 @@ Licensing note for the webrarian package
 webrarian is licensed under the GNU Affero General Public License, version 3
 (AGPL-3), as the License field of DESCRIPTION says. That covers the R code in
 R/, the tests, the documentation, the templates in inst/templates/ and the
-example projects in inst/examples/. R ships the license text
+example projects in inst/examples/. R includes the license text
 (share/licenses/AGPL-3); it is also at https://www.R-project.org/Licenses/AGPL-3.
 
 Additional permission under GNU AGPL version 3 section 7 (output exception)

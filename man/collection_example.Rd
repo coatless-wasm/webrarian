@@ -20,9 +20,9 @@ default) copies into a new directory under \code{\link[=tempdir]{tempdir()}}.}
 The path of the copy.
 }
 \description{
-webrarian ships ready-to-build examples. This copies one into \code{dest} (or a
-new temporary directory) and returns the copy's path, so that building it
-never writes into the installed package.
+webrarian includes ready-to-build examples. This copies one into \code{dest}
+(or a new temporary directory) and returns the copy's path, so that building
+it never writes into the installed package.
 }
 \examples{
 path <- collection_example("basic")

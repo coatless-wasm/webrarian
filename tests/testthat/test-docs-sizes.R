@@ -32,7 +32,7 @@ megabytes <- function(x) {
   switch(sub("^[0-9.]+", "", x), K = value / 1024, M = value, G = value * 1024)
 }
 
-test_that("the size table covers both engine modes and a shipped repo/, and adds up", {
+test_that("the size table covers both engine modes and an included repo/, and adds up", {
   skip_if_no_source_tree()
   sizes <- size_table()
   expect_identical(nrow(sizes), 5L)
@@ -59,7 +59,7 @@ test_that("the size table covers both engine modes and a shipped repo/, and adds
   # webR's servers, as the article says.
   expect_true(all(sizes$engine[sizes$mode == "engine from CDN"] == "0"))
   expect_true(all(sizes$packages[sizes$mode == "engine from CDN"] == "0"))
-  # build.package-repo: true ships repo/ beside the image: the same packages
+  # build.package-repo: true includes repo/ beside the image: the same packages
   # twice, so its packages are the default row's doubled, to the rounding.
   dplyr <- sizes[sizes$site == "dplyr and ggplot2", ]
   image_only <- megabytes(dplyr$packages[dplyr$mode == "engine bundled (default)"])

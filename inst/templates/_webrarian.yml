@@ -126,14 +126,14 @@ build:
   # Emit a service worker that caches the engine in visitors' browsers (for
   # hosts that cannot set cache headers).
   service-worker: false
-  # Ship the site's bundled packages installed, as one library image the page
-  # mounts at start-up instead of installing each package on every visit. No
-  # image is written when a bundled package needs one the site does not
-  # bundle; the site then ships repo/ and the page installs from it.
+  # Include the site's bundled packages installed, as one library image the
+  # page mounts at start-up instead of installing each package on every
+  # visit. No image is written when a bundled package needs one the site does
+  # not bundle; the site then includes repo/ and the page installs from it.
   library-image: true
-  # Also ship the bundled packages in repo/, a webR package repository
+  # Also include the bundled packages in repo/, a webR package repository
   # (binaries and their index) that other pages can install from. The page
   # itself loads them from the library image. With build.library-image false,
-  # or when no image can be written, repo/ is shipped whatever this says,
+  # or when no image can be written, repo/ is included whatever this says,
   # since the page then installs from it.
   package-repo: false

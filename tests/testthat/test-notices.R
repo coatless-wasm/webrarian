@@ -31,7 +31,7 @@ test_that("no notice names any other commit or digest", {
   }
 })
 
-test_that("LICENSE.webR.md names the webR client and says where the runtime ships", {
+test_that("LICENSE.webR.md names the webR client and says where the runtime comes from", {
   text <- read_text(viewer_file("LICENSE.webR.md"))
   expect_match(text, prov()$webrClientVersion, fixed = TRUE)
   expect_match(text, "LICENSES/webR.md", fixed = TRUE)
@@ -81,7 +81,7 @@ test_that("LICENSE.note carries the output exception and the vendored pin, and t
   )
 })
 
-# R installs no LICENSE.note, so the exception also ships as
+# R installs no LICENSE.note, so the exception is also included as
 # inst/OUTPUT-EXCEPTION.md, which every site's LICENSES/webrarian.md carries.
 test_that("the installed output exception says word for word what LICENSE.note says", {
   installed <- system.file("OUTPUT-EXCEPTION.md", package = "webrarian")
@@ -260,7 +260,7 @@ test_that("tools/vendor-exlibris.sh refuses a checkout without the generated not
   expect_false(fs::file_exists(fs::path(dest, "LICENSE.note")))
 })
 
-test_that("tools/vendor-exlibris.sh refuses an exlibris LICENSE that is not the AGPL-3 text R ships", {
+test_that("tools/vendor-exlibris.sh refuses an exlibris LICENSE that is not the AGPL-3 text R includes", {
   script <- vendor_script()
   checkout <- local_fake_exlibris()
   writeLines("MIT License", fs::path(checkout, "dist", "LICENSE"))
@@ -272,7 +272,7 @@ test_that("tools/vendor-exlibris.sh refuses an exlibris LICENSE that is not the 
 })
 
 # exlibris's generator appends the code nested inside bundled packages; a dist/
-# built before it would ship the viewer without those notices.
+# built before it would vendor the viewer without those notices.
 test_that("tools/vendor-exlibris.sh refuses notices without the code nested inside bundled packages", {
   script <- vendor_script()
   checkout <- local_fake_exlibris(with_nested = FALSE)

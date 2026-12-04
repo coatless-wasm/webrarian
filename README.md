@@ -71,7 +71,7 @@ These articles cover the rest:
 - [Configuration
   reference](https://coatless-wasm.github.io/webrarian/articles/config-reference.html)
 
-Every site runs exlibris, the browser workspace webrarian ships
+Every site runs exlibris, the browser workspace webrarian includes
 prebuilt. pyodidarian, the Python counterpart, is released separately.
 
 ## License

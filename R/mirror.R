@@ -281,7 +281,7 @@ generate_mirror_html <- function(output_dir, config) {
   # Mirror config: engine bundled locally, packages pre-installed into ./repo,
   # nothing installed at boot and no bundled user files. A mirror is always
   # offline: it searches only its own ./repo and makes no request to another
-  # origin. Share links default to off: a mirror runs exactly what it ships.
+  # origin. Share links default to off: a mirror runs exactly what it contains.
   version <- config$webr_version %||% default_webr_version()
   mirror_config <- apply_config_defaults(list(
     project = list(name = page_title),

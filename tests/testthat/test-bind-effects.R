@@ -247,8 +247,8 @@ effects <- list(
     s <- effect_site(list("repl.persist-edits" = FALSE))
     expect_false(s$wire[["persist-edits"]])
   },
-  build.library_image = "test-library-image.R: build.library-image: false ships repo/ and no library image",
-  build.package_repo = "test-library-image.R: build.package-repo: true ships repo/ beside the image"
+  build.library_image = "test-library-image.R: build.library-image: false includes repo/ and no library image",
+  build.package_repo = "test-library-image.R: build.package-repo: true includes repo/ beside the image"
 )
 
 test_that("every _webrarian.yml key has an effect test", {

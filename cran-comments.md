@@ -38,8 +38,8 @@ sites they write and stop with an error if they are missing. Their source is
 the exlibris project (https://github.com/coatless-wasm/exlibris), at the commit
 `inst/viewer/PROVENANCE.json` records.
 
-Because a minified file cannot be reviewed by reading it, the package ships the
-provenance and attribution alongside it:
+Because a minified file cannot be reviewed by reading it, the package includes
+the provenance and attribution alongside it:
 
 * `inst/viewer/THIRD-PARTY.md` lists every npm package that contributes bytes to
   the bundle, with version and license, followed by each package's own license

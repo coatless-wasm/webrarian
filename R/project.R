@@ -59,7 +59,7 @@ detect_package_dependencies <- function(path) {
     return(character())
   }
 
-  # Base packages ship with webR; tooling packages build the project and are
+  # Base packages come with webR; tooling packages build the project and are
   # not available (or useful) in the browser.
   setdiff(unique(deps$Package), c(base_package_names(), tooling_packages()))
 }

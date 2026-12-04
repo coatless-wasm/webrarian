@@ -36,20 +36,20 @@ default_repo_url <- function() "https://repo.r-wasm.org"
 #' Where the page installs packages from
 #'
 #' The order is the parent spec's ("Offline sites and share links"): the
-#' site's own repo/ when it ships one; then, unless the site is
+#' site's own repo/ when it has one; then, unless the site is
 #' offline, repo.r-wasm.org and `packages.repos`. webr::install() takes each
 #' package from the first source that has it, and exlibris's webR driver sets
 #' `webr_pkg_repos` to the same list, so boot installs, the Packages tab, a
 #' share link's `?packages=` and the console's `install.packages()` all search
 #' the same places.
 #'
-#' * A site that ships `repo/` puts it first, so the bundled (or compiled
+#' * A site that includes `repo/` puts it first, so the bundled (or compiled
 #'   development) version is the one that installs.
 #' * An offline site searches nothing else: it makes no request to another
-#'   origin, and visitors can add only bundled packages. One that ships no
+#'   origin, and visitors can add only bundled packages. One without
 #'   `repo/` has no source at all (`repo_url = NULL`).
 #' @param offline The build's resolved `build.offline`.
-#' @param has_local_repo Whether the site ships a `repo/` with packages in it.
+#' @param has_local_repo Whether the site has a `repo/` with packages in it.
 #' @param config_repos `packages.repos`.
 #' @return `list(repo_url, repos)`, page-relative where local;
 #'   viewer_url_resolver_script() makes them absolute in the browser.
@@ -218,7 +218,7 @@ resolve_repl_files <- function(config, files, call = rlang::caller_env()) {
 #' Build the wire ViewerConfig
 #'
 #' `packages$repo_url = NULL` means the site has no package source at all (an
-#' offline site that ships no repo/): `repo-url` is then left out.
+#' offline site without repo/): `repo-url` is then left out.
 #'
 #' @param config Settings from `collection_settings()` (defaults applied).
 #' @param files Root-relative paths of the bundled files.
@@ -255,7 +255,7 @@ build_viewer_config <- function(
         repos = as_json_string_array(packages$repos)
       ),
       if (!is.null(packages$repo_url)) list(`repo-url` = packages$repo_url),
-      # Named only when the site ships a library image (bind(), build.library-image).
+      # Named only when the site has a library image (bind(), build.library-image).
       if (length(packages$library_images) > 0L) {
         list(`library-images` = as_json_string_array(packages$library_images))
       }

@@ -202,11 +202,11 @@ test_that("build_library_image() says how to leave out an image larger than some
   expect_no_message(build_library_image(site$pkg_dir, site$dir))
 })
 
-# --- bind() ships the image -----------------------------------------------------
+# --- bind() includes the image --------------------------------------------------
 
 # A site carries each bundled package once: the page loads it from the image, and repo/ is
 # left out unless build.package-repo asks for it.
-test_that("a default build that bundles packages ships the image and no repo/", {
+test_that("a default build that bundles packages includes the image and no repo/", {
   skip_if_not_installed("httpuv")
   b <- build_with_glue()
   wire <- read_site_config(b$site)
@@ -232,7 +232,7 @@ test_that("a default build that bundles packages ships the image and no repo/", 
   )
 })
 
-test_that("build.package-repo: true ships repo/ beside the image", {
+test_that("build.package-repo: true includes repo/ beside the image", {
   skip_if_not_installed("httpuv")
   b <- build_with_glue("build.package-repo" = TRUE)
   wire <- read_site_config(b$site)
@@ -244,7 +244,7 @@ test_that("build.package-repo: true ships repo/ beside the image", {
   expect_identical(wire$packages[["repo-url"]], "./repo")
 })
 
-test_that("build.library-image: false ships repo/ and no library image", {
+test_that("build.library-image: false includes repo/ and no library image", {
   skip_if_not_installed("httpuv")
   b <- build_with_glue("build.library-image" = FALSE)
   wire <- read_site_config(b$site)
@@ -256,7 +256,7 @@ test_that("build.library-image: false ships repo/ and no library image", {
     1L
   )
   expect_identical(wire$packages[["repo-url"]], "./repo")
-  # A shipped repo/ gets its _headers rule, open to other origins, whatever shipped it.
+  # An included repo/ gets its _headers rule, open to other origins, whatever included it.
   rules <- parse_headers_file(fs::path(b$site, "_headers"))
   expect_identical(rules[["/repo/*"]][["Access-Control-Allow-Origin"]], "*")
 })
@@ -293,7 +293,7 @@ test_that("a file-only rebuild keeps an image-only site's package sources", {
   expect_false(fs::dir_exists(fs::path(b$site, "repo")))
 })
 
-test_that("a site with no bundled packages ships no library image", {
+test_that("a site with no bundled packages has no library image", {
   # local_collection() builds with build.bundle-engine: false: the page installs glue when it opens.
   root <- local_collection()
   suppressMessages(settings_set(root, "packages.prebuilt" = list("glue")))
@@ -304,7 +304,7 @@ test_that("a site with no bundled packages ships no library image", {
 
 # build.package-repo asks for a copy of the bundled packages; a site that bundles none has
 # nothing to copy, and bind() says so rather than leaving the setting to do nothing silently.
-test_that("build.package-repo on a site that bundles no packages says there is no repo/ to ship", {
+test_that("build.package-repo on a site that bundles no packages says there is no repo/ to include", {
   root <- local_collection()
   suppressMessages(settings_set(
     root,
@@ -319,7 +319,7 @@ test_that("build.package-repo on a site that bundles no packages says there is n
 # dependencies (glue here) come from the public repository when the page opens, fetched by
 # webr::install(); a mounted image would report the package installed and skip that, and
 # attaching it would fail.
-test_that("a compiled package whose dependencies the site does not bundle ships no library image", {
+test_that("a compiled package whose dependencies the site does not bundle gets no library image", {
   skip_if_not_installed("httpuv")
   local_fake_github_package("demotools", imports = "glue")
   root <- local_collection()
@@ -335,8 +335,8 @@ test_that("a compiled package whose dependencies the site does not bundle ships 
 })
 
 # With every dependency bundled, a compiled package goes into the image with the rest, and the
-# site ships no repo/: the image is the only copy.
-test_that("a compiled package whose dependencies are bundled ships in the image, without repo/", {
+# site has no repo/: the image is the only copy.
+test_that("a compiled package whose dependencies are bundled goes in the image, without repo/", {
   skip_if_not_installed("httpuv")
   local_fake_github_package("demotools", imports = "glue")
   b <- build_with_glue("packages.github" = list("someone/demotools"))
@@ -358,13 +358,13 @@ test_that("library images are cached for good, by _headers and by the service wo
   expect_true(grepl("\\/library\\/library-[0-9a-f]{8}\\.tgz$", sw, fixed = TRUE))
 })
 
-# The page loads bundled packages from the image; repo/ ships when the author asks for it
+# The page loads bundled packages from the image; repo/ is included when the author asks for it
 # (build.package-repo) or when there is no image, since the page then installs from it.
-test_that("ship_package_repo() ships repo/ when asked, or when there is no image", {
-  expect_false(ship_package_repo(FALSE, TRUE, FALSE)) # no packages, nothing to ship
-  expect_false(ship_package_repo(TRUE, FALSE, TRUE)) # the default: image only
-  expect_true(ship_package_repo(TRUE, TRUE, TRUE)) # both
-  expect_true(ship_package_repo(TRUE, FALSE, FALSE)) # no image: repo/ regardless
-  expect_true(ship_package_repo(TRUE, NULL, FALSE))
-  expect_false(ship_package_repo(TRUE, NULL, TRUE))
+test_that("include_package_repo() includes repo/ when asked, or when there is no image", {
+  expect_false(include_package_repo(FALSE, TRUE, FALSE)) # no packages, nothing to include
+  expect_false(include_package_repo(TRUE, FALSE, TRUE)) # the default: image only
+  expect_true(include_package_repo(TRUE, TRUE, TRUE)) # both
+  expect_true(include_package_repo(TRUE, FALSE, FALSE)) # no image: repo/ regardless
+  expect_true(include_package_repo(TRUE, NULL, FALSE))
+  expect_false(include_package_repo(TRUE, NULL, TRUE))
 })

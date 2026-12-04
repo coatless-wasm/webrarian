@@ -114,8 +114,8 @@ These rules apply to the whole file.
 | `build.bundle-engine` | `true` or `false` | `true` | Copy the webR engine and the prebuilt packages into the site. With false, the page loads the engine from the webR CDN and installs the packages when it opens, which makes a smaller site that needs the network. Setting build.offline to true always bundles both. |
 | `build.clean` | `true` or `false` | `true` | Replace the whole previous site. false keeps files you added to it (a CNAME, say), never an old copy of a file the build writes. Either way the site is built in a staging directory and replaces the old one only when the build succeeds. |
 | `build.service-worker` | `true` or `false` | `false` | Emit a service worker that caches the engine in visitors' browsers (for hosts that cannot set cache headers). |
-| `build.library-image` | `true` or `false` | `true` | Ship the site's bundled packages installed, as one library image the page mounts at start-up instead of installing each package on every visit. No image is written when a bundled package needs one the site does not bundle; the site then ships repo/ and the page installs from it. |
-| `build.package-repo` | `true` or `false` | `false` | Also ship the bundled packages in repo/, a webR package repository (binaries and their index) that other pages can install from. The page itself loads them from the library image. With build.library-image false, or when no image can be written, repo/ is shipped whatever this says, since the page then installs from it. |
+| `build.library-image` | `true` or `false` | `true` | Include the site's bundled packages installed, as one library image the page mounts at start-up instead of installing each package on every visit. No image is written when a bundled package needs one the site does not bundle; the site then includes repo/ and the page installs from it. |
+| `build.package-repo` | `true` or `false` | `false` | Also include the bundled packages in repo/, a webR package repository (binaries and their index) that other pages can install from. The page itself loads them from the library image. With build.library-image false, or when no image can be written, repo/ is included whatever this says, since the page then installs from it. |
 
 ## Every key with its default
 
@@ -251,15 +251,15 @@ build:
   # Emit a service worker that caches the engine in visitors' browsers (for
   # hosts that cannot set cache headers).
   service-worker: false
-  # Ship the site's bundled packages installed, as one library image the page
-  # mounts at start-up instead of installing each package on every visit. No
-  # image is written when a bundled package needs one the site does not
-  # bundle; the site then ships repo/ and the page installs from it.
+  # Include the site's bundled packages installed, as one library image the
+  # page mounts at start-up instead of installing each package on every
+  # visit. No image is written when a bundled package needs one the site does
+  # not bundle; the site then includes repo/ and the page installs from it.
   library-image: true
-  # Also ship the bundled packages in repo/, a webR package repository
+  # Also include the bundled packages in repo/, a webR package repository
   # (binaries and their index) that other pages can install from. The page
   # itself loads them from the library image. With build.library-image false,
-  # or when no image can be written, repo/ is shipped whatever this says,
+  # or when no image can be written, repo/ is included whatever this says,
   # since the page then installs from it.
   package-repo: false
 ```

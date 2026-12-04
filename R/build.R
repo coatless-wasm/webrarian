@@ -187,7 +187,7 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
     build_files_vfs(files, root, target)
   }
 
-  # A site that bundles its packages ships them installed, as one image the
+  # A site that bundles its packages holds them installed, as one image the
   # viewer mounts at start-up instead of installing each package
   # (build.library-image, on by default). build_library_image() writes no
   # image when a bundled package needs one the site does not bundle: the
@@ -202,23 +202,23 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
   }
 
   # repo/ is built either way (the image, the notices and the drift report read
-  # its index), but the site ships it only when the author asks for it
+  # its index), but the site includes it only when the author asks for it
   # (build.package-repo) or has no image, since the page then installs from it.
-  ship_repo <- ship_package_repo(
+  include_repo <- include_package_repo(
     pkgs$has_local_repo,
     config$build$package_repo,
     image_written = length(library_images) > 0L
   )
   if (isTRUE(config$build$package_repo) && !isTRUE(pkgs$has_local_repo)) {
     cli::cli_alert_info(
-      "{.field build.package-repo} is on, but the site bundles no packages, so it has no {.path repo/} to ship."
+      "{.field build.package-repo} is on, but the site bundles no packages, so it has no {.path repo/} to include."
     )
   }
 
   cli::cli_progress_step("Emitting viewer + config...")
   repos <- viewer_package_repos(
     offline,
-    has_local_repo = ship_repo,
+    has_local_repo = include_repo,
     config_repos = unlist(config$packages$repos)
   )
   emit_viewer(
@@ -243,7 +243,7 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
   # Runtime caching: tell the *visitor's* browser it may keep the engine.
   # `_headers` is read by Netlify and Cloudflare Pages; the (opt-in) service
   # worker is what covers GitHub Pages, which cannot set headers at all.
-  emit_cache_headers(target, root, package_repo = ship_repo)
+  emit_cache_headers(target, root, package_repo = include_repo)
 
   # LICENSES/: what the site redistributes, under which license, and where
   # its source is. What the site carries decides it: `bundle`,
@@ -256,13 +256,13 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
     bundled = bundled,
     runtime = setdiff(pkgs$install, bundled$package),
     runtime_repos = setdiff(c(repos$repo_url, repos$repos), "./repo"),
-    places = c(if (length(library_images) > 0L) "library", if (ship_repo) "repo")
+    places = c(if (length(library_images) > 0L) "library", if (include_repo) "repo")
   )
 
   # packages.json and a line naming bundled packages that lag CRAN.
   report_package_drift(bundled, target)
   alert_gpl_local_packages(bundled)
-  if (isTRUE(pkgs$has_local_repo) && !ship_repo) {
+  if (isTRUE(pkgs$has_local_repo) && !include_repo) {
     fs::dir_delete(fs::path(target, "repo"))
   }
 
@@ -312,18 +312,18 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
   invisible(result)
 }
 
-#' Whether a site ships its repo/
+#' Whether a site includes its repo/
 #'
-#' The page loads bundled packages from the library image, so repo/ ships only
-#' when the author asks for it (`build.package-repo`), or when the site has no
-#' image (`build.library-image: false`, or build_library_image() declined) and
-#' the page installs from repo/ instead.
+#' The page loads bundled packages from the library image, so the site includes
+#' repo/ only when the author asks for it (`build.package-repo`), or when it has
+#' no image (`build.library-image: false`, or build_library_image() declined)
+#' and the page installs from repo/ instead.
 #' @param has_local_repo Whether the build put packages in repo/.
 #' @param package_repo `build.package-repo`.
 #' @param image_written Whether the build wrote a library image.
 #' @return `TRUE` or `FALSE`.
 #' @noRd
-ship_package_repo <- function(has_local_repo, package_repo, image_written) {
+include_package_repo <- function(has_local_repo, package_repo, image_written) {
   isTRUE(has_local_repo) && (isTRUE(package_repo) || !isTRUE(image_written))
 }
 
@@ -578,7 +578,7 @@ resolve_local_package_path <- function(root, pkg_path, call = rlang::caller_env(
 #'
 #' Also leaves out every directory a bind() built (it carries the
 #' .webrarian-build marker), so a collection that is itself the package never
-#' ships an old site - under any output directory name - into the build.
+#' copies an old site - under any output directory name - into the build.
 #' @param skip Absolute paths (and everything under them) not to copy.
 #' @noRd
 copy_package_source <- function(src, dest, skip = character()) {
@@ -917,7 +917,7 @@ build_files_vfs <- function(files, root, output_dir) {
   invisible(files)
 }
 
-#' Locate the vendored viewer assets shipped in inst/viewer
+#' Locate the vendored viewer assets in inst/viewer
 #' @noRd
 viewer_source_dir <- function() {
   system.file("viewer", package = "webrarian")
@@ -949,8 +949,8 @@ copy_vendored_viewer <- function(output_dir) {
   # Only the page and the bundle go to the site root. The notices in
   # inst/viewer reach a site through LICENSES/ (emit_licenses()), and
   # PROVENANCE.json is for this package's own checks.
-  shipped <- fs::path(viewer_src, c("index.html", "exlibris-r.js", "exlibris-r.css"))
-  for (f in shipped) {
+  page_files <- fs::path(viewer_src, c("index.html", "exlibris-r.js", "exlibris-r.css"))
+  for (f in page_files) {
     rel <- as.character(fs::path_rel(f, viewer_src))
     if (rel %in% c("exlibris-r.js", "exlibris-r.css")) {
       ext <- fs::path_ext(rel)
@@ -1202,7 +1202,7 @@ new_build_id <- function() {
   paste0(stamp, "-", salt)
 }
 
-#' Locate the templates shipped in inst/templates
+#' Locate the templates in inst/templates
 #' @noRd
 template_path <- function(name) {
   path <- system.file("templates", name, package = "webrarian")
@@ -1219,7 +1219,7 @@ emit_service_worker <- function(output_dir, build_id = new_build_id()) {
   js <- paste(readLines(src, warn = FALSE), collapse = "\n")
   js <- gsub("{{build_id}}", build_id, js, fixed = TRUE)
 
-  # A leftover placeholder would ship a worker whose cache name never changes,
+  # A leftover placeholder would write a worker whose cache name never changes,
   # which is exactly the bug this whole mechanism exists to avoid.
   if (grepl("{{", js, fixed = TRUE)) {
     cli::cli_abort("Unsubstituted placeholder left in {.file sw.js}.")
@@ -1272,8 +1272,8 @@ service_worker_registration_script <- function() {
 #' matching rules set, so an overlap would emit nonsense such as
 #' `Cache-Control: immutable, no-cache`.
 #' @param include_isolation Include the COOP/COEP rule.
-#' @param package_repo Whether the site ships repo/: its rule is left out when
-#'   it does not.
+#' @param package_repo Whether the site includes repo/: its rule is left out
+#'   when it does not.
 #' @return A list of `list(path, comment, headers)`.
 #' @noRd
 cache_rules <- function(include_isolation = TRUE, package_repo = TRUE) {
@@ -1380,7 +1380,7 @@ ISOLATION_HEADERS <- c("Cross-Origin-Opener-Policy", "Cross-Origin-Embedder-Poli
 #'   its rule (never the COOP/COEP block).
 #' @param isolation The isolation headers the `/*` rule keeps, a subset of
 #'   `ISOLATION_HEADERS`; the block is left out when it keeps none.
-#' @param package_repo Whether the site ships repo/ (cache_rules()).
+#' @param package_repo Whether the site includes repo/ (cache_rules()).
 #' @noRd
 cache_headers_content <- function(
   include_isolation = TRUE,
@@ -1645,8 +1645,8 @@ netlify_tomls <- function(root) {
 }
 
 #' Write the `_headers` file into the built site
-#' @param package_repo Whether the site ships repo/ (cache_rules()); a mirror
-#'   always does.
+#' @param package_repo Whether the site includes repo/ (cache_rules()); a
+#'   mirror always does.
 #' @noRd
 emit_cache_headers <- function(output_dir, root = ".", package_repo = TRUE) {
   # _headers carries every response header the site needs: Netlify reads it

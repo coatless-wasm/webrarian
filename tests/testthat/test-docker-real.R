@@ -44,7 +44,7 @@ test_that("an online site installs its compiled package from the site's own repo
     "packages.prebuilt" = list(),
     "repl.auto-run" = list("check.R"),
     "build.bundle-engine" = FALSE,
-    # No image, so repo/ ships and is the page's only copy of demotools.
+    # No image, so repo/ is included and is the page's only copy of demotools.
     "build.library-image" = FALSE
   ))
   suppressMessages(bind(root))

@@ -108,7 +108,7 @@ test_that("an offline site fails a link's unbundled package with a reason, and n
 
   # What the page hands webR's worker: the offline flag, and every engine and
   # package source on the site's own origin (after the resolver script). With
-  # the defaults the site ships no repo/, so there is no package source at all.
+  # the defaults the site has no repo/, so there is no package source at all.
   expect_true(isTRUE(page$eval("window.__VIEWER_CONFIG__.offline === true")))
   sources <- jsonlite::fromJSON(page$eval(paste0(
     "JSON.stringify([window.__VIEWER_CONFIG__['engine-base-url'], ",
@@ -173,10 +173,10 @@ test_that("a site that bundles its packages loads them from the mounted library 
   expect_true(grepl("GLUE_OK 2", page$terminal_text(), fixed = TRUE))
 })
 
-# build.package-repo: true ships repo/ beside the image (getting-started.qmd,
+# build.package-repo: true includes repo/ beside the image (getting-started.qmd,
 # "Site contents"). The page still loads its packages from the image, and the
 # console's install.packages() searches the site's own repo/ first.
-test_that("a site that ships repo/ beside its image loads from the image and searches its repo/ first", {
+test_that("a site that includes repo/ beside its image loads from the image and searches its repo/ first", {
   skip_unless_browser(online = TRUE)
   withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
 
@@ -239,7 +239,7 @@ test_that("a page installs from another origin's repo/ only when it answers with
   skip_unless_browser(online = TRUE)
   withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
 
-  # The site that serves glue: bundled, with repo/ shipped beside the image.
+  # The site that serves glue: bundled, with repo/ beside the image.
   tools <- local_collection(bundle_engine = TRUE)
   suppressMessages(settings_set(
     tools,
@@ -272,7 +272,7 @@ test_that("a page installs from another origin's repo/ only when it answers with
   )
 })
 
-# With no library image a site ships repo/, and the page installs its bundled
+# With no library image a site includes repo/, and the page installs its bundled
 # packages from there at start-up (packages.qmd, "Faster page loads"). Offline,
 # ./repo is the page's only source, so GLUE_OK proves the install came from it.
 test_that("an offline site without a library image installs its bundled package from its own repo/", {

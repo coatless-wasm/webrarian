@@ -98,7 +98,7 @@ test_that("every catalog-style example has a current, valid config", {
   }
 })
 
-test_that("the mirror example ships its build script and favicon", {
+test_that("the mirror example includes its build script and favicon", {
   p <- collection_example("mirror")
   expect_true(file.exists(file.path(p, "build-mirror.R")))
   expect_true(file.exists(file.path(p, "sample-favicon.svg")))
@@ -145,7 +145,7 @@ test_that("the data-analysis example bundles its packages and records their sour
   path <- suppressMessages(collection_example("data-analysis"))
   # The example's defaults: the engine and its packages are copied into the site.
   suppressMessages(bind(path))
-  # They are in the site's library image, and the site ships no repo/.
+  # They are in the site's library image, and the site has no repo/.
   site <- fs::path(path, "_site")
   images <- unlist(read_site_config(site)$packages[["library-images"]])
   held <- names(read_library_image(fs::path(site, sub("^\\./", "", images)))$files)

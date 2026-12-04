@@ -67,8 +67,8 @@ test_that("_headers marks only versioned or content-hashed paths immutable", {
   immutable <- "public, max-age=31536000, immutable"
   expect_equal(rules[["/webr/*"]][["Cache-Control"]], immutable)
   expect_equal(rules[["/exlibris-r.*"]][["Cache-Control"]], immutable)
-  # No packages, so no repo/ and no rule for it; a shipped repo/ revalidates
-  # (see "a site that ships repo/ lets other origins install from it").
+  # No packages, so no repo/ and no rule for it; an included repo/ revalidates
+  # (see "a site that includes repo/ lets other origins install from it").
   expect_null(rules[["/repo/*"]])
 
   for (pattern in names(rules)) {
@@ -248,7 +248,7 @@ test_that("generated toml and _headers never set the same path", {
   expect_length(intersect(names(netlify_header_blocks(toml)), names(rules)), 0L)
   expect_identical(netlify_sets_isolation(toml), character())
   # Nothing was left out of _headers because of the generated file.
-  # A site with no packages ships no repo/, so it has no /repo/* rule.
+  # A site with no packages has no repo/, so it has no /repo/* rule.
   expect_setequal(
     names(rules),
     vapply(cache_rules(package_repo = FALSE), `[[`, character(1), "path")
@@ -491,7 +491,7 @@ test_that("service_worker defaults to FALSE", {
   expect_false(isTRUE(settings_get(config, "build.service-worker")))
 })
 
-test_that("bind() registers no service worker by default and ships the retire worker", {
+test_that("bind() registers no service worker by default and writes the retire worker", {
   built <- local_built_site()
 
   html <- read_index(built$site)
@@ -601,7 +601,7 @@ test_that("the worker leaves user files and the config page on the network", {
   expect_match(cache_first, "exlibris-r", fixed = TRUE)
 })
 
-test_that("emit_service_worker() refuses to ship an unsubstituted template", {
+test_that("emit_service_worker() refuses to write an unsubstituted template", {
   dir <- withr::local_tempdir()
   local_mocked_bindings(
     template_path = function(name) {
@@ -637,7 +637,7 @@ test_that("both worker templates are valid JavaScript", {
 
 # repo/ is a webR package repository: rebuilt at the same URL, and open to pages on other
 # origins (GitHub Pages sends Access-Control-Allow-Origin already; Netlify and Cloudflare do not).
-test_that("a site that ships repo/ lets other origins install from it", {
+test_that("a site that includes repo/ lets other origins install from it", {
   rules <- cache_rules(package_repo = TRUE)
   repo <- rules[[match("/repo/*", vapply(rules, `[[`, character(1), "path"))]]
   expect_identical(repo$headers[["Cache-Control"]], "no-cache")
@@ -655,7 +655,7 @@ test_that("a site without repo/ has no /repo/* rule", {
   expect_false("/repo/*" %in% paths)
 })
 
-test_that("bind() writes the /repo/* rule only for a site that ships repo/", {
+test_that("bind() writes the /repo/* rule only for a site that includes repo/", {
   skip_if_not_installed("httpuv")
   image_only <- build_with_glue()
   expect_false("/repo/*" %in% names(parse_headers_file(fs::path(image_only$site, "_headers"))))

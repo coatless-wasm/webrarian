@@ -51,7 +51,7 @@ local_wd_collection <- function(..., env = parent.frame()) {
   suppressMessages(catalog(".", ...))
 }
 
-# A copy of a shipped example, deleted when the calling test ends.
+# A copy of an included example, deleted when the calling test ends.
 local_example <- function(name, env = parent.frame()) {
   suppressMessages(collection_example(name, withr::local_tempdir(.local_envir = env)))
 }

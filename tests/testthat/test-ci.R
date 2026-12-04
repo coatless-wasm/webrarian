@@ -478,7 +478,7 @@ test_that("only a job that never runs for pull requests names the github-pages e
 
 # --- A live demo on the pkgdown site ------------------------------------------
 #
-# The deploy builds a shipped example with webrarian itself and publishes it
+# The deploy builds an included example with webrarian itself and publishes it
 # at demo/ beside the pkgdown pages. A failed bind() fails the step, so a
 # broken demo never deploys.
 

@@ -1,9 +1,9 @@
 # webrarian 0.1.4
 
-* New `build.package-repo` setting. A site that bundles packages ships them
+* New `build.package-repo` setting. A site that bundles packages holds them
   once, in its library image, and leaves out `repo/` unless this is `true`.
   With `build.library-image: false`, or when no image can be written, the
-  site ships `repo/` as before.
+  site includes `repo/` as before.
 
 * `_headers` lets pages on other origins install from a site's or a
   mirror's `repo/` (`Access-Control-Allow-Origin: *`).

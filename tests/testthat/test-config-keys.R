@@ -85,7 +85,7 @@ test_that("a brand key containing an underscore does not trip the underscore che
   )
 })
 
-test_that("every key the shipped template declares is hyphenated", {
+test_that("every key the included template declares is hyphenated", {
   template <- readLines(system.file("templates", "_webrarian.yml", package = "webrarian"))
   # Only the key name, never the value: paths like "/home/web_user" and "_site" are full of
   # underscores and say nothing about the key spelling.

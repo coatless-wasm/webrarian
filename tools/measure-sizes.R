@@ -10,7 +10,7 @@
 #   R_USER_CACHE_DIR="$(mktemp -d)" Rscript tools/measure-sizes.R
 #
 # The packages column counts the library image under library/, and repo/ for
-# a site that ships it (build.package-repo, or no image).
+# a site that includes it (build.package-repo, or no image).
 
 pkgload::load_all(quiet = TRUE)
 # The drift report (packages.json) would otherwise ask CRAN for its versions;

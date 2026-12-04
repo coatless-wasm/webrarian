@@ -20,7 +20,7 @@ local_demotools_collection <- function(imports = NULL, ..., env = parent.frame()
 }
 
 test_that("a local package is compiled, installed at boot, and its dependencies are bundled", {
-  # build.package-repo: the site ships repo/, whose index this test reads.
+  # build.package-repo: the site includes repo/, whose index this test reads.
   root <- local_demotools_collection(imports = "stats, glue", "build.package-repo" = TRUE)
   suppressMessages(bind(root))
 
@@ -48,7 +48,7 @@ test_that("a configured prebuilt package that no repository has is still an erro
 })
 
 test_that("a GitHub package is installed at boot under its package name, and ./repo is reachable online", {
-  # local_collection(): the engine comes from the CDN, and repo/ (shipped with
+  # local_collection(): the engine comes from the CDN, and repo/ (included with
   # build.package-repo) holds only the compiled package.
   local_fake_github_package("praise", version = "1.0.0.9000")
 
@@ -111,7 +111,7 @@ test_that("a compiled development version replaces the prebuilt package of the s
   ))
   suppressMessages(bind(root))
 
-  # Both copies the site ships, repo/ and the library image, hold the development version
+  # Both copies the site holds, repo/ and the library image, hold the development version
   # and only it.
   expect_equal(
     as.character(fs::path_file(fs::dir_ls(contrib_of(root), glob = "*.tgz"))),
@@ -189,7 +189,7 @@ test_that("a local package whose DESCRIPTION gives no valid package name fails b
 test_that("the webR container compiles exactly the named packages, not rwasm's built-in forks", {
   # rwasm::add_pkg()'s default (remotes = NA) first resolves rwasm's list of
   # webR forks. Under the pkgdepends 0.9.1 that ghcr.io/r-wasm/webr:v0.6.0
-  # ships, that resolution aborts ("`nrow(out)` must equal `1`",
+  # includes, that resolution aborts ("`nrow(out)` must equal `1`",
   # r-lib/pkgdepends#462) before anything is compiled.
   script <- fs::path(withr::local_tempdir(), "build.R")
   local_fake_docker("ok", script = script)

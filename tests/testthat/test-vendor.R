@@ -57,7 +57,7 @@ test_that("the host index.html has the exact anchors emit_viewer()'s gsub target
 #
 # tools/vendor-exlibris.sh writes inst/viewer/PROVENANCE.json recording the
 # exlibris commit it copied from plus a sha256 of every vendored file. These
-# checks re-hash what actually ships, so a stale bundle, a hand-edited one, or
+# checks re-hash the vendored files, so a stale bundle, a hand-edited one, or
 # a schema that drifted out of lockstep with the runtime fails here instead of
 # silently certifying R output against a contract the viewer no longer honors.
 
@@ -67,7 +67,7 @@ provenance_path <- function() {
   file.path(system.file("viewer", package = "webrarian"), "PROVENANCE.json")
 }
 
-test_that("the vendored bundle ships a well-formed PROVENANCE.json", {
+test_that("the vendored bundle includes a well-formed PROVENANCE.json", {
   path <- provenance_path()
   expect_true(file.exists(path))
 
@@ -90,7 +90,7 @@ test_that("the vendored bundle ships a well-formed PROVENANCE.json", {
   expect_true(nzchar(prov$exlibrisRef))
   expect_false(identical(prov$exlibrisRef, "unknown"))
 
-  # Never ship a bundle vendored from a dirty exlibris checkout: those bytes
+  # Never include a bundle vendored from a dirty exlibris checkout: those bytes
   # cannot be reproduced from the recorded commit.
   if (!is.null(prov$exlibrisDirty)) {
     expect_false(isTRUE(prov$exlibrisDirty))
@@ -104,7 +104,7 @@ test_that("the vendored bundle ships a well-formed PROVENANCE.json", {
   ))
 })
 
-test_that("every sha256 in PROVENANCE.json matches the file that actually ships", {
+test_that("every sha256 in PROVENANCE.json matches the file the package actually holds", {
   path <- provenance_path()
   skip_if_not(file.exists(path), "no inst/viewer/PROVENANCE.json")
   skip_if(is.na(sha256_hex(path)), "no way to compute sha256 here")
@@ -286,7 +286,7 @@ test_that("the vendored third-party notices carry exlibris's nested-code section
 
 # --- the release pin ---
 #
-# webrarian 0.1.3 ships exlibris 0.1.3, pinned by its tag, so anyone can rebuild
+# webrarian includes exlibris 0.1.3, pinned by its tag, so anyone can rebuild
 # the minified bundle from the public repository.
 
 test_that("the vendored viewer is exlibris 0.1.3 at its release tag", {

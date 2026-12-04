@@ -132,7 +132,7 @@ get_package_filename <- function(pkg, available_pkgs) {
 
 #' Get the MD5 a repository publishes for a package binary
 #'
-#' `repo.r-wasm.org` ships an `MD5sum` column in `PACKAGES.rds`. Repos that
+#' `repo.r-wasm.org` publishes an `MD5sum` column in `PACKAGES.rds`. Repos that
 #' omit it (or rows where it is `NA`) yield `NA_character_`, and the caller
 #' falls back to the digest recorded when the file was cached.
 #' @noRd

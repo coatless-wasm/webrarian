@@ -250,7 +250,7 @@ rebuild_files_only <- function(path) {
   repl_files <- resolve_repl_files(config, files)
 
   # The package sources and the offline flag are bind()'s; carry them over
-  # exactly (an offline site that ships no repo/ has no repo-url at all).
+  # exactly (an offline site without repo/ has no repo-url at all).
   fresh <- build_viewer_config(
     config,
     files,

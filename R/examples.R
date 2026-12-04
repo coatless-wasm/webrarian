@@ -1,10 +1,10 @@
-# The example collections shipped in inst/examples/
+# The example collections in inst/examples/
 
 #' Copy an example collection
 #'
-#' webrarian ships ready-to-build examples. This copies one into `dest` (or a
-#' new temporary directory) and returns the copy's path, so that building it
-#' never writes into the installed package.
+#' webrarian includes ready-to-build examples. This copies one into `dest`
+#' (or a new temporary directory) and returns the copy's path, so that building
+#' it never writes into the installed package.
 #'
 #' @param name The example, one of `"basic"`, `"branded"`, `"data-analysis"`
 #'   (prebuilt packages and a multi-file analysis), `"local-package"` (a local
@@ -71,7 +71,7 @@ collection_example <- function(name, dest = NULL) {
   fs::path(dest)
 }
 
-#' Names of the shipped examples
+#' Names of the included examples
 #' @noRd
 example_names <- function() {
   examples_dir <- system.file("examples", package = "webrarian")

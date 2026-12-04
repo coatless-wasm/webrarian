@@ -33,7 +33,7 @@ test_that("a selective mirror bundles packages and dependencies, an index, _head
     "*"
   )
   expect_true(fs::file_exists(fs::path(out, "webr", "v0.6.0", "R.wasm")))
-  # A mirror has no service worker, so it ships the kill-switch one and
+  # A mirror has no service worker, so it includes the kill-switch one and
   # registers none.
   expect_match(
     read_text(fs::path(out, "sw.js")),
@@ -155,7 +155,7 @@ test_that("an unknown share-links mode or a missing dest is refused before anyth
   expect_false(fs::dir_exists(out))
 })
 
-test_that("a mirror ships LICENSES for its engine and every package it carries", {
+test_that("a mirror includes LICENSES for its engine and every package it carries", {
   repo <- local_fixture_repo(list(
     alpha = c(Version = "1.0", Imports = "beta", License = "MIT"),
     beta = c(Version = "1.0", License = "GPL-3")

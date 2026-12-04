@@ -1,4 +1,4 @@
-# The wire config webrarian emits must satisfy the schema exlibris ships,
+# The wire config webrarian emits must satisfy the schema exlibris publishes,
 # vendored at inst/viewer-config.schema.json (draft 2020-12,
 # additionalProperties: false). These validate real output, including a real
 # bind(), not a hand-written fake.
@@ -33,7 +33,7 @@ contract_packages <- list(
   repo_url = "./repo"
 )
 
-test_that("the vendored schema ships with the package", {
+test_that("the vendored schema is in the package", {
   path <- schema_path()
   expect_true(nzchar(path))
   expect_true(file.exists(path))

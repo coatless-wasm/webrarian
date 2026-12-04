@@ -166,8 +166,8 @@ lets them through only when the mirror answers with
 
 A `bind()` site can serve its own packages the same way, which suits internal
 packages that `bind()` compiles from GitHub or a local directory. Turn on
-`build.package-repo` and the site ships `repo/` beside its library image, with
-the same rule in its `_headers`. On nginx or Apache, give its `/repo/` the
+`build.package-repo` and the site includes `repo/` beside its library image,
+with the same rule in its `_headers`. On nginx or Apache, give its `/repo/` the
 block shown for the mirror, with the origin named as above.
 
 ```yaml
