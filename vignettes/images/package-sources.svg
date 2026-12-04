@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="webrarian-package-sources" viewBox="0 0 720 384" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" id="webrarian-package-sources" viewBox="0 0 720 402" role="img" aria-labelledby="t d">
   <title id="t">Three package sources feed one webrarian site, and only GitHub and local packages need Docker</title>
-  <desc id="d">Prebuilt packages come off a shelf of WebAssembly binaries at repo.r-wasm.org or an r-universe and go straight to the site, with no Docker. Packages from GitHub (owner/repo) or a local directory (../mypackage) first go through Docker, which compiles them in the webR container. Every package ends up in the site's library image, which the page mounts when it opens.</desc>
+  <desc id="d">Prebuilt packages come off a shelf of WebAssembly binaries at repo.r-wasm.org or an r-universe and go straight to the site, with no Docker. Packages from GitHub (owner/repo) or a local directory (../mypackage) first go through Docker, which compiles them in the webR container. Every package ends up in the site's library image, which the page mounts when it opens, and also in a repo/ beside it when build.package-repo is true.</desc>
   <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
   <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#B84130"/></marker></defs>
-  <rect x="0.5" y="0.5" width="719" height="383" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+  <rect x="0.5" y="0.5" width="719" height="401" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
 
   <!-- prebuilt: a long shelf of WebAssembly binaries -->
   <polygon points="220.4,86 350.3,161 350.3,171 220.4,96" fill="#DFD2B6"/>
@@ -121,8 +121,11 @@
   <text class="s" x="24" y="302" font-size="15" fill="#2A2620" font-weight="700">Local</text>
   <text class="m" x="24" y="322" font-size="12.5" fill="#6E6656">../mypackage</text>
   <text class="s" x="371.9" y="345" font-size="15" fill="#2A2620" font-weight="700">Docker</text>
-  <text class="s" x="371.9" y="365" font-size="12.5" fill="#6E6656">compiles them in the webR container</text>
+  <text class="s" x="371.9" y="365" font-size="12.5" fill="#6E6656">compiles them in</text>
+  <text class="s" x="371.9" y="383" font-size="12.5" fill="#6E6656">the webR container</text>
   <text class="s" x="548.5" y="291" font-size="15" fill="#2A2620" font-weight="700">The site's library/</text>
   <text class="s" x="548.5" y="311" font-size="12.5" fill="#6E6656">mounted when</text>
   <text class="s" x="548.5" y="329" font-size="12.5" fill="#6E6656">the page opens</text>
+  <text class="s" x="548.5" y="357" font-size="12.5" fill="#6E6656">and repo/ beside it, with</text>
+  <text class="m" x="548.5" y="375" font-size="10.5" fill="#2A2620" textLength="151.2" lengthAdjust="spacingAndGlyphs">build.package-repo: true</text>
 </svg>

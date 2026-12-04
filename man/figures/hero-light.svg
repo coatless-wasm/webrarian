@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img" aria-labelledby="t d">
   <title id="t">Bundle an R project into a static site that runs R in the browser</title>
   <desc id="d">You write a folder with R files, data and a list of packages. bind() builds it into _site/, one static folder with the page, the workspace, the webR engine, the packages and your files. Readers open it from any static host and get a live R workspace in their browser, with an editor, a console, your files and plots, and nothing to install.</desc>
-  <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}.card{fill:#FBF7EE}.ink{fill:#2A2620}.muted{fill:#6E6656}.faint{fill:#8B8371}.code{fill:#F1E8D4}.key{fill:#62291F}.str{fill:#3B5B4B}.com{fill:#6E6656}.accent{fill:#B84130}.p3{fill:#2A2620}.p3ink{fill:#F8F1E0}.p3muted{fill:#BFB6A5}.folder{fill:#D9A441}.win{fill:#FFFFFF}.tool{fill:#E4DAC5}.addr{fill:#FFFFFF}.hdr{fill:#F5F5F5}.tabon{fill:#FFFFFF}.tabline{fill:#0066CC}.wink{fill:#111111}.wmut{fill:#666666}.wfolder{fill:#E8A87C}.bar{fill:#B84130}.dot{fill:#C8BA9C}.gpanel{fill:#EBEBEB}.tfn{fill:#116329}.topr{fill:#005CC5}.tstr{fill:#032F62}.edge-s{stroke:#E6DCC6;fill:none}.rail-s{stroke:#C9BB9D;fill:none}.file-s{stroke:#8B8371;fill:none}.onaccent-s{stroke:#FFFFFF;fill:none}.winedge-s{stroke:#2A2620;fill:none}.addredge-s{stroke:#D8CEB8;fill:none}.wline-s{stroke:#DDDDDD;fill:none}.btn-s{stroke:#DDDDDD;fill:none}.wfile-s{stroke:#666666;fill:none}.wglyph-s{stroke:#111111;fill:none}.ggrid-s{stroke:#FFFFFF;fill:none}.gtick-s{stroke:#333333;fill:none}.wrail-s{stroke:#B0B0B0;fill:none}</style>
+  <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}.card{fill:#FBF7EE}.ink{fill:#2A2620}.muted{fill:#6E6656}.faint{fill:#8B8371}.code{fill:#F1E8D4}.key{fill:#62291F}.str{fill:#3B5B4B}.com{fill:#6E6656}.accent{fill:#B84130}.p3{fill:#2A2620}.p3ink{fill:#F8F1E0}.p3muted{fill:#BFB6A5}.folder{fill:#D9A441}.win{fill:#FFFFFF}.tool{fill:#E4DAC5}.addr{fill:#FFFFFF}.hdr{fill:#F5F5F5}.tabon{fill:#FFFFFF}.tabline{fill:#0066CC}.wink{fill:#111111}.wmut{fill:#666666}.wfolder{fill:#E8A87C}.bar{fill:#B84130}.dot{fill:#C8BA9C}.gpanel{fill:#EBEBEB}.tfn{fill:#116329}.topr{fill:#005CC5}.tstr{fill:#032F62}.folder-s{stroke:#D9A441;fill:none}.edge-s{stroke:#E6DCC6;fill:none}.rail-s{stroke:#C9BB9D;fill:none}.file-s{stroke:#8B8371;fill:none}.onaccent-s{stroke:#FFFFFF;fill:none}.winedge-s{stroke:#2A2620;fill:none}.addredge-s{stroke:#D8CEB8;fill:none}.wline-s{stroke:#DDDDDD;fill:none}.btn-s{stroke:#DDDDDD;fill:none}.wfile-s{stroke:#666666;fill:none}.wglyph-s{stroke:#111111;fill:none}.ggrid-s{stroke:#FFFFFF;fill:none}.gtick-s{stroke:#333333;fill:none}.wrail-s{stroke:#B0B0B0;fill:none}</style>
 
   <!-- 1. the folder you write -->
   <rect class="card" x="16" y="16" width="200" height="318" rx="14"/>
@@ -53,18 +53,21 @@
   <text class="m ink" x="329.4" y="170" font-size="11">webr/v0.6.0/</text>
   <path class="folder" d="M312,189 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
   <text class="m ink" x="329.4" y="188" font-size="11">library/</text>
-  <path class="folder" d="M312,207 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
-  <text class="m ink" x="329.4" y="206" font-size="11">vfs-files/</text>
-  <path class="file-s" d="M327,225.5 v-10 h5 l3,3 v7 z M332,215.5 v3 h3" stroke-width="1"/>
-  <text class="m ink" x="343.4" y="224" font-size="11">analysis.R</text>
-  <path class="folder" d="M326,243 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
-  <text class="m ink" x="343.4" y="242" font-size="11">data/</text>
-  <path class="file-s" d="M341,261.5 v-10 h5 l3,3 v7 z M346,251.5 v3 h3" stroke-width="1"/>
-  <text class="m ink" x="357.4" y="260" font-size="11">sales.csv</text>
-  <text class="m faint" x="312" y="275" font-size="11">…</text>
-  <path class="rail-s" d="M302.3,101 V274.3 M302.3,112.3 H309 M302.3,130.3 H309 M302.3,148.3 H309 M302.3,166.3 H309 M302.3,184.3 H309 M302.3,202.3 H309 M302.3,274.3 H309" stroke-width="1.1"/>
-  <path class="rail-s" d="M316.3,209 V238.3 M316.3,220.3 H323 M316.3,238.3 H323" stroke-width="1.1"/>
-  <path class="rail-s" d="M330.3,245 V256.3 M330.3,256.3 H337" stroke-width="1.1"/>
+  <path class="folder-s" d="M312,207 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" stroke-width="1" stroke-dasharray="2 1.4"/>
+  <text class="m faint" x="329.4" y="206" font-size="11">repo/</text>
+  <text class="s faint" x="369.4" y="206" font-size="9.5">optional</text>
+  <path class="folder" d="M312,225 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
+  <text class="m ink" x="329.4" y="224" font-size="11">vfs-files/</text>
+  <path class="file-s" d="M327,243.5 v-10 h5 l3,3 v7 z M332,233.5 v3 h3" stroke-width="1"/>
+  <text class="m ink" x="343.4" y="242" font-size="11">analysis.R</text>
+  <path class="folder" d="M326,261 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
+  <text class="m ink" x="343.4" y="260" font-size="11">data/</text>
+  <path class="file-s" d="M341,279.5 v-10 h5 l3,3 v7 z M346,269.5 v3 h3" stroke-width="1"/>
+  <text class="m ink" x="357.4" y="278" font-size="11">sales.csv</text>
+  <text class="m faint" x="312" y="293" font-size="11">…</text>
+  <path class="rail-s" d="M302.3,101 V292.3 M302.3,112.3 H309 M302.3,130.3 H309 M302.3,148.3 H309 M302.3,166.3 H309 M302.3,184.3 H309 M302.3,202.3 H309 M302.3,220.3 H309 M302.3,292.3 H309" stroke-width="1.1"/>
+  <path class="rail-s" d="M316.3,227 V256.3 M316.3,238.3 H323 M316.3,256.3 H323" stroke-width="1.1"/>
+  <path class="rail-s" d="M330.3,263 V274.3 M330.3,274.3 H337" stroke-width="1.1"/>
 
   <!-- any static host -->
   <circle class="accent" cx="516" cy="169" r="17"/>

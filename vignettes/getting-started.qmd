@@ -166,7 +166,7 @@ When the preview looks right, publish with `circulate_via_github()` or
 
 The engine and the packages take most of the room in `_site/`.
 
-![What `bind()` writes into `_site/`, drawn as a floor plan.](images/site-anatomy.svg){#fig-anatomy fig-alt="A blueprint of _site/ with rooms sized roughly by file size. The webR engine in webr/v0.6.0/ is the largest at 45.1M, beside library/, the packages installed as one image, 19M for dplyr and ggplot2. Along the front are index.html, where visitors enter, the exlibris-r bundle, vfs-files/ and a small room for _headers, sw.js, LICENSES/, packages.json, assets/ and .webrarian-build"}
+![What `bind()` writes into `_site/`, drawn as a floor plan.](images/site-anatomy.svg){#fig-anatomy fig-alt="A blueprint of _site/ with rooms sized roughly by file size. The webR engine in webr/v0.6.0/ is the largest at 45.1M, beside library/, the packages installed as one image, 19M for dplyr and ggplot2. In the corner, with dashed walls, is repo/, the same packages as a repository, another 19M, which a site has only with build.package-repo: true. Along the front are index.html, where visitors enter, the exlibris-r bundle, vfs-files/ and a small room for _headers, sw.js, LICENSES/, packages.json, assets/ and .webrarian-build"}
 
 Here is the same directory as a listing.
 
@@ -176,8 +176,8 @@ _site/
 ├── exlibris-r.<hash>.js    the viewer, named after a hash of its contents
 ├── exlibris-r.<hash>.css
 ├── webr/v0.6.0/            the webR engine (unless build.bundle-engine is false)
-├── library/                bundled packages, installed as one image the page mounts
-├── repo/                   the same packages as a repository, with build.package-repo
+├── library/                bundled packages, installed as one image
+├── repo/                   the same packages as a repository (optional)
 ├── packages.json           the bundled packages' versions, compared with CRAN
 ├── vfs-files/              your files, at their own paths
 ├── assets/                 favicon, logo, fonts and custom CSS, when set
@@ -189,10 +189,22 @@ _site/
 
 Upload the whole directory to any static host.
 
+`library/` and `repo/` hold the same packages in two forms.
+
+|  | `library/` | `repo/` |
+|--|------------|---------|
+| Holds | the packages installed, as one `.tgz` image | each package's binary, and a `PACKAGES` index |
+| This page | mounts it at start-up and installs nothing | installs from it, one package at a time |
+| Other webR pages | cannot install from it | install from it with `webr::install()` or their `packages.repos` |
+| In the site | by default | with `build.package-repo: true`, or when the site has no image |
+
+[Managing Packages](packages.html#faster-page-loads-the-package-library-image)
+says when a site has each.
+
 ## Site size
 
-Two settings, `build.bundle-engine` and `build.offline`, decide how much the
-site carries.
+Three settings, `build.bundle-engine`, `build.offline` and
+`build.package-repo`, decide how much the site carries.
 
 - `build.bundle-engine: true` (the default) copies the webR engine and every
   prebuilt package into the site.
@@ -201,21 +213,24 @@ site carries.
 - `build.offline: true` copies everything in, whatever `build.bundle-engine`
   says. The page then contacts no other server, so visitors can add only the
   packages the site bundles. It defaults to `false`.
+- `build.package-repo: true` writes the bundled packages a second time, as
+  `repo/`, for other webR pages to install from. It defaults to `false`.
 
 The table gives sizes measured with webR 0.6.0, as `bind()` reports them (1M is
 1,048,576 bytes).
 
 | Site | Mode | On disk | Engine | Packages | Viewer and notices |
-|------|------|---------|--------|----------|--------------------|
+|------------|--------------------------|--------|--------|----------|--------------|
 | Bare REPL | engine bundled (default) | 46.6M | 45.1M | 0 | 1.53M |
 | Bare REPL | engine from CDN | 1.49M | 0 | 0 | 1.49M |
 | dplyr and ggplot2 | engine bundled (default) | 65.6M | 45.1M | 19M | 1.53M |
 | dplyr and ggplot2 | engine from CDN | 1.49M | 0 | 0 | 1.49M |
+| dplyr and ggplot2 | engine bundled, with `repo/` | 84.7M | 45.1M | 38M | 1.53M |
 
-![The same four sites, one square per megabyte. Hollow squares are fetched by the page, not held in the site.](images/site-size.svg){#fig-size fig-alt="A unit chart with one square per megabyte, filled when the site holds it and hollow when the page fetches it from webR's CDN or repo.r-wasm.org. A bare REPL holds 46.6M with the engine bundled and 1.49M with the engine from the CDN. A site with dplyr and ggplot2 holds 65.6M with the engine bundled, its 19M of packages installed in library/, and still 1.49M with the engine from the CDN, when the page fetches the engine and 19M of packages"}
+![The same five sites, one square per megabyte. Hollow squares are fetched by the page, not held in the site.](images/site-size.svg){#fig-size fig-alt="A unit chart with one square per megabyte, filled when the site holds it and hollow when the page fetches it from webR's CDN or repo.r-wasm.org. A bare REPL holds 46.6M with the engine bundled and 1.49M with the engine from the CDN. A site with dplyr and ggplot2 holds 65.6M with the engine bundled, its 19M of packages installed in library/, and still 1.49M with the engine from the CDN, when the page fetches the engine and 19M of packages. With build.package-repo: true it holds 84.7M, the same packages again in repo/"}
 
-Bundled packages are stored once, installed in `library/` as one image the page
-mounts instead of installing each package on every visit
+By default, bundled packages are stored once, installed in `library/` as one
+image the page mounts instead of installing each package on every visit
 ([Managing Packages](packages.html#faster-page-loads-the-package-library-image)).
 Visitors download less than the site holds, because webR fetches most of R's
 files only when it needs them and hosts compress responses. Repeat visits come

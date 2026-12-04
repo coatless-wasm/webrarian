@@ -173,6 +173,37 @@ test_that("a site that bundles its packages loads them from the mounted library 
   expect_true(grepl("GLUE_OK 2", page$terminal_text(), fixed = TRUE))
 })
 
+# build.package-repo: true ships repo/ beside the image (getting-started.qmd,
+# "Site contents"). The page still loads its packages from the image, and the
+# console's install.packages() searches the site's own repo/ first.
+test_that("a site that ships repo/ beside its image loads from the image and searches its repo/ first", {
+  skip_unless_browser(online = TRUE)
+  withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
+
+  site <- local_check_site(
+    c(
+      glue_check,
+      'cat("GLUE_FROM", find.package("glue"), "\\n")',
+      'cat("FIRST_REPO", getOption("webr_pkg_repos")[[1]], "\\n")'
+    ),
+    "packages.prebuilt" = list("glue"),
+    "build.package-repo" = TRUE
+  )
+  wire <- read_site_config(site)
+  expect_true(fs::dir_exists(fs::path(site, "repo")))
+  expect_length(unlist(wire$packages[["library-images"]]), 1L)
+  expect_equal(wire$packages[["repo-url"]], "./repo")
+
+  url <- serve_under_prefix(site, "/course")
+  page <- local_browser_page(url)
+  page$navigate()
+  expect_terminal_shows(page, "GLUE_FROM /exlibris/library/1/glue")
+  expect_true(
+    grepl(paste0("FIRST_REPO ", url, "repo"), page$terminal_text(), fixed = TRUE),
+    info = page$terminal_text()
+  )
+})
+
 # Serve a built site at the root of its own origin. Its repo/ answers with
 # Access-Control-Allow-Origin only when `allow_origin` is TRUE, as the /repo/*
 # rule in _headers (cache_rules()) and the Enterprise Mirror article's server

@@ -32,11 +32,14 @@ megabytes <- function(x) {
   switch(sub("^[0-9.]+", "", x), K = value / 1024, M = value, G = value * 1024)
 }
 
-test_that("the size table covers both engine modes and adds up", {
+test_that("the size table covers both engine modes and a shipped repo/, and adds up", {
   skip_if_no_source_tree()
   sizes <- size_table()
-  expect_identical(nrow(sizes), 4L)
-  expect_setequal(sizes$mode, c("engine bundled (default)", "engine from CDN"))
+  expect_identical(nrow(sizes), 5L)
+  expect_setequal(
+    sizes$mode,
+    c("engine bundled (default)", "engine from CDN", "engine bundled, with `repo/`")
+  )
   for (i in seq_len(nrow(sizes))) {
     parts <- vapply(unlist(sizes[i, c("engine", "packages", "viewer")]), megabytes, numeric(1))
     # bind() rounds each figure to three significant digits, so the parts can
@@ -56,6 +59,16 @@ test_that("the size table covers both engine modes and adds up", {
   # webR's servers, as the article says.
   expect_true(all(sizes$engine[sizes$mode == "engine from CDN"] == "0"))
   expect_true(all(sizes$packages[sizes$mode == "engine from CDN"] == "0"))
+  # build.package-repo: true ships repo/ beside the image: the same packages
+  # twice, so its packages are the default row's doubled, to the rounding.
+  dplyr <- sizes[sizes$site == "dplyr and ggplot2", ]
+  image_only <- megabytes(dplyr$packages[dplyr$mode == "engine bundled (default)"])
+  with_repo <- megabytes(dplyr$packages[dplyr$mode == "engine bundled, with `repo/`"])
+  expect_lt(abs(with_repo - 2 * image_only), 1)
+  expect_identical(
+    dplyr$engine[dplyr$mode == "engine bundled, with `repo/`"],
+    dplyr$engine[dplyr$mode == "engine bundled (default)"]
+  )
 })
 
 # The build output quoted in "Build the site" is the same dplyr and ggplot2 site
