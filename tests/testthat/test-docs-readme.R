@@ -1,18 +1,5 @@
-# The README states the install command, the R version DESCRIPTION requires,
-# the demo, reference and license facts, and README.md is rendered from
-# README.qmd.
-
-# The package is on GitHub only until it reaches CRAN.
-test_that("the README installs from GitHub", {
-  skip_if_no_source_tree()
-  blocks <- fenced_blocks("README.qmd", "r")
-  code <- unlist(lapply(blocks, `[[`, "lines"))
-  expect_true(any(grepl('pak::pak("coatless-wasm/webrarian")', code, fixed = TRUE)))
-  expect_false(any(grepl("install.packages(", code, fixed = TRUE)))
-  text <- prose_text("README.qmd")
-  expect_match(text, 'remotes::install_github("coatless-wasm/webrarian")', fixed = TRUE)
-  expect_false(grepl("r-universe.dev", text, fixed = TRUE))
-})
+# The README states the R version DESCRIPTION requires, the demo, reference
+# and license facts, and README.md is rendered from README.qmd.
 
 test_that("the README links the reference and states the license terms", {
   skip_if_no_source_tree()

@@ -22,7 +22,14 @@ Try the [live demo](https://coatless-wasm.github.io/webrarian/demo/).
 
 ## Installation
 
-Install the development version from GitHub:
+webrarian has been submitted to CRAN and is under review. Once CRAN
+accepts it, install it with:
+
+``` r
+install.packages("webrarian")
+```
+
+Until then, install it from GitHub:
 
 ``` r
 pak::pak("coatless-wasm/webrarian")

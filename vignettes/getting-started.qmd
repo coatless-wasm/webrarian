@@ -33,13 +33,8 @@ A site takes five steps.
 
 ## Installation
 
-webrarian installs from its r-universe.
-
 ```{r}
-install.packages(
-  "webrarian",
-  repos = c("https://coatless-wasm.r-universe.dev", "https://cran.r-project.org")
-)
+install.packages("webrarian")
 
 # The preview server needs httpuv
 install.packages("httpuv")

@@ -237,7 +237,7 @@ Any CI that runs R can build the site. Here is the job for GitLab.
 pages:
   image: rocker/r-ver:4.6
   script:
-    - Rscript -e 'install.packages("webrarian", repos = c("https://coatless-wasm.r-universe.dev", "https://cloud.r-project.org"))'
+    - Rscript -e 'install.packages("webrarian")'
     - Rscript -e 'webrarian::bind()'
     - mv _site public
   artifacts:
