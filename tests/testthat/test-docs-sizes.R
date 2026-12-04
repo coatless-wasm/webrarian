@@ -57,3 +57,22 @@ test_that("the size table covers both engine modes and adds up", {
   expect_true(all(sizes$engine[sizes$mode == "engine from CDN"] == "0"))
   expect_true(all(sizes$packages[sizes$mode == "engine from CDN"] == "0"))
 })
+
+# The build output quoted in "Build the site" is the same dplyr and ggplot2 site
+# as the table's default row, so its sizes are the table's.
+test_that("the quoted bind() output matches the size table", {
+  skip_if_no_source_tree()
+  sizes <- size_table()
+  row <- sizes[sizes$site == "dplyr and ggplot2" & sizes$mode == "engine bundled (default)", ]
+  lines <- readLines(
+    repo_path("vignettes", "getting-started.qmd"),
+    warn = FALSE,
+    encoding = "UTF-8"
+  )
+  out <- grep("^Build complete! Output size: ", lines, value = TRUE)
+  expect_length(out, 1L)
+  expect_match(out, sprintf("Output size: %s (", row$total), fixed = TRUE)
+  expect_match(out, sprintf("engine %s,", row$engine), fixed = TRUE)
+  expect_match(out, sprintf("packages %s,", row$packages), fixed = TRUE)
+  expect_match(out, sprintf("viewer %s)", row$viewer), fixed = TRUE)
+})

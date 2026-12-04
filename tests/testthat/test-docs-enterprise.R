@@ -67,3 +67,50 @@ test_that("the article shows sites installing from a mirror and from a site's re
   )
   expect_false(grepl("the each", text, fixed = TRUE))
 })
+
+# Access-Control-Allow-Origin: * lets any page a visitor's browser opens read
+# repo/, internet pages included, so internal packages need a named origin.
+test_that("the article tells an intranet to name its origins for internal packages", {
+  skip_if_no_source_tree()
+  text <- gsub(
+    "\\s+",
+    " ",
+    paste(
+      readLines(repo_path("vignettes", "enterprise.qmd"), warn = FALSE, encoding = "UTF-8"),
+      collapse = "\n"
+    )
+  )
+  expect_match(text, "including a page from the internet", fixed = TRUE)
+  expect_match(text, "For a `repo/` that holds internal packages, name the origin", fixed = TRUE)
+})
+
+test_that("the bind()/mirror table says a site installs what it does not bundle", {
+  skip_if_no_source_tree()
+  lines <- readLines(repo_path("vignettes", "enterprise.qmd"), warn = FALSE, encoding = "UTF-8")
+  row <- grep("^\\| Packages \\|", lines, value = TRUE)
+  expect_length(row, 1L)
+  expect_match(
+    row,
+    "| bundled in its library image, or installed when the page opens |",
+    fixed = TRUE
+  )
+})
+
+# The Ecosystem article quotes part of a built page's config: what a default
+# build of a collection with two packages writes.
+test_that("the ecosystem article's config shows a default build's package sources", {
+  skip_if_no_source_tree()
+  blocks <- Filter(
+    function(b) identical(b$lang, "json"),
+    fenced_blocks(fs::path("vignettes", "ecosystem.qmd"))
+  )
+  wire <- Filter(function(b) any(grepl('"library-images"', b$lines, fixed = TRUE)), blocks)
+  expect_length(wire, 1L)
+  pkgs <- jsonlite::fromJSON(
+    paste(wire[[1]]$lines, collapse = "\n"),
+    simplifyVector = FALSE
+  )$packages
+  r <- viewer_package_repos(offline = FALSE, has_local_repo = FALSE)
+  expect_identical(pkgs[["repo-url"]], r$repo_url)
+  expect_identical(as.character(unlist(pkgs$repos)), as.character(unlist(r$repos)))
+})

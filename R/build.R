@@ -209,6 +209,11 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
     config$build$package_repo,
     image_written = length(library_images) > 0L
   )
+  if (isTRUE(config$build$package_repo) && !isTRUE(pkgs$has_local_repo)) {
+    cli::cli_alert_info(
+      "{.field build.package-repo} is on, but the site bundles no packages, so it has no {.path repo/} to ship."
+    )
+  }
 
   cli::cli_progress_step("Emitting viewer + config...")
   repos <- viewer_package_repos(

@@ -125,7 +125,7 @@ site <- bind("my-analysis")
 breakdown.
 
 ```text
-Build complete! Output size: 84.6M (engine 45.1M, packages 38M, files 1.32K, viewer 1.51M)
+Build complete! Output size: 65.6M (engine 45.1M, packages 19M, files 1.32K, viewer 1.53M)
 ```
 
 The first build downloads the webR engine (about 38M, compressed) into

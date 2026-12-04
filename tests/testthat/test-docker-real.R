@@ -34,8 +34,9 @@ test_that("an online site installs its compiled package from the site's own repo
 
   root <- fs::path(withr::local_tempdir(), "local-package")
   suppressMessages(collection_example("local-package", dest = root))
-  # demotools exists nowhere but the site's repo/, so loading it proves the
-  # CDN engine's blob: worker reached <site>/repo through an absolute URL.
+  # demotools exists nowhere but the site's repo/: with no library image the
+  # page installs it from there, so loading it proves the CDN engine's blob:
+  # worker reached <site>/repo through an absolute URL.
   writeLines(
     'library(demotools); cat("DEMOTOOLS_OK", exists("describe_vector"), "\\n")',
     fs::path(root, "check.R")
@@ -45,12 +46,13 @@ test_that("an online site installs its compiled package from the site's own repo
     "packages.prebuilt" = list(),
     "repl.auto-run" = list("check.R"),
     "build.bundle-engine" = FALSE,
-    # Ship repo/ (the page would otherwise load demotools from the library image).
-    "build.package-repo" = TRUE
+    # No image, so repo/ ships and is the page's only copy of demotools.
+    "build.library-image" = FALSE
   ))
   suppressMessages(bind(root))
   wire <- read_site_config(fs::path(root, "_site"))
   expect_equal(wire$packages[["repo-url"]], "./repo")
+  expect_null(wire$packages[["library-images"]])
 
   port <- httpuv::randomPort()
   server <- serve_dir_isolated(fs::path(root, "_site"), port)

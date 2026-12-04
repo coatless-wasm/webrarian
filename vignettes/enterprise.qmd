@@ -30,7 +30,7 @@ packages.
 |---|---|---|
 | Input | a collection with `_webrarian.yml` | a list of packages, or whole repositories |
 | Your files and scripts | bundled | none |
-| Packages | ready when the page opens, from its library image | installed by visitors with `install.packages()` |
+| Packages | bundled in its library image, or installed when the page opens | installed by visitors with `install.packages()` |
 | Requests to other servers | none with `build.offline: true` | none, ever |
 | Share links | `"open"` by default | `"off"` by default |
 
@@ -135,8 +135,11 @@ For Apache, the isolation headers and the `/repo/` header are set as follows.
 </Directory>
 ```
 
-`*` lets any page that reaches the server install from it. To allow one site
-only, name its origin instead, such as `https://analysis.internal.example.com`.
+`*` lets any page that a visitor's browser opens read `repo/`, including a page
+from the internet, as long as that browser can reach the server. For a `repo/`
+that holds internal packages, name the origin allowed to install instead, such
+as `https://analysis.internal.example.com`; for several sites, have the server
+answer with the requesting origin when it is on your list.
 
 ## Installing from the mirror in your sites
 
@@ -165,7 +168,7 @@ A `bind()` site can serve its own packages the same way, which suits internal
 packages that `bind()` compiles from GitHub or a local directory. Turn on
 `build.package-repo` and the site ships `repo/` beside its library image, with
 the same rule in its `_headers`. On nginx or Apache, give its `/repo/` the
-block shown for the mirror.
+block shown for the mirror, with the origin named as above.
 
 ```yaml
 # _webrarian.yml

@@ -299,6 +299,19 @@ test_that("a site with no bundled packages ships no library image", {
   expect_null(read_site_config(fs::path(root, "_site"))$packages[["library-images"]])
 })
 
+# build.package-repo asks for a copy of the bundled packages; a site that bundles none has
+# nothing to copy, and bind() says so rather than leaving the setting to do nothing silently.
+test_that("build.package-repo on a site that bundles no packages says there is no repo/ to ship", {
+  root <- local_collection()
+  suppressMessages(settings_set(
+    root,
+    "packages.prebuilt" = list("glue"),
+    "build.package-repo" = TRUE
+  ))
+  expect_message(bind(root), "build.package-repo.*bundles no packages", class = "cliMessage")
+  expect_false(fs::dir_exists(fs::path(root, "_site", "repo")))
+})
+
 # A package's source directory, as test-compiled-packages.R makes them for the fake docker.
 make_source_package <- function(dir, name, version = "0.1.0", imports = NULL) {
   fs::dir_create(fs::path(dir, "R"))

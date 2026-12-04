@@ -304,3 +304,42 @@ test_that("a page installs from another origin's repo/ only when it answers with
     info = page$terminal_text()
   )
 })
+
+# With no library image a site ships repo/, and the page installs its bundled
+# packages from there at start-up (packages.qmd, "Faster page loads"). Offline,
+# ./repo is the page's only source, so GLUE_OK proves the install came from it.
+test_that("an offline site without a library image installs its bundled package from its own repo/", {
+  skip_on_cran()
+  skip_if_offline()
+  skip_if_not_installed("chromote")
+  skip_if_not_installed("httpuv")
+  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
+
+  root <- local_collection(bundle_engine = TRUE)
+  writeLines(
+    c("library(glue)", 'cat(glue("GLUE_OK {1 + 1}"), "\\n")'),
+    fs::path(root, "check.R")
+  )
+  suppressMessages(settings_set(
+    root,
+    "packages.prebuilt" = list("glue"),
+    "files.include" = list("check.R"),
+    "repl.auto-run" = list("check.R"),
+    "build.offline" = TRUE,
+    "build.library-image" = FALSE
+  ))
+  suppressMessages(bind(root))
+  site <- fs::path(root, "_site")
+  wire <- read_site_config(site)
+  expect_null(wire$packages[["library-images"]])
+  expect_equal(wire$packages[["repo-url"]], "./repo")
+  expect_length(wire$packages$repos, 0L)
+
+  page <- local_browser_page(serve_under_prefix(site, "/course"))
+  page$navigate()
+  expect_true(
+    page$wait_for(terminal_shows("GLUE_OK 2"), timeout = 180),
+    info = paste(page$errors(), collapse = " | ")
+  )
+})
