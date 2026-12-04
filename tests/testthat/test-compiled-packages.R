@@ -155,11 +155,18 @@ test_that("a compiled development version replaces the prebuilt package of the s
   suppressMessages(settings_set(
     root,
     "packages.prebuilt" = list("R6"),
-    "packages.github" = list("r-lib/R6")
+    "packages.github" = list("r-lib/R6"),
+    "build.package-repo" = TRUE
   ))
   suppressMessages(bind(root))
 
-  # The site carries R6 once, in its library image: the development version.
+  # Both copies the site ships, repo/ and the library image, hold the development version
+  # and only it.
+  expect_equal(
+    as.character(fs::path_file(fs::dir_ls(contrib_of(root), glob = "*.tgz"))),
+    "R6_2.6.1.9000.tgz"
+  )
+  expect_equal(unname(read.dcf(fs::path(contrib_of(root), "PACKAGES"))[, "Version"]), "2.6.1.9000")
   site <- fs::path(root, "_site")
   images <- unlist(read_site_config(site)$packages[["library-images"]])
   img <- read_library_image(fs::path(site, sub("^\\./", "", images)))

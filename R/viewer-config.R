@@ -218,7 +218,7 @@ resolve_repl_files <- function(config, files, call = rlang::caller_env()) {
 #' Build the wire ViewerConfig
 #'
 #' `packages$repo_url = NULL` means the site has no package source at all (an
-#' offline site that bundles none): `repo-url` is then left out.
+#' offline site that ships no repo/): `repo-url` is then left out.
 #'
 #' @param config Settings from `collection_settings()` (defaults applied).
 #' @param files Root-relative paths of the bundled files.

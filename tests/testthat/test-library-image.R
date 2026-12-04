@@ -256,6 +256,9 @@ test_that("build.library-image: false ships repo/ and no library image", {
     1L
   )
   expect_identical(wire$packages[["repo-url"]], "./repo")
+  # A shipped repo/ gets its _headers rule, open to other origins, whatever shipped it.
+  rules <- parse_headers_file(fs::path(b$site, "_headers"))
+  expect_identical(rules[["/repo/*"]][["Access-Control-Allow-Origin"]], "*")
 })
 
 # A site built before build.package-repo existed has a repo/; a rebuild that keeps the old

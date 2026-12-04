@@ -484,7 +484,7 @@ create_initial_config <- function(name, template) {
     config$repl$startup_script <- "scripts/init.R"
   } else if (template == "package") {
     config$packages$local <- list(".")
-    # The package is compiled and installed from ./repo; its sources are not
+    # The package is compiled and bundled in the site; its sources are not
     # what a visitor came to read. examples/ is (create_project_structure()
     # writes examples/example.R), as in pyodidarian's package template.
     config$files$include <- list("examples/")
