@@ -434,7 +434,7 @@ test_that("a rule a hand-written netlify.toml duplicates is left out of _headers
   )
   toml <- fs::path(proj, "netlify.toml")
   expect_setequal(names(netlify_header_blocks(toml)), c("/webr/*", "/exlibris-r.*"))
-  expect_equal(netlify_duplicated_paths(toml), "/webr/*")
+  expect_equal(netlify_duplicated_headers(toml), list("/webr/*" = "Cache-Control"))
 
   suppressMessages(bind(proj))
   headers <- fs::path(proj, "_site", "_headers")
@@ -446,6 +446,31 @@ test_that("a rule a hand-written netlify.toml duplicates is left out of _headers
   # It sets no isolation header, so _headers keeps them.
   expect_equal(rules[["/*"]][["Cross-Origin-Opener-Policy"]], "same-origin")
   expect_match(paste(readLines(headers), collapse = "\n"), "#   /webr/*", fixed = TRUE)
+})
+
+# Netlify joins only a header both files set for a path, so _headers leaves out
+# that header and keeps the rest of the rule.
+test_that("a hand-written netlify.toml that sets one header of a rule leaves out only that header", {
+  b <- build_with_glue("build.package-repo" = TRUE)
+  writeLines(
+    c("[[headers]]", '  for = "/repo/*"', "  [headers.values]", '    Cache-Control = "max-age=60"'),
+    fs::path(b$root, "netlify.toml")
+  )
+  expect_equal(
+    netlify_duplicated_headers(fs::path(b$root, "netlify.toml")),
+    list("/repo/*" = "Cache-Control")
+  )
+
+  suppressMessages(bind(b$root))
+  headers <- fs::path(b$site, "_headers")
+  rules <- parse_headers_file(headers)
+  expect_identical(rules[["/repo/*"]][["Access-Control-Allow-Origin"]], "*")
+  expect_false("Cache-Control" %in% names(rules[["/repo/*"]]))
+  expect_match(
+    paste(readLines(headers), collapse = "\n"),
+    "#   /repo/*: Cache-Control",
+    fixed = TRUE
+  )
 })
 
 test_that("_headers keeps COOP/COEP when a hand-written netlify.toml does not set them", {

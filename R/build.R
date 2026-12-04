@@ -1371,19 +1371,20 @@ ISOLATION_HEADERS <- c("Cross-Origin-Opener-Policy", "Cross-Origin-Embedder-Poli
 #' project has a hand-written netlify.toml, Netlify reads both files and
 #' concatenates the values of a header both set for a path, so what that file
 #' already sets is left out: each isolation header it sets itself (`isolation`
-#' lists the ones that stay, one header at a time), and every other rule whose
-#' header it also sets for the same path (`drop_paths`, from
-#' netlify_duplicated_paths()).
+#' lists the ones that stay, one header at a time), and every other header it
+#' also sets for the same path (`drop_headers`, from
+#' netlify_duplicated_headers()). A rule left with no header is left out.
 #' @param include_isolation Emit the COOP/COEP block. `FALSE` is
 #'   `isolation = character()`.
-#' @param drop_paths Paths whose rules are left out (never the COOP/COEP block).
+#' @param drop_headers A list naming, for each path, the headers left out of
+#'   its rule (never the COOP/COEP block).
 #' @param isolation The isolation headers the `/*` rule keeps, a subset of
 #'   `ISOLATION_HEADERS`; the block is left out when it keeps none.
 #' @param package_repo Whether the site ships repo/ (cache_rules()).
 #' @noRd
 cache_headers_content <- function(
   include_isolation = TRUE,
-  drop_paths = character(),
+  drop_headers = list(),
   isolation = if (isTRUE(include_isolation)) ISOLATION_HEADERS else character(),
   package_repo = TRUE
 ) {
@@ -1410,13 +1411,17 @@ cache_headers_content <- function(
       if (any(names(rule$headers) %in% ISOLATION_HEADERS)) {
         rule$isolation <- TRUE
         rule$headers <- rule$headers[names(rule$headers) %in% isolation]
+      } else {
+        dropped <- names(rule$headers) %in% drop_headers[[rule$path]]
+        rule$left_to_toml <- names(rule$headers)[dropped]
+        rule$headers <- rule$headers[!dropped]
       }
       rule
     }
   )
   is_isolation <- vapply(rules, function(rule) isTRUE(rule$isolation), logical(1))
   empty <- vapply(rules, function(rule) length(rule$headers) == 0L, logical(1))
-  dropped <- !is_isolation & vapply(rules, function(rule) rule$path %in% drop_paths, logical(1))
+  left_out <- Filter(function(rule) length(rule$left_to_toml) > 0L, rules)
   left_to_toml <- setdiff(ISOLATION_HEADERS, isolation)
   note <- c(
     if (length(left_to_toml) > 0L) {
@@ -1429,16 +1434,20 @@ cache_headers_content <- function(
         ""
       )
     },
-    if (any(dropped)) {
+    if (length(left_out) > 0L) {
       c(
-        "# Left out because the project's netlify.toml sets headers for them:",
-        paste0("#   ", vapply(rules[dropped], `[[`, character(1), "path")),
+        "# Left out because the project's netlify.toml sets them for the same path:",
+        vapply(
+          left_out,
+          function(rule) paste0("#   ", rule$path, ": ", paste(rule$left_to_toml, collapse = ", ")),
+          character(1)
+        ),
         ""
       )
     }
   )
   body <- unlist(
-    lapply(rules[!(empty | dropped)], function(rule) {
+    lapply(rules[!empty], function(rule) {
       c(
         if (!is.null(rule$comment)) paste("#", rule$comment),
         rule$path,
@@ -1593,23 +1602,25 @@ netlify_sets_isolation <- function(tomls) {
   ISOLATION_HEADERS[tolower(ISOLATION_HEADERS) %in% set]
 }
 
-#' Paths of cache_rules() that a netlify.toml gives one of the same headers
+#' The headers of cache_rules() that a netlify.toml also sets, by path
 #'
 #' Netlify joins the values of a header set for the same path in both files
-#' (`immutable, ..., immutable`), so _headers leaves these out. Only the exact
-#' path is matched, as in pyodidarian.
+#' (`immutable, ..., immutable`), so _headers leaves these headers out and
+#' keeps the rest of each rule. Only the exact path is matched, as in
+#' pyodidarian.
+#' @return A list: for each such path, the header names, as cache_rules()
+#'   spells them.
 #' @noRd
-netlify_duplicated_paths <- function(tomls) {
+netlify_duplicated_headers <- function(tomls) {
   blocks <- netlify_header_blocks(tomls)
-  rules <- cache_rules(include_isolation = FALSE)
-  duplicated <- vapply(
-    rules,
-    function(rule) {
-      any(tolower(names(rule$headers)) %in% blocks[[rule$path]])
-    },
-    logical(1)
-  )
-  vapply(rules[duplicated], `[[`, character(1), "path")
+  out <- list()
+  for (rule in cache_rules(include_isolation = FALSE)) {
+    set <- names(rule$headers)[tolower(names(rule$headers)) %in% blocks[[rule$path]]]
+    if (length(set) > 0L) {
+      out[[rule$path]] <- set
+    }
+  }
+  out
 }
 
 #' The netlify.toml files Netlify may read for a collection
@@ -1646,25 +1657,25 @@ emit_cache_headers <- function(output_dir, root = ".", package_repo = TRUE) {
   # valid token: the browser falls back to `unsafe-none`, quietly killing
   # crossOriginIsolated and SharedArrayBuffer). So what such a file sets is
   # read from its content and left out here, one header at a time: each of
-  # COOP and COEP that it sets itself (the other stays), and every other rule
-  # whose header it also sets for the same path. Both the collection's own
+  # COOP and COEP that it sets itself (the other stays), and every other header
+  # it also sets for the same path. Both the collection's own
   # netlify.toml and its git repository root's are read (netlify_tomls()); a
   # mirror reads only its own.
   tomls <- netlify_tomls(root)
   in_toml <- netlify_sets_isolation(tomls)
-  toml_paths <- netlify_duplicated_paths(tomls)
+  toml_headers <- netlify_duplicated_headers(tomls)
 
   path <- fs::path(output_dir, "_headers")
   writeLines(
     cache_headers_content(
-      drop_paths = toml_paths,
+      drop_headers = toml_headers,
       isolation = setdiff(ISOLATION_HEADERS, in_toml),
       package_repo = package_repo
     ),
     path
   )
 
-  if (length(in_toml) > 0L || length(toml_paths) > 0L) {
+  if (length(in_toml) > 0L || length(toml_headers) > 0L) {
     cli::cli_alert_success(
       "Wrote {.file _headers}, leaving out what the project's {.file netlify.toml} sets"
     )
