@@ -1,64 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="webrarian-shared-repo" viewBox="0 0 760 412" role="img" aria-labelledby="t d">
-  <title id="t">Sites on other origins install from a mirror and from a site's own repo/</title>
-  <desc id="d">Left, an internal site at analysis.internal.example.com. Its console runs install.packages for dplyr and for ourpkg, and its _webrarian.yml lists two repositories under packages.repos: https://webr.internal.example.com/repo and https://tools.internal.example.com/repo. Right, two servers. The mirror at webr.internal.example.com, built by collection_mirror(), holds repo/bin/emscripten/contrib/4.6/ with PACKAGES and dplyr. A site at tools.internal.example.com with build.package-repo: true holds library/ and repo/, whose index names ourpkg. An arrow runs from each install line to the package on its server, and each server answers with the header Access-Control-Allow-Origin: *, without which the browser blocks the request.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" id="webrarian-shared-repo" viewBox="0 0 720 300" role="img" aria-labelledby="t d">
+  <title id="t">Your sites install from the mirror and from each other's repo/, across origins</title>
+  <desc id="d">Three hosts in a row. Left, the mirror at webr.internal.example.com, built by collection_mirror(), drawn as a server with a full shelf of packages. Right, another internal site at tools.internal.example.com with build.package-repo: true, drawn as a server with a shorter shelf, its repo/, beside a crate, its library image. Middle, your site, drawn as a browser window. Its packages.repos names both servers, and its console runs install.packages for dplyr and for ourpkg. An arrow brings dplyr from the mirror's shelf and another brings ourpkg from the other site's shelf, and both books stand in the browser. Each server answers with the header Access-Control-Allow-Origin: *, without which the browser blocks the request.</desc>
   <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
-  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#C8503C"/></marker></defs>
-  <rect x="0.5" y="0.5" width="759" height="411" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#B84130"/></marker></defs>
+  <rect x="0.5" y="0.5" width="719" height="299" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
 
-  <!-- an internal site: its console and its settings -->
-  <rect x="16" y="16" width="338" height="380" rx="12" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
-  <text class="s" x="34" y="44" font-size="15" fill="#2A2620" font-weight="700">Your site</text>
-  <text class="m" x="34" y="63" font-size="12" fill="#6E6656" textLength="208.8">analysis.internal.example.com</text>
-  <rect x="32" y="80" width="306" height="84" rx="8" fill="#FFFFFF" stroke="#DDDDDD" stroke-width="1"/>
-  <path d="M32,88 a8,8 0 0 1 8,-8 H330 a8,8 0 0 1 8,8 V102 H32 Z" fill="#F5F5F5"/>
-  <path d="M32,102 H338" fill="none" stroke="#DDDDDD" stroke-width="1"/>
-  <text class="s" x="44" y="95.5" font-size="10.5" fill="#111111" font-weight="700">Terminal</text>
-  <text class="m" x="98" y="95.5" font-size="10.5" fill="#666666" textLength="63">~/web_user</text>
-  <text class="m" x="46" y="126" font-size="11" fill="#111111" textLength="178.2">&gt; install.packages("dplyr")</text>
-  <text class="m" x="46" y="146" font-size="11" fill="#111111" textLength="184.8">&gt; install.packages("ourpkg")</text>
-  <rect x="32" y="186" width="306" height="101" rx="8" fill="#F1E8D4"/>
-  <text class="m" x="44" y="208" font-size="10.5" fill="#6E6656" textLength="100.8"># _webrarian.yml</text>
-  <text class="m" x="44" y="225" font-size="10.5" fill="#2A2620" textLength="56.7">packages:</text>
-  <text class="m" x="44" y="242" font-size="10.5" fill="#2A2620" textLength="50.4" xml:space="preserve">  repos:</text>
-  <text class="m" x="44" y="259" font-size="10.5" fill="#2A2620" textLength="277.2" xml:space="preserve">    - https://webr.internal.example.com/repo</text>
-  <text class="m" x="44" y="276" font-size="10.5" fill="#2A2620" textLength="283.5" xml:space="preserve">    - https://tools.internal.example.com/repo</text>
-  <text class="s" x="34" y="317" font-size="12" fill="#6E6656">bind() bundles packages from this list,</text>
-  <text class="s" x="34" y="335" font-size="12" fill="#6E6656">and the page asks it for anything a</text>
-  <text class="s" x="34" y="353" font-size="12" fill="#6E6656">visitor installs later.</text>
+  <!-- 1. the mirror: a server with every approved package on its shelf -->
+  <polygon points="71,107 145.4,150 145.4,165 71,122" fill="#6E3A2E"/>
+  <polygon points="145.4,150 190.5,124 190.5,139 145.4,165" fill="#4A1F17"/>
+  <polygon points="116,81 190.5,124 145.4,150 71,107" fill="#8C8373"/>
+  <polygon points="77.9,116 83.1,119 83.1,124 77.9,121" fill="#3A1812"/>
+  <polygon points="85.7,120.5 90.9,123.5 90.9,128.5 85.7,125.5" fill="#3A1812"/>
+  <polygon points="93.5,125 98.7,128 98.7,133 93.5,130" fill="#3A1812"/>
+  <polygon points="101.3,129.5 106.5,132.5 106.5,137.5 101.3,134.5" fill="#3A1812"/>
+  <polygon points="109.1,134 114.3,137 114.3,142 109.1,139" fill="#3A1812"/>
+  <circle cx="133.3" cy="150.5" r="1.8" fill="#E9C46A"/>
+  <polygon points="71,90 145.4,133 145.4,148 71,105" fill="#62291F"/>
+  <polygon points="145.4,133 190.5,107 190.5,122 145.4,148" fill="#4A1F17"/>
+  <polygon points="116,64 190.5,107 145.4,133 71,90" fill="#8C8373"/>
+  <polygon points="77.9,99 83.1,102 83.1,107 77.9,104" fill="#3A1812"/>
+  <polygon points="85.7,103.5 90.9,106.5 90.9,111.5 85.7,108.5" fill="#3A1812"/>
+  <polygon points="93.5,108 98.7,111 98.7,116 93.5,113" fill="#3A1812"/>
+  <polygon points="101.3,112.5 106.5,115.5 106.5,120.5 101.3,117.5" fill="#3A1812"/>
+  <polygon points="109.1,117 114.3,120 114.3,125 109.1,122" fill="#3A1812"/>
+  <circle cx="133.3" cy="133.5" r="1.8" fill="#E9C46A"/>
+  <polygon points="81.4,82 148.9,121 148.9,127 81.4,88" fill="#DFD2B6"/>
+  <polygon points="148.9,121 181.8,102 181.8,108 148.9,127" fill="#CDBE9E"/>
+  <polygon points="114.3,63 181.8,102 148.9,121 81.4,82" fill="#F1E8D4"/>
+  <polygon points="88.3,48 95.2,52 95.2,86 88.3,82" fill="#62291F"/>
+  <polygon points="95.2,52 121.2,37 121.2,71 95.2,86" fill="#4A1F17"/>
+  <polygon points="114.3,33 121.2,37 95.2,52 88.3,48" fill="#A86A5C"/>
+  <polygon points="96.1,57.5 103,61.5 103,90.5 96.1,86.5" fill="#D9A441"/>
+  <polygon points="103,61.5 129,46.5 129,75.5 103,90.5" fill="#B8862F"/>
+  <polygon points="122.1,42.5 129,46.5 103,61.5 96.1,57.5" fill="#F3DC9E"/>
+  <polygon points="103.9,53 110.8,57 110.8,95 103.9,91" fill="#62291F"/>
+  <polygon points="110.8,57 136.8,42 136.8,80 110.8,95" fill="#4A1F17"/>
+  <polygon points="129.9,38 136.8,42 110.8,57 103.9,53" fill="#A86A5C"/>
+  <polygon points="111.7,64.5 118.6,68.5 118.6,99.5 111.7,95.5" fill="#D9A441"/>
+  <polygon points="118.6,68.5 144.6,53.5 144.6,84.5 118.6,99.5" fill="#B8862F"/>
+  <polygon points="137.7,49.5 144.6,53.5 118.6,68.5 111.7,64.5" fill="#F3DC9E"/>
+  <polygon points="119.5,64 126.4,68 126.4,104 119.5,100" fill="#B84130" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="126.4,68 152.4,53 152.4,89 126.4,104" fill="#8F3222" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="145.4,49 152.4,53 126.4,68 119.5,64" fill="#E3A08F" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="127.3,74.5 134.2,78.5 134.2,108.5 127.3,104.5" fill="#62291F"/>
+  <polygon points="134.2,78.5 160.2,63.5 160.2,93.5 134.2,108.5" fill="#4A1F17"/>
+  <polygon points="153.2,59.5 160.2,63.5 134.2,78.5 127.3,74.5" fill="#A86A5C"/>
+  <polygon points="135.1,74 142,78 142,113 135.1,109" fill="#D9A441"/>
+  <polygon points="142,78 168,63 168,98 142,113" fill="#B8862F"/>
+  <polygon points="161,59 168,63 142,78 135.1,74" fill="#F3DC9E"/>
+  <polygon points="142.8,81.5 149.8,85.5 149.8,117.5 142.8,113.5" fill="#62291F"/>
+  <polygon points="149.8,85.5 175.8,70.5 175.8,102.5 149.8,117.5" fill="#4A1F17"/>
+  <polygon points="168.8,66.5 175.8,70.5 149.8,85.5 142.8,81.5" fill="#A86A5C"/>
 
-  <!-- the mirror -->
-  <rect x="442" y="16" width="302" height="172" rx="12" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
-  <text class="s" x="460" y="44" font-size="15" fill="#2A2620" font-weight="700">The mirror</text>
-  <text class="m" x="460" y="63" font-size="12" fill="#6E6656" textLength="180">webr.internal.example.com</text>
-  <path d="M462,93 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
-  <text class="m" x="479.4" y="92" font-size="11" fill="#2A2620" textLength="211.2">repo/bin/emscripten/contrib/4.6/</text>
-  <path d="M477,113.5 v-10 h5 l3,3 v7 z M482,103.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
-  <text class="m" x="493.4" y="112" font-size="11" fill="#2A2620" textLength="52.8">PACKAGES</text>
-  <rect x="490.4" y="122" width="131.4" height="15.5" rx="3" fill="#F4D9D2"/>
-  <path d="M477,133.5 v-10 h5 l3,3 v7 z M482,123.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
-  <text class="m" x="493.4" y="132" font-size="11" fill="#2A2620" textLength="125.4">dplyr_&lt;version&gt;.tgz</text>
-  <path d="M466.3,95 V128.3 M466.3,108.3 H473 M466.3,128.3 H473" fill="none" stroke="#C9BB9D" stroke-width="1.1"/>
-  <rect x="460" y="150" width="209" height="22" rx="11" fill="#F4D9D2"/>
-  <text class="m" x="470" y="165" font-size="10.5" fill="#62291F" textLength="189">Access-Control-Allow-Origin: *</text>
+  <!-- 3. another internal site: its repo/ shelf beside its library image -->
+  <polygon points="539,107 613.4,150 613.4,165 539,122" fill="#6E3A2E"/>
+  <polygon points="613.4,150 658.5,124 658.5,139 613.4,165" fill="#4A1F17"/>
+  <polygon points="584,81 658.5,124 613.4,150 539,107" fill="#8C8373"/>
+  <polygon points="545.9,116 551.1,119 551.1,124 545.9,121" fill="#3A1812"/>
+  <polygon points="553.7,120.5 558.9,123.5 558.9,128.5 553.7,125.5" fill="#3A1812"/>
+  <polygon points="561.5,125 566.7,128 566.7,133 561.5,130" fill="#3A1812"/>
+  <polygon points="569.3,129.5 574.5,132.5 574.5,137.5 569.3,134.5" fill="#3A1812"/>
+  <polygon points="577.1,134 582.3,137 582.3,142 577.1,139" fill="#3A1812"/>
+  <circle cx="601.3" cy="150.5" r="1.8" fill="#E9C46A"/>
+  <polygon points="539,90 613.4,133 613.4,148 539,105" fill="#62291F"/>
+  <polygon points="613.4,133 658.5,107 658.5,122 613.4,148" fill="#4A1F17"/>
+  <polygon points="584,64 658.5,107 613.4,133 539,90" fill="#8C8373"/>
+  <polygon points="545.9,99 551.1,102 551.1,107 545.9,104" fill="#3A1812"/>
+  <polygon points="553.7,103.5 558.9,106.5 558.9,111.5 553.7,108.5" fill="#3A1812"/>
+  <polygon points="561.5,108 566.7,111 566.7,116 561.5,113" fill="#3A1812"/>
+  <polygon points="569.3,112.5 574.5,115.5 574.5,120.5 569.3,117.5" fill="#3A1812"/>
+  <polygon points="577.1,117 582.3,120 582.3,125 577.1,122" fill="#3A1812"/>
+  <circle cx="601.3" cy="133.5" r="1.8" fill="#E9C46A"/>
+  <polygon points="547.6,81 591.8,106.5 591.8,112.5 547.6,87" fill="#DFD2B6"/>
+  <polygon points="591.8,106.5 624.7,87.5 624.7,93.5 591.8,112.5" fill="#CDBE9E"/>
+  <polygon points="580.5,62 624.7,87.5 591.8,106.5 547.6,81" fill="#F1E8D4"/>
+  <polygon points="554.6,49 561.5,53 561.5,85 554.6,81" fill="#3E5C76"/>
+  <polygon points="561.5,53 587.5,38 587.5,70 561.5,85" fill="#2E4659"/>
+  <polygon points="580.5,34 587.5,38 561.5,53 554.6,49" fill="#A9BFD4"/>
+  <polygon points="562.3,57.5 569.3,61.5 569.3,89.5 562.3,85.5" fill="#D9A441"/>
+  <polygon points="569.3,61.5 595.3,46.5 595.3,74.5 569.3,89.5" fill="#B8862F"/>
+  <polygon points="588.3,42.5 595.3,46.5 569.3,61.5 562.3,57.5" fill="#F3DC9E"/>
+  <polygon points="570.1,55 577.1,59 577.1,94 570.1,90" fill="#B84130" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="577.1,59 603.1,44 603.1,79 577.1,94" fill="#8F3222" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="596.1,40 603.1,44 577.1,59 570.1,55" fill="#E3A08F" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="577.9,64.5 584.9,68.5 584.9,98.5 577.9,94.5" fill="#3E5C76"/>
+  <polygon points="584.9,68.5 610.8,53.5 610.8,83.5 584.9,98.5" fill="#2E4659"/>
+  <polygon points="603.9,49.5 610.8,53.5 584.9,68.5 577.9,64.5" fill="#A9BFD4"/>
+  <polygon points="585.7,66 592.7,70 592.7,103 585.7,99" fill="#62291F"/>
+  <polygon points="592.7,70 618.6,55 618.6,88 592.7,103" fill="#4A1F17"/>
+  <polygon points="611.7,51 618.6,55 592.7,70 585.7,66" fill="#A86A5C"/>
+  <polygon points="599.6,97 618.6,108 618.6,124 599.6,113" fill="#D9A441"/>
+  <polygon points="618.6,108 644.6,93 644.6,109 618.6,124" fill="#B8862F"/>
+  <polygon points="625.6,82 644.6,93 618.6,108 599.6,97" fill="#F0D58C"/>
+  <polygon points="607.4,101.5 610.8,103.5 610.8,119.5 607.4,117.5" fill="#B8862F"/>
+  <polygon points="633.4,115.5 629.9,117.5 629.9,101.5 633.4,99.5" fill="#9C7228"/>
 
-  <!-- a site with build.package-repo: true -->
-  <rect x="442" y="204" width="302" height="192" rx="12" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
-  <text class="s" x="460" y="232" font-size="15" fill="#2A2620" font-weight="700">A site with build.package-repo</text>
-  <text class="m" x="460" y="251" font-size="12" fill="#6E6656" textLength="187.2">tools.internal.example.com</text>
-  <path d="M462,281 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
-  <text class="m" x="479.4" y="280" font-size="11" fill="#2A2620" textLength="52.8">library/</text>
-  <path d="M462,301 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
-  <text class="m" x="479.4" y="300" font-size="11" fill="#2A2620" textLength="211.2">repo/bin/emscripten/contrib/4.6/</text>
-  <path d="M477,321.5 v-10 h5 l3,3 v7 z M482,311.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
-  <text class="m" x="493.4" y="320" font-size="11" fill="#2A2620" textLength="52.8">PACKAGES</text>
-  <rect x="490.4" y="330" width="138" height="15.5" rx="3" fill="#F4D9D2"/>
-  <path d="M477,341.5 v-10 h5 l3,3 v7 z M482,331.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
-  <text class="m" x="493.4" y="340" font-size="11" fill="#2A2620" textLength="132">ourpkg_&lt;version&gt;.tgz</text>
-  <path d="M466.3,303 V336.3 M466.3,316.3 H473 M466.3,336.3 H473" fill="none" stroke="#C9BB9D" stroke-width="1.1"/>
-  <rect x="460" y="358" width="209" height="22" rx="11" fill="#F4D9D2"/>
-  <text class="m" x="470" y="373" font-size="10.5" fill="#62291F" textLength="189">Access-Control-Allow-Origin: *</text>
+  <!-- 2. your site: a browser window, with the two packages it installed -->
+  <polygon points="298.6,133 385.2,183 385.2,188 298.6,138" fill="#B2C8B9"/>
+  <polygon points="385.2,183 433.7,155 433.7,160 385.2,188" fill="#97B19F"/>
+  <polygon points="347.1,105 433.7,155 385.2,183 298.6,133" fill="#DCE8E0"/>
+  <polygon points="338.4,54 414.6,98 414.6,160 338.4,116" fill="#FFFFFF" stroke="#97B19F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="414.6,98 418.1,96 418.1,158 414.6,160" fill="#C9D6CD" stroke="#97B19F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="341.9,52 418.1,96 414.6,98 338.4,54" fill="#FFFFFF" stroke="#97B19F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="338.4,54 414.6,98 414.6,108 338.4,64" fill="#B2C8B9"/>
+  <circle cx="343.6" cy="62" r="1.7" fill="#FFFFFF"/>
+  <circle cx="349.7" cy="65.5" r="1.7" fill="#FFFFFF"/>
+  <circle cx="355.7" cy="69" r="1.7" fill="#FFFFFF"/>
+  <polygon points="364.4,71.5 409.4,97.5 409.4,102.5 364.4,76.5" fill="#FFFFFF"/>
+  <polygon points="329.8,139 350.5,151 350.5,157 329.8,145" fill="#B9CDBF"/>
+  <polygon points="350.5,151 373.1,138 373.1,144 350.5,157" fill="#9DB5A5"/>
+  <polygon points="352.3,126 373.1,138 350.5,151 329.8,139" fill="#E4EDE7"/>
+  <polygon points="336.7,108 343.6,112 343.6,143 336.7,139" fill="#B84130" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="343.6,112 359.2,103 359.2,134 343.6,143" fill="#8F3222" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="352.3,99 359.2,103 343.6,112 336.7,108" fill="#E3A08F" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="344.5,108.5 351.4,112.5 351.4,147.5 344.5,143.5" fill="#B84130" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="351.4,112.5 367,103.5 367,138.5 351.4,147.5" fill="#8F3222" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="360.1,99.5 367,103.5 351.4,112.5 344.5,108.5" fill="#E3A08F" stroke="#62291F" stroke-width="1" stroke-linejoin="round"/>
 
-  <!-- each install line fetches its package from another origin -->
-  <path d="M230.2,122 L379,122 Q382,122 382,125 L382,125 Q382,128 385,128 L471.4,128" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
-  <path d="M236.8,142 L401,142 Q408,142 408,149 L408,329 Q408,336 415,336 L471.4,336" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
+  <!-- each install brings a package from another origin -->
+  <path d="M222,128 H284" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round" marker-end="url(#a)"/>
+  <circle cx="222" cy="128" r="2.6" fill="#B84130"/>
+  <text class="m" x="235" y="119" font-size="12" fill="#B84130" font-weight="600" textLength="36">dplyr</text>
+  <path d="M514,128 H452" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round" marker-end="url(#a)"/>
+  <circle cx="514" cy="128" r="2.6" fill="#B84130"/>
+  <text class="m" x="461.4" y="119" font-size="12" fill="#B84130" font-weight="600" textLength="43.2">ourpkg</text>
+
+  <!-- who each one is -->
+  <text class="s" x="24" y="218" font-size="14.5" fill="#2A2620" font-weight="700">The mirror</text>
+  <text class="s" x="24" y="237" font-size="12.5" fill="#6E6656">built by collection_mirror()</text>
+  <text class="m" x="24" y="262" font-size="11" fill="#62291F" textLength="198">webr.internal.example.com/repo</text>
+  <text class="m" x="24" y="280" font-size="11" fill="#B84130" textLength="198">Access-Control-Allow-Origin: *</text>
+  <text class="s" x="258" y="218" font-size="14.5" fill="#2A2620" font-weight="700">Your site</text>
+  <text class="s" x="258" y="237" font-size="12.5" fill="#6E6656">packages.repos names both</text>
+  <text class="m" x="258" y="262" font-size="11" fill="#4A6B5A" textLength="165">install.packages("dplyr")</text>
+  <text class="m" x="258" y="280" font-size="11" fill="#4A6B5A" textLength="171.6">install.packages("ourpkg")</text>
+  <text class="s" x="492" y="218" font-size="14.5" fill="#2A2620" font-weight="700">Another internal site</text>
+  <text class="s" x="492" y="237" font-size="12.5" fill="#6E6656">with build.package-repo: true</text>
+  <text class="m" x="492" y="262" font-size="11" fill="#62291F" textLength="204.6">tools.internal.example.com/repo</text>
+  <text class="m" x="492" y="280" font-size="11" fill="#B84130" textLength="198">Access-Control-Allow-Origin: *</text>
 </svg>

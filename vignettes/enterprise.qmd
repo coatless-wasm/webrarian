@@ -176,7 +176,7 @@ build:
 Other sites then list that site's `repo/` in their `packages.repos`, beside
 the mirror's.
 
-![Sites on other origins install from a mirror and from a site that ships its own `repo/`. Each answers with `Access-Control-Allow-Origin`.](images/shared-repo.svg){#fig-shared-repo fig-alt="An internal site at analysis.internal.example.com lists two repositories under packages.repos. Its console's install.packages for dplyr reaches the mirror at webr.internal.example.com, and its install.packages for ourpkg reaches the repo/ of a site with build.package-repo at tools.internal.example.com. Both servers answer with Access-Control-Allow-Origin: *"}
+![Your site installs from the mirror and from another site's `repo/`, each on its own origin. Both answer with `Access-Control-Allow-Origin`.](images/shared-repo.svg){#fig-shared-repo fig-alt="Three hosts in a row. The mirror at webr.internal.example.com, a server with a full shelf of packages, sends dplyr to your site, a browser window in the middle whose packages.repos names both servers. Another internal site at tools.internal.example.com, with build.package-repo: true, sends ourpkg from its repo/ shelf, which stands beside its library image. Both servers answer with Access-Control-Allow-Origin: *"}
 
 An offline site (`build.offline: true`) still bundles packages from
 `packages.repos` when it is built, but its page asks no other server, so its
