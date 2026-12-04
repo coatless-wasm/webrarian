@@ -250,7 +250,8 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
     bundle,
     bundled = bundled,
     runtime = setdiff(pkgs$install, bundled$package),
-    runtime_repos = setdiff(c(repos$repo_url, repos$repos), "./repo")
+    runtime_repos = setdiff(c(repos$repo_url, repos$repos), "./repo"),
+    places = c(if (length(library_images) > 0L) "library", if (ship_repo) "repo")
   )
 
   # packages.json and a line naming bundled packages that lag CRAN.

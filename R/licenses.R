@@ -398,7 +398,7 @@ licenses_webr_md <- function(engine, engine_bundled, client_version, what) {
   lines
 }
 
-licenses_packages_md <- function(bundled, runtime, runtime_repos, what) {
+licenses_packages_md <- function(bundled, runtime, runtime_repos, what, places = "repo") {
   lines <- c("# R packages", "")
   if (nrow(bundled) == 0L) {
     lines <- c(lines, sprintf("This %s bundles no R packages.", what))
@@ -411,10 +411,17 @@ licenses_packages_md <- function(bundled, runtime, runtime_repos, what) {
     lines <- c(
       lines,
       sprintf(
-        "This %s bundles %d R package%s, compiled to WebAssembly, in `repo/`.",
+        "This %s bundles %d R package%s, compiled to WebAssembly, in %s.",
         what,
         nrow(bundled),
-        if (nrow(bundled) == 1L) "" else "s"
+        if (nrow(bundled) == 1L) "" else "s",
+        paste(
+          c(
+            if ("library" %in% places) "its package library image (`library/`)",
+            if ("repo" %in% places) "`repo/`"
+          ),
+          collapse = " and in "
+        )
       ),
       "Each keeps its own license. The source link is the source its binary was built from.",
       "",
@@ -518,6 +525,8 @@ licenses_index_html <- function(what) {
 #' @param runtime,runtime_repos Packages the page installs from the network
 #'   when it opens, and the repositories it installs them from.
 #' @param what "site" or "mirror", for the wording.
+#' @param places Where the bundled packages are: "library" (the library image)
+#'   and/or "repo" (repo/).
 #' @return The LICENSES/ path, invisibly.
 #' @noRd
 emit_licenses <- function(
@@ -527,7 +536,8 @@ emit_licenses <- function(
   bundled,
   runtime = character(),
   runtime_repos = character(),
-  what = "site"
+  what = "site",
+  places = "repo"
 ) {
   out <- fs::path(dir, "LICENSES")
   if (fs::dir_exists(out)) {
@@ -547,7 +557,7 @@ emit_licenses <- function(
   # Under the name each bundle's banner uses (decision 9).
   fs::file_copy(fs::path(viewer_source_dir(), "THIRD-PARTY.md"), fs::path(out, "THIRD-PARTY-r.md"))
   write_md(licenses_webr_md(engine, engine_bundled, prov$webrClientVersion, what), "webR.md")
-  write_md(licenses_packages_md(bundled, runtime, runtime_repos, what), "PACKAGES.md")
+  write_md(licenses_packages_md(bundled, runtime, runtime_repos, what, places), "PACKAGES.md")
   write_md(licenses_index_html(what), "index.html")
   invisible(out)
 }

@@ -82,6 +82,12 @@ test_that("the default online site carries the engine's GPL notice and lists its
   expect_match(webr, sprintf("`webr` %s", prov$webrClientVersion), fixed = TRUE)
 
   pkgs <- read_md(fs::path(lic, "PACKAGES.md"))
+  # The default site carries its packages in the library image alone.
+  expect_match(
+    pkgs,
+    "This site bundles 2 R packages, compiled to WebAssembly, in its package library image (`library/`).",
+    fixed = TRUE
+  )
   expect_match(
     pkgs,
     sprintf("| glue | 1.8.0 | MIT + file LICENSE | <%s/src/contrib/glue_1.8.0.tar.gz> |", repo$url),
@@ -271,4 +277,29 @@ test_that("GitHub specs and prebuilt contrib URLs become source links", {
   expect_named(standard_license_texts("LGPL (>= 2.1)"), c("LGPL-2.1", "LGPL-3"))
   expect_named(standard_license_texts("GPL-3.0-only"), c("GPL-2", "GPL-3"))
   expect_length(standard_license_texts(c("MIT + file LICENSE", NA)), 0L)
+})
+
+test_that("PACKAGES.md says where the bundled packages are", {
+  bundled <- data.frame(
+    package = "glue",
+    version = "1.8.0",
+    license = "MIT + file LICENSE",
+    source = "https://repo.r-wasm.org/src/contrib/glue_1.8.0.tar.gz"
+  )
+  sentence <- function(places) {
+    lines <- licenses_packages_md(bundled, character(), character(), "site", places = places)
+    grep("^This site bundles", lines, value = TRUE)
+  }
+  expect_identical(
+    sentence("library"),
+    "This site bundles 1 R package, compiled to WebAssembly, in its package library image (`library/`)."
+  )
+  expect_identical(
+    sentence("repo"),
+    "This site bundles 1 R package, compiled to WebAssembly, in `repo/`."
+  )
+  expect_identical(
+    sentence(c("library", "repo")),
+    "This site bundles 1 R package, compiled to WebAssembly, in its package library image (`library/`) and in `repo/`."
+  )
 })
