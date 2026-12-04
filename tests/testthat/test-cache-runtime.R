@@ -13,30 +13,6 @@
 # header several matching rules set, so an overlap emits nonsense such as
 # `Cache-Control: immutable, no-cache`.
 
-# Parse a _headers file into a named list: pattern -> named character vector of
-# headers. Mirrors the hosts' own format (a path line in column 0, indented
-# `Name: value` lines beneath it, `#` comments and blanks ignored).
-parse_headers_file <- function(path) {
-  lines <- readLines(path, warn = FALSE)
-  lines <- lines[!grepl("^\\s*#", lines) & nzchar(trimws(lines))]
-
-  rules <- list()
-  current <- NULL
-  for (line in lines) {
-    if (!grepl("^\\s", line)) {
-      current <- trimws(line)
-      rules[[current]] <- character()
-    } else {
-      expect_false(is.null(current), info = "header line before any path line")
-      kv <- sub("^\\s+", "", line)
-      name <- sub(":.*$", "", kv)
-      value <- trimws(sub("^[^:]+:", "", kv))
-      rules[[current]][[name]] <- value
-    }
-  }
-  rules
-}
-
 # A minimal collection that builds with no download: the engine comes from the
 # webR CDN (build.bundle-engine: false).
 local_built_site <- function(..., env = parent.frame()) {
@@ -68,7 +44,9 @@ test_that("_headers marks only versioned or content-hashed paths immutable", {
   immutable <- "public, max-age=31536000, immutable"
   expect_equal(rules[["/webr/*"]][["Cache-Control"]], immutable)
   expect_equal(rules[["/exlibris-r.*"]][["Cache-Control"]], immutable)
-  expect_equal(rules[["/repo/*"]][["Cache-Control"]], "no-cache")
+  # No packages, so no repo/ and no rule for it; a shipped repo/ revalidates
+  # (see "a site that ships repo/ lets other origins install from it").
+  expect_null(rules[["/repo/*"]])
 
   for (pattern in names(rules)) {
     # rules[[pattern]] is an atomic named vector (parse_headers_file()), and
@@ -247,7 +225,11 @@ test_that("generated toml and _headers never set the same path", {
   expect_length(intersect(names(netlify_header_blocks(toml)), names(rules)), 0L)
   expect_identical(netlify_sets_isolation(toml), character())
   # Nothing was left out of _headers because of the generated file.
-  expect_setequal(names(rules), vapply(cache_rules(), `[[`, character(1), "path"))
+  # A site with no packages ships no repo/, so it has no /repo/* rule.
+  expect_setequal(
+    names(rules),
+    vapply(cache_rules(package_repo = FALSE), `[[`, character(1), "path")
+  )
 })
 
 test_that("netlify_sets_isolation() reads each header from the values of a [[headers]] table", {
@@ -657,4 +639,35 @@ test_that("both worker templates are valid JavaScript", {
     )
     expect_equal(status, 0L, info = name)
   }
+})
+
+# repo/ is a webR package repository: rebuilt at the same URL, and open to pages on other
+# origins (GitHub Pages sends Access-Control-Allow-Origin already; Netlify and Cloudflare do not).
+test_that("a site that ships repo/ lets other origins install from it", {
+  rules <- cache_rules(package_repo = TRUE)
+  repo <- rules[[match("/repo/*", vapply(rules, `[[`, character(1), "path"))]]
+  expect_identical(repo$headers[["Cache-Control"]], "no-cache")
+  expect_identical(repo$headers[["Access-Control-Allow-Origin"]], "*")
+  others <- Filter(function(r) !identical(r$path, "/repo/*"), rules)
+  expect_false(any(vapply(
+    others,
+    function(r) "Access-Control-Allow-Origin" %in% names(r$headers),
+    logical(1)
+  )))
+})
+
+test_that("a site without repo/ has no /repo/* rule", {
+  paths <- vapply(cache_rules(package_repo = FALSE), `[[`, character(1), "path")
+  expect_false("/repo/*" %in% paths)
+})
+
+test_that("bind() writes the /repo/* rule only for a site that ships repo/", {
+  skip_if_not_installed("httpuv")
+  image_only <- build_with_glue()
+  expect_false("/repo/*" %in% names(parse_headers_file(fs::path(image_only$site, "_headers"))))
+
+  with_repo <- build_with_glue("build.package-repo" = TRUE)
+  rules <- parse_headers_file(fs::path(with_repo$site, "_headers"))
+  expect_identical(rules[["/repo/*"]][["Access-Control-Allow-Origin"]], "*")
+  expect_identical(rules[["/repo/*"]][["Cache-Control"]], "no-cache")
 })

@@ -25,6 +25,11 @@ test_that("a selective mirror bundles packages and dependencies, an index, _head
     c("alpha", "beta")
   )
   expect_true(fs::file_exists(fs::path(out, "_headers")))
+  # A mirror is a package repository: pages on other origins may install from it.
+  expect_identical(
+    parse_headers_file(fs::path(out, "_headers"))[["/repo/*"]][["Access-Control-Allow-Origin"]],
+    "*"
+  )
   expect_true(fs::file_exists(fs::path(out, "webr", "v0.6.0", "R.wasm")))
   # A mirror has no service worker, so it ships the kill-switch one and
   # registers none.
