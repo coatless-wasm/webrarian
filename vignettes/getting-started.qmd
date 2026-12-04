@@ -191,6 +191,8 @@ Upload the whole directory to any static host.
 
 `library/` and `repo/` hold the same packages in two forms.
 
+![Who can reach each one. `library/` opens only into the page; `repo/` also serves pages on other origins.](images/library-and-repo.svg){#fig-library-and-repo fig-alt="A blueprint of three rooms. Visitors come in through the front door of index.html, the page. Beside it, library/, the packages installed as one image, has its only door into the page, which mounts it. Below it, repo/, the same packages as a repository, drawn with dashed walls because a site has it only with build.package-repo: true, has a door into the page, whose console installs from it, and a counter on the street, where pages on other origins, such as another site, a course page and a team dashboard, install from it. The counter serves them only with Access-Control-Allow-Origin: *"}
+
 |  | `library/` | `repo/` |
 |--|------------|---------|
 | Holds | the packages installed, as one `.tgz` image | each package's binary, and a `PACKAGES` index |

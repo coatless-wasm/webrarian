@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="webrarian-startup-downloads" viewBox="0 0 720 455" role="img" aria-labelledby="t d">
+  <title id="t">What the page downloads as it opens: one library image, or each package from repo/</title>
+  <desc id="d">Drawn to scale for a site with dplyr and ggplot2. With library/, the default, the page downloads one file, library-1b1186a5.tgz, 19M, and mounts it, installing nothing; it serves only the site's own page. With repo/ alone, the page downloads the PACKAGES index and then 25 packages one after another, from cli to ggplot2, 19M in all, and installs each; any webR page can install from repo/. The two add up to the same 19M.</desc>
+  <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
+  <rect x="0.5" y="0.5" width="719" height="454" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+
+  <!-- gridlines: the same megabytes for both -->
+  <path d="M214.0,38 V397.6" fill="none" stroke="#DED8CA" stroke-width="1" stroke-dasharray="2 3"/>
+  <text class="m" x="214" y="411.6" font-size="10" fill="#8B8371" text-anchor="middle" textLength="12">0M</text>
+  <path d="M339.2,38 V397.6" fill="none" stroke="#DED8CA" stroke-width="1" stroke-dasharray="2 3"/>
+  <text class="m" x="339.2" y="411.6" font-size="10" fill="#8B8371" text-anchor="middle" textLength="12">5M</text>
+  <path d="M464.4,38 V397.6" fill="none" stroke="#DED8CA" stroke-width="1" stroke-dasharray="2 3"/>
+  <text class="m" x="464.4" y="411.6" font-size="10" fill="#8B8371" text-anchor="middle" textLength="18">10M</text>
+  <path d="M589.5,38 V397.6" fill="none" stroke="#DED8CA" stroke-width="1" stroke-dasharray="2 3"/>
+  <text class="m" x="589.5" y="411.6" font-size="10" fill="#8B8371" text-anchor="middle" textLength="18">15M</text>
+  <path d="M690.0,38 V397.6" fill="none" stroke="#6E6656" stroke-width="1" stroke-dasharray="2 3"/>
+  <text class="m" x="690" y="411.6" font-size="10" fill="#2A2620" font-weight="600" text-anchor="middle" textLength="18">19M</text>
+
+  <!-- library/: one file, mounted -->
+  <text class="m" x="24" y="58" font-size="15" fill="#2A2620" font-weight="700" textLength="72">library/</text>
+  <text class="s" x="24" y="78" font-size="12" fill="#4A443A">for this site's page</text>
+  <text class="s" x="24" y="95" font-size="12" fill="#6E6656">1 download, mounted</text>
+  <rect x="214" y="46" width="476" height="30" rx="3" fill="#E9C46A" stroke="#B8862F" stroke-width="1"/>
+  <text class="m" x="226" y="65.5" font-size="11.5" fill="#4A1F17" font-weight="600" textLength="138">library-1b1186a5.tgz</text>
+  <text class="s" x="678" y="65.5" font-size="11.5" fill="#4A1F17" text-anchor="end">nothing to install</text>
+
+  <!-- repo/: the index, then each package, one after another -->
+  <text class="m" x="24" y="152" font-size="15" fill="#2A2620" font-weight="700" textLength="45">repo/</text>
+  <text class="s" x="24" y="172" font-size="12" fill="#4A443A">for any webR page</text>
+  <text class="s" x="24" y="189" font-size="12" fill="#6E6656">26 downloads, each</text>
+  <text class="s" x="24" y="206" font-size="12" fill="#6E6656">installed in turn</text>
+  <rect x="214" y="140" width="1.6" height="6.2" rx="1" fill="#6E6656"/>
+  <text class="m" x="219.6" y="145.8" font-size="9.5" fill="#4A443A" textLength="45.6">PACKAGES</text>
+  <rect x="214.2" y="149.6" width="23.1" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="241.3" y="155.4" font-size="9.5" fill="#4A443A" textLength="17.1">cli</text>
+  <rect x="237.3" y="159.2" width="1.8" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="243.1" y="165" font-size="9.5" fill="#4A443A" textLength="45.6">generics</text>
+  <rect x="239.1" y="168.8" width="3.7" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="246.7" y="174.6" font-size="9.5" fill="#4A443A" textLength="22.8">glue</text>
+  <rect x="242.7" y="178.4" width="27.2" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="274" y="184.2" font-size="9.5" fill="#4A443A" textLength="28.5">rlang</text>
+  <rect x="270" y="188" width="2.5" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="276.4" y="193.8" font-size="9.5" fill="#4A443A" textLength="51.3">lifecycle</text>
+  <rect x="272.4" y="197.6" width="5.2" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="281.6" y="203.4" font-size="9.5" fill="#4A443A" textLength="45.6">magrittr</text>
+  <rect x="277.6" y="207.2" width="2.9" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="284.5" y="213" font-size="9.5" fill="#4A443A" textLength="22.8">utf8</text>
+  <rect x="280.5" y="216.8" width="34.2" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="318.7" y="222.6" font-size="9.5" fill="#4A443A" textLength="28.5">vctrs</text>
+  <rect x="314.7" y="226.4" width="11.9" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="330.6" y="232.2" font-size="9.5" fill="#4A443A" textLength="34.2">pillar</text>
+  <rect x="326.6" y="236" width="1.6" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="332.2" y="241.8" font-size="9.5" fill="#4A443A" textLength="11.4">R6</text>
+  <rect x="328.2" y="245.6" width="1.6" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="333.8" y="251.4" font-size="9.5" fill="#4A443A" textLength="51.3">pkgconfig</text>
+  <rect x="328.6" y="255.2" width="12.8" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="345.4" y="261" font-size="9.5" fill="#4A443A" textLength="34.2">tibble</text>
+  <rect x="341.4" y="264.8" width="4.4" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="349.8" y="270.6" font-size="9.5" fill="#4A443A" textLength="28.5">withr</text>
+  <rect x="345.8" y="274.4" width="4" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="353.8" y="280.2" font-size="9.5" fill="#4A443A" textLength="57">tidyselect</text>
+  <rect x="349.8" y="284" width="27" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="380.8" y="289.8" font-size="9.5" fill="#4A443A" textLength="28.5">dplyr</text>
+  <rect x="376.8" y="293.6" width="4.4" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="385.2" y="299.4" font-size="9.5" fill="#4A443A" textLength="34.2">gtable</text>
+  <rect x="381.2" y="303.2" width="6.9" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="392.1" y="309" font-size="9.5" fill="#4A443A" textLength="28.5">cpp11</text>
+  <rect x="388.1" y="312.8" width="38.9" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="431" y="318.6" font-size="9.5" fill="#4A443A" textLength="39.9">isoband</text>
+  <rect x="427" y="322.4" width="5.4" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="436.4" y="328.2" font-size="9.5" fill="#4A443A" textLength="11.4">S7</text>
+  <rect x="432.4" y="332" width="31.5" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="467.8" y="337.8" font-size="9.5" fill="#4A443A" textLength="34.2">farver</text>
+  <rect x="463.8" y="341.6" width="1.6" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="469.4" y="347.4" font-size="9.5" fill="#4A443A" textLength="45.6">labeling</text>
+  <rect x="464.9" y="351.2" width="1.6" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="470.5" y="357" font-size="9.5" fill="#4A443A" textLength="68.4">RColorBrewer</text>
+  <rect x="465.5" y="360.8" width="30.9" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="500.4" y="366.6" font-size="9.5" fill="#4A443A" textLength="62.7">viridisLite</text>
+  <rect x="496.4" y="370.4" width="14.8" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="515.3" y="376.2" font-size="9.5" fill="#4A443A" textLength="34.2">scales</text>
+  <rect x="511.3" y="380" width="178.6" height="6.2" rx="1" fill="#B84130"/>
+  <text class="m" x="467.4" y="385.8" font-size="9.5" fill="#4A443A" textLength="39.9">ggplot2</text>
+
+  <!-- axis -->
+  <path d="M214,397.6 H690.0" fill="none" stroke="#6E6656" stroke-width="1"/>
+  <text class="s" x="24" y="439" font-size="11" fill="#8B8371">Real files for a site with dplyr and ggplot2, webR 0.6.0. 1M is 1,048,576 bytes.</text>
+</svg>

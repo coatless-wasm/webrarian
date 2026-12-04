@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="webrarian-library-and-repo" viewBox="0 0 720 420" role="img" aria-labelledby="t d">
+  <title id="t">Who can reach library/ and repo/, drawn as rooms of the site</title>
+  <desc id="d">A blueprint of three rooms. Visitors come in through the front door of index.html, the page. Beside it are two rooms holding the same packages. library/, the packages installed as one image, has a single door, into the page: the page mounts it as it opens, and nothing else can reach it. repo/, the same packages as a repository, drawn with dashed walls because a site has it only with build.package-repo: true, has a door into the page, whose console installs from it, and a counter on the street, where other webR pages install from it with webr::install() when the host answers with Access-Control-Allow-Origin: *.</desc>
+  <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
+  <defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#28476A" stroke-width="0.7"/></pattern><pattern id="grid5" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="#315678" stroke-width="1"/></pattern><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9CC3EA"/></marker><marker id="aw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#F2B880"/></marker></defs>
+  <rect x="0" y="0" width="720" height="420" rx="14" fill="#1F3A56"/>
+  <rect x="0" y="0" width="720" height="420" rx="14" fill="url(#grid)"/>
+  <rect x="0" y="0" width="720" height="420" rx="14" fill="url(#grid5)"/>
+
+  <!-- walls: the page, library/ above, repo/ below (dashed: only with build.package-repo) -->
+  <path d="M120,344 H40 V64 H500 V196" fill="none" stroke="#EAF3FC" stroke-width="3.2" stroke-linejoin="miter"/>
+  <path d="M154,344 H216" fill="none" stroke="#EAF3FC" stroke-width="3.2" stroke-linejoin="miter"/>
+  <path d="M216,344 H500 V240 M500,298 V196" fill="none" stroke="#EAF3FC" stroke-width="3.2" stroke-dasharray="9 6" stroke-linejoin="miter"/>
+  <path d="M216,196 H500" fill="none" stroke="#EAF3FC" stroke-width="1.6" stroke-linejoin="miter"/>
+  <path d="M216,64 V146 M216,184 V258 M216,296 V344" fill="none" stroke="#EAF3FC" stroke-width="1.6" stroke-linejoin="miter"/>
+  <path d="M216,146 h38" fill="none" stroke="#EAF3FC" stroke-width="1.6" stroke-linejoin="miter"/>
+  <path d="M254,146 A38,38 0 0 1 216,184" fill="none" stroke="#EAF3FC" stroke-width="1.1" stroke-dasharray="3 3"/>
+  <path d="M216,258 h38" fill="none" stroke="#EAF3FC" stroke-width="1.6" stroke-linejoin="miter"/>
+  <path d="M254,258 A38,38 0 0 1 216,296" fill="none" stroke="#EAF3FC" stroke-width="1.1" stroke-dasharray="3 3"/>
+  <path d="M120,344 V310 A34,34 0 0 1 154,344" fill="none" stroke="#EAF3FC" stroke-width="1.1" stroke-dasharray="3 3"/>
+  <path d="M120,344 V310" fill="none" stroke="#EAF3FC" stroke-width="1.6" stroke-linejoin="miter"/>
+  <rect x="496" y="240" width="8" height="58" fill="#1F3A56" stroke="#EAF3FC" stroke-width="1.4"/>
+
+  <!-- furniture: the image in library/; shelves and the index by the counter in repo/ -->
+  <rect x="360" y="132" width="122" height="40" rx="3" fill="none" stroke="#6F95BC" stroke-width="1.2"/>
+  <text class="m" x="421" y="156" font-size="10" fill="#A9C4DE" text-anchor="middle" textLength="108">library-&lt;hash&gt;.tgz</text>
+  <path d="M278,268 H426" fill="none" stroke="#6F95BC" stroke-width="1.2"/>
+  <rect x="280" y="257" width="6" height="11" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="288.6" y="255" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="297.2" y="253" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="305.8" y="256" width="6" height="12" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="314.4" y="254" width="6" height="14" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="323" y="257" width="6" height="11" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="331.6" y="255" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="340.2" y="253" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="348.8" y="256" width="6" height="12" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="357.4" y="254" width="6" height="14" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="366" y="257" width="6" height="11" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="374.6" y="255" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="383.2" y="253" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="391.8" y="256" width="6" height="12" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="400.4" y="254" width="6" height="14" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="409" y="257" width="6" height="11" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="417.6" y="255" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <path d="M278,288 H426" fill="none" stroke="#6F95BC" stroke-width="1.2"/>
+  <rect x="280" y="275" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="288.6" y="273" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="297.2" y="276" width="6" height="12" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="305.8" y="274" width="6" height="14" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="314.4" y="277" width="6" height="11" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="323" y="275" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="331.6" y="273" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="340.2" y="276" width="6" height="12" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="348.8" y="274" width="6" height="14" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="357.4" y="277" width="6" height="11" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="366" y="275" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="374.6" y="273" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="383.2" y="276" width="6" height="12" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="391.8" y="274" width="6" height="14" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="400.4" y="277" width="6" height="11" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="409" y="275" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="417.6" y="273" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <path d="M278,308 H426" fill="none" stroke="#6F95BC" stroke-width="1.2"/>
+  <rect x="280" y="293" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="288.6" y="296" width="6" height="12" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="297.2" y="294" width="6" height="14" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="305.8" y="297" width="6" height="11" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="314.4" y="295" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="323" y="293" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="331.6" y="296" width="6" height="12" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="340.2" y="294" width="6" height="14" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="348.8" y="297" width="6" height="11" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="357.4" y="295" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="366" y="293" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="374.6" y="296" width="6" height="12" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="383.2" y="294" width="6" height="14" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="391.8" y="297" width="6" height="11" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="400.4" y="295" width="6" height="13" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="409" y="293" width="6" height="15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="417.6" y="296" width="6" height="12" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <rect x="450" y="250" width="30" height="24" rx="2" fill="none" stroke="#6F95BC" stroke-width="1.1"/>
+  <path d="M455,257.0 h20" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <path d="M455,262.5 h15" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <path d="M455,268.0 h10" fill="none" stroke="#6F95BC" stroke-width="0.9"/>
+  <text class="m" x="465" y="290" font-size="8.5" fill="#A9C4DE" text-anchor="middle" textLength="40.8">PACKAGES</text>
+
+  <!-- room names -->
+  <text class="m" x="58" y="96" font-size="14" fill="#F2F7FC" font-weight="600" textLength="84">index.html</text>
+  <text class="s" x="58" y="115" font-size="12" fill="#A9C4DE">the page</text>
+  <text class="m" x="234" y="96" font-size="14" fill="#F2F7FC" font-weight="600" textLength="67.2">library/</text>
+  <text class="s" x="234" y="115" font-size="12" fill="#A9C4DE">packages, installed as one image</text>
+  <text class="m" x="234" y="228" font-size="14" fill="#F2F7FC" font-weight="600" textLength="42">repo/</text>
+  <text class="s" x="286" y="228" font-size="12" fill="#A9C4DE">the same packages, as a repository</text>
+
+  <!-- notes by the doors, in the page -->
+  <text class="s" x="202" y="160" font-size="11.5" fill="#F2F7FC" text-anchor="end">its only door:</text>
+  <text class="s" x="202" y="176" font-size="11.5" fill="#A9C4DE" text-anchor="end">the page mounts it</text>
+  <text class="s" x="202" y="272" font-size="11.5" fill="#F2F7FC" text-anchor="end">a door:</text>
+  <text class="s" x="202" y="288" font-size="11.5" fill="#A9C4DE" text-anchor="end">the console installs from it</text>
+
+  <!-- the street: other webR pages come to repo/'s counter -->
+  <text class="s" x="534" y="96" font-size="14" fill="#F2F7FC" font-weight="600">the street</text>
+  <text class="s" x="534" y="115" font-size="12" fill="#A9C4DE">pages on other origins</text>
+  <text class="s" x="534" y="150" font-size="11.5" fill="#A9C4DE">served only with</text>
+  <text class="m" x="534" y="167" font-size="11.5" fill="#F2B880" textLength="103.5">Access-Control-</text>
+  <text class="m" x="534" y="183" font-size="11.5" fill="#F2B880" textLength="103.5">Allow-Origin: *</text>
+  <path d="M696,222 H596 C550,222 550,269 512,269" fill="none" stroke="#F2B880" stroke-width="1.4" marker-end="url(#aw)"/>
+  <circle cx="696" cy="222" r="2.6" fill="#F2B880"/>
+  <text class="s" x="696" y="214" font-size="11" fill="#A9C4DE" text-anchor="end">another site</text>
+  <path d="M696,269 H596 C550,269 550,269 512,269" fill="none" stroke="#F2B880" stroke-width="1.4" marker-end="url(#aw)"/>
+  <circle cx="696" cy="269" r="2.6" fill="#F2B880"/>
+  <text class="s" x="696" y="261" font-size="11" fill="#A9C4DE" text-anchor="end">a course page</text>
+  <path d="M696,316 H596 C550,316 550,269 512,269" fill="none" stroke="#F2B880" stroke-width="1.4" marker-end="url(#aw)"/>
+  <circle cx="696" cy="316" r="2.6" fill="#F2B880"/>
+  <text class="s" x="696" y="308" font-size="11" fill="#A9C4DE" text-anchor="end">a team dashboard</text>
+
+  <!-- entrance note -->
+  <path d="M137,374 V354" fill="none" stroke="#9CC3EA" stroke-width="1.2" marker-end="url(#ah)"/>
+  <text class="s" x="117" y="390" font-size="12.5" fill="#F2F7FC">Visitors come in here</text>
+
+  <!-- title block, with the key for the dashed walls -->
+  <rect x="400" y="362" width="280" height="46" fill="none" stroke="#EAF3FC" stroke-width="1.2"/>
+  <text class="s" x="414" y="381" font-size="13" fill="#F2F7FC" font-weight="600">Who can reach each room</text>
+  <path d="M414,396 H438" fill="none" stroke="#EAF3FC" stroke-width="2.4" stroke-dasharray="6 4"/>
+  <text class="s" x="446" y="400" font-size="11.5" fill="#A9C4DE">only with</text>
+  <text class="m" x="502" y="400" font-size="11.5" fill="#F2F7FC" textLength="165.6">build.package-repo: true</text>
+</svg>

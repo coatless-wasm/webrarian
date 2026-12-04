@@ -125,7 +125,10 @@ Local and GitHub packages are always bundled, even with
 A site that bundles packages ships them installed, as one file,
 `library/library-<hash>.tgz`. The page mounts it instead of installing each
 package on every visit. For dplyr, ggplot2 and their dependencies, that is one
-file instead of 24 installs. The image is the site's only copy of its packages.
+download instead of 26, and nothing to install. The image is the site's only
+copy of its packages.
+
+![What the page downloads as it opens, to scale, for a site with dplyr and ggplot2: the library image, or `repo/`'s index and each package.](images/startup-downloads.svg){#fig-startup-downloads fig-alt="A chart drawn to scale. With library/, the default, the page downloads one file, library-1b1186a5.tgz, 19M, mounts it and installs nothing; it serves only the site's own page. With repo/, the page downloads the PACKAGES index and then 25 packages one after another, from cli, generics and glue to scales and ggplot2, which alone is 7.1M, and installs each in turn; any webR page can install from repo/. Both add up to the same 19M"}
 
 The site ships `repo/`, the binaries and their index, in its place in two
 cases, and the page then installs from it:
