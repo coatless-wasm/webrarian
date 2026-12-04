@@ -177,6 +177,7 @@ _site/
 ├── exlibris-r.<hash>.css
 ├── webr/v0.6.0/            the webR engine (unless build.bundle-engine is false)
 ├── library/                bundled packages, installed as one image the page mounts
+├── repo/                   the same packages as a repository, with build.package-repo
 ├── packages.json           the bundled packages' versions, compared with CRAN
 ├── vfs-files/              your files, at their own paths
 ├── assets/                 favicon, logo, fonts and custom CSS, when set

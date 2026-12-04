@@ -90,7 +90,11 @@ the index is rewritten. An interrupted build resumes the same way.
 Serve the directory with the two cross-origin isolation headers
 ([Deployment](deployment.html#cross-origin-isolation)). Without them Ctrl+C
 cannot interrupt R. `reading_room("webr-mirror")` serves it locally with the
-right headers. Here is the configuration for nginx.
+right headers. Here is the configuration for nginx. Its `/repo/` block lets
+your sites on other origins install from the mirror
+([Installing from the mirror in your sites](#installing-from-the-mirror-in-your-sites)),
+and repeats the isolation headers, because nginx drops the server's
+`add_header` lines in a `location` that adds its own.
 
 ```nginx
 server {
@@ -109,17 +113,74 @@ server {
         add_header Cross-Origin-Embedder-Policy "require-corp" always;
         add_header Cache-Control "public, max-age=31536000, immutable" always;
     }
+
+    location /repo/ {
+        add_header Cross-Origin-Opener-Policy "same-origin" always;
+        add_header Cross-Origin-Embedder-Policy "require-corp" always;
+        add_header Cache-Control "no-cache" always;
+        add_header Access-Control-Allow-Origin "*" always;
+    }
 }
 ```
 
-For Apache, the two isolation headers are set as follows.
+For Apache, the isolation headers and the `/repo/` header are set as follows.
 
 ```apache
 <Directory /srv/webr-mirror>
     Header always set Cross-Origin-Opener-Policy "same-origin"
     Header always set Cross-Origin-Embedder-Policy "require-corp"
 </Directory>
+<Directory /srv/webr-mirror/repo>
+    Header always set Access-Control-Allow-Origin "*"
+</Directory>
 ```
+
+`*` lets any page that reaches the server install from it. To allow one site
+only, name its origin instead, such as `https://analysis.internal.example.com`.
+
+## Installing from the mirror in your sites
+
+A `bind()` site installs from the mirror once the mirror's `repo/` is in its
+`packages.repos`.
+
+```yaml
+# _webrarian.yml
+packages:
+  prebuilt:
+    - dplyr
+  repos:
+    - "https://webr.internal.example.com/repo"
+```
+
+`bind()` takes each bundled package from the first repository that has it,
+repo.r-wasm.org first and then `packages.repos` in order. The page searches
+the same list for whatever a visitor installs later
+([Managing Packages](packages.html#runtime-repositories)). Those later
+installs are requests from the site's origin to the mirror's, and the browser
+lets them through only when the mirror answers with
+`Access-Control-Allow-Origin`: the `/repo/` block above, or the rule in the
+`_headers` file that `collection_mirror()` writes.
+
+A `bind()` site can serve its own packages the same way, which suits internal
+packages that `bind()` compiles from GitHub or a local directory. Turn on
+`build.package-repo` and the site ships `repo/` beside its library image, with
+the same rule in its `_headers`. On nginx or Apache, give its `/repo/` the
+block shown for the mirror.
+
+```yaml
+# _webrarian.yml
+build:
+  package-repo: true
+```
+
+Other sites then list that site's `repo/` in their `packages.repos`, beside
+the mirror's.
+
+![Sites on other origins install from a mirror and from a site that ships its own `repo/`. Each answers with `Access-Control-Allow-Origin`.](images/shared-repo.svg){#fig-shared-repo fig-alt="An internal site at analysis.internal.example.com lists two repositories under packages.repos. Its console's install.packages for dplyr reaches the mirror at webr.internal.example.com, and its install.packages for ourpkg reaches the repo/ of a site with build.package-repo at tools.internal.example.com. Both servers answer with Access-Control-Allow-Origin: *"}
+
+An offline site (`build.offline: true`) still bundles packages from
+`packages.repos` when it is built, but its page asks no other server, so its
+visitors cannot install anything from the mirror.
 
 ## Air-gapped networks
 
@@ -139,5 +200,5 @@ mirror.
 If an install fails, check that the package is in
 `repo/bin/emscripten/contrib/4.6/PACKAGES`, look for 404s in the browser's
 developer tools, and make sure the server does not rewrite files under
-`repo/`. With a self-signed certificate, add your certificate authority to the
+`repo/`. With a self-signed certificate, add your certificate authority to
 each browser's trust store.

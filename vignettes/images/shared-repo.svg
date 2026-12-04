@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="webrarian-shared-repo" viewBox="0 0 760 412" role="img" aria-labelledby="t d">
+  <title id="t">Sites on other origins install from a mirror and from a site's own repo/</title>
+  <desc id="d">Left, an internal site at analysis.internal.example.com. Its console runs install.packages for dplyr and for ourpkg, and its _webrarian.yml lists two repositories under packages.repos: https://webr.internal.example.com/repo and https://tools.internal.example.com/repo. Right, two servers. The mirror at webr.internal.example.com, built by collection_mirror(), holds repo/bin/emscripten/contrib/4.6/ with PACKAGES and dplyr. A site at tools.internal.example.com with build.package-repo: true holds library/ and repo/, whose index names ourpkg. An arrow runs from each install line to the package on its server, and each server answers with the header Access-Control-Allow-Origin: *, without which the browser blocks the request.</desc>
+  <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#C8503C"/></marker></defs>
+  <rect x="0.5" y="0.5" width="759" height="411" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+
+  <!-- an internal site: its console and its settings -->
+  <rect x="16" y="16" width="338" height="380" rx="12" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
+  <text class="s" x="34" y="44" font-size="15" fill="#2A2620" font-weight="700">Your site</text>
+  <text class="m" x="34" y="63" font-size="12" fill="#6E6656" textLength="208.8">analysis.internal.example.com</text>
+  <rect x="32" y="80" width="306" height="84" rx="8" fill="#FFFFFF" stroke="#DDDDDD" stroke-width="1"/>
+  <path d="M32,88 a8,8 0 0 1 8,-8 H330 a8,8 0 0 1 8,8 V102 H32 Z" fill="#F5F5F5"/>
+  <path d="M32,102 H338" fill="none" stroke="#DDDDDD" stroke-width="1"/>
+  <text class="s" x="44" y="95.5" font-size="10.5" fill="#111111" font-weight="700">Terminal</text>
+  <text class="m" x="98" y="95.5" font-size="10.5" fill="#666666" textLength="63">~/web_user</text>
+  <text class="m" x="46" y="126" font-size="11" fill="#111111" textLength="178.2">&gt; install.packages("dplyr")</text>
+  <text class="m" x="46" y="146" font-size="11" fill="#111111" textLength="184.8">&gt; install.packages("ourpkg")</text>
+  <rect x="32" y="186" width="306" height="101" rx="8" fill="#F1E8D4"/>
+  <text class="m" x="44" y="208" font-size="10.5" fill="#6E6656" textLength="100.8"># _webrarian.yml</text>
+  <text class="m" x="44" y="225" font-size="10.5" fill="#2A2620" textLength="56.7">packages:</text>
+  <text class="m" x="44" y="242" font-size="10.5" fill="#2A2620" textLength="50.4" xml:space="preserve">  repos:</text>
+  <text class="m" x="44" y="259" font-size="10.5" fill="#2A2620" textLength="277.2" xml:space="preserve">    - https://webr.internal.example.com/repo</text>
+  <text class="m" x="44" y="276" font-size="10.5" fill="#2A2620" textLength="283.5" xml:space="preserve">    - https://tools.internal.example.com/repo</text>
+  <text class="s" x="34" y="317" font-size="12" fill="#6E6656">bind() bundles packages from this list,</text>
+  <text class="s" x="34" y="335" font-size="12" fill="#6E6656">and the page asks it for anything a</text>
+  <text class="s" x="34" y="353" font-size="12" fill="#6E6656">visitor installs later.</text>
+
+  <!-- the mirror -->
+  <rect x="442" y="16" width="302" height="172" rx="12" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
+  <text class="s" x="460" y="44" font-size="15" fill="#2A2620" font-weight="700">The mirror</text>
+  <text class="m" x="460" y="63" font-size="12" fill="#6E6656" textLength="180">webr.internal.example.com</text>
+  <path d="M462,93 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="479.4" y="92" font-size="11" fill="#2A2620" textLength="211.2">repo/bin/emscripten/contrib/4.6/</text>
+  <path d="M477,113.5 v-10 h5 l3,3 v7 z M482,103.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="493.4" y="112" font-size="11" fill="#2A2620" textLength="52.8">PACKAGES</text>
+  <rect x="490.4" y="122" width="131.4" height="15.5" rx="3" fill="#F4D9D2"/>
+  <path d="M477,133.5 v-10 h5 l3,3 v7 z M482,123.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="493.4" y="132" font-size="11" fill="#2A2620" textLength="125.4">dplyr_&lt;version&gt;.tgz</text>
+  <path d="M466.3,95 V128.3 M466.3,108.3 H473 M466.3,128.3 H473" fill="none" stroke="#C9BB9D" stroke-width="1.1"/>
+  <rect x="460" y="150" width="209" height="22" rx="11" fill="#F4D9D2"/>
+  <text class="m" x="470" y="165" font-size="10.5" fill="#62291F" textLength="189">Access-Control-Allow-Origin: *</text>
+
+  <!-- a site with build.package-repo: true -->
+  <rect x="442" y="204" width="302" height="192" rx="12" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
+  <text class="s" x="460" y="232" font-size="15" fill="#2A2620" font-weight="700">A site with build.package-repo</text>
+  <text class="m" x="460" y="251" font-size="12" fill="#6E6656" textLength="187.2">tools.internal.example.com</text>
+  <path d="M462,281 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="479.4" y="280" font-size="11" fill="#2A2620" textLength="52.8">library/</text>
+  <path d="M462,301 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="479.4" y="300" font-size="11" fill="#2A2620" textLength="211.2">repo/bin/emscripten/contrib/4.6/</text>
+  <path d="M477,321.5 v-10 h5 l3,3 v7 z M482,311.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="493.4" y="320" font-size="11" fill="#2A2620" textLength="52.8">PACKAGES</text>
+  <rect x="490.4" y="330" width="138" height="15.5" rx="3" fill="#F4D9D2"/>
+  <path d="M477,341.5 v-10 h5 l3,3 v7 z M482,331.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="493.4" y="340" font-size="11" fill="#2A2620" textLength="132">ourpkg_&lt;version&gt;.tgz</text>
+  <path d="M466.3,303 V336.3 M466.3,316.3 H473 M466.3,336.3 H473" fill="none" stroke="#C9BB9D" stroke-width="1.1"/>
+  <rect x="460" y="358" width="209" height="22" rx="11" fill="#F4D9D2"/>
+  <text class="m" x="470" y="373" font-size="10.5" fill="#62291F" textLength="189">Access-Control-Allow-Origin: *</text>
+
+  <!-- each install line fetches its package from another origin -->
+  <path d="M230.2,122 L379,122 Q382,122 382,125 L382,125 Q382,128 385,128 L471.4,128" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
+  <path d="M236.8,142 L401,142 Q408,142 408,149 L408,329 Q408,336 415,336 L471.4,336" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
+</svg>

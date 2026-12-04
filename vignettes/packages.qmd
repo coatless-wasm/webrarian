@@ -164,8 +164,8 @@ build:
   package-repo: true
 ```
 
-For a package repository without a site around it, see `collection_mirror()`
-in [Enterprise Mirror](enterprise.html).
+To serve one repository of packages to many sites, see `collection_mirror()`
+in [Enterprise Mirror](enterprise.html#installing-from-the-mirror-in-your-sites).
 
 ## GitHub packages
 

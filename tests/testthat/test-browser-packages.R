@@ -209,3 +209,98 @@ test_that("a site that bundles its packages loads them from the mounted library 
   )
   expect_true(grepl("GLUE_OK 2", page$terminal_text(), fixed = TRUE))
 })
+
+# Serve a built site at the root of its own origin. Its repo/ answers with
+# Access-Control-Allow-Origin only when `allow_origin` is TRUE, as the /repo/*
+# rule in _headers (cache_rules()) and the Enterprise Mirror article's server
+# configurations do.
+serve_repo_origin <- function(site, allow_origin, env = parent.frame()) {
+  isolation <- list(
+    "Cross-Origin-Opener-Policy" = "same-origin",
+    "Cross-Origin-Embedder-Policy" = "require-corp"
+  )
+  repo_headers <- if (allow_origin) {
+    c(isolation, list("Access-Control-Allow-Origin" = "*"))
+  } else {
+    isolation
+  }
+  port <- httpuv::randomPort()
+  server <- httpuv::startServer(
+    "127.0.0.1",
+    port,
+    list(
+      call = function(req) {
+        list(status = 404L, headers = list("Content-Type" = "text/plain"), body = "Not Found")
+      },
+      staticPaths = list(
+        "/repo" = httpuv::staticPath(
+          fs::path(site, "repo"),
+          indexhtml = FALSE,
+          fallthrough = FALSE,
+          headers = repo_headers
+        ),
+        "/" = httpuv::staticPath(site, indexhtml = TRUE, fallthrough = FALSE, headers = isolation)
+      )
+    )
+  )
+  withr::defer(httpuv::stopServer(server), envir = env)
+  sprintf("http://127.0.0.1:%d", port)
+}
+
+# Enterprise Mirror, "Installing from the mirror in your sites": a site's
+# repo/ (build.package-repo: true, or a mirror's) serves pages on other
+# origins, and the browser lets them install only when it answers with
+# Access-Control-Allow-Origin.
+test_that("a page installs from another origin's repo/ only when it answers with Access-Control-Allow-Origin", {
+  skip_on_cran()
+  skip_if_offline()
+  skip_if_not_installed("chromote")
+  skip_if_not_installed("httpuv")
+  skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  withr::local_envvar(R_USER_CACHE_DIR = fs::path(tempdir(), "webrarian-test-cache"))
+
+  # The site that serves glue: bundled, with repo/ shipped beside the image.
+  tools <- local_collection(bundle_engine = TRUE)
+  suppressMessages(settings_set(
+    tools,
+    "packages.prebuilt" = list("glue"),
+    "build.package-repo" = TRUE
+  ))
+  suppressMessages(bind(tools))
+  tools_site <- fs::path(tools, "_site")
+  expect_true(fs::dir_exists(fs::path(tools_site, "repo")))
+  closed <- serve_repo_origin(tools_site, allow_origin = FALSE)
+  open <- serve_repo_origin(tools_site, allow_origin = TRUE)
+
+  # The site that installs it, on a third origin, bundling no packages.
+  # system.file() only looks: requireNamespace() on a missing package had webR
+  # download it from the page's own repositories (repo.r-wasm.org here), which
+  # hid the blocked install (seen 2026-12-03).
+  analysis <- local_collection(bundle_engine = TRUE)
+  writeLines(
+    c(
+      sprintf('try(webr::install("glue", repos = "%s/repo"), silent = TRUE)', closed),
+      'cat("WITHOUT_HEADER", nzchar(system.file(package = "glue")), "\\n")',
+      sprintf('webr::install("glue", repos = "%s/repo")', open),
+      'cat("WITH_HEADER", nzchar(system.file(package = "glue")), "\\n")'
+    ),
+    fs::path(analysis, "check.R")
+  )
+  suppressMessages(settings_set(
+    analysis,
+    "files.include" = list("check.R"),
+    "repl.auto-run" = list("check.R")
+  ))
+  suppressMessages(bind(analysis))
+
+  page <- local_browser_page(serve_under_prefix(fs::path(analysis, "_site"), "/analysis"))
+  page$navigate()
+  expect_true(
+    page$wait_for(terminal_shows("WITH_HEADER TRUE"), timeout = 180),
+    info = paste(page$errors(), collapse = " | ")
+  )
+  expect_true(
+    grepl("WITHOUT_HEADER FALSE", page$terminal_text(), fixed = TRUE),
+    info = page$terminal_text()
+  )
+})
