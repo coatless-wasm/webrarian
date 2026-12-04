@@ -8,7 +8,9 @@ in place.
 
 ## Test environments
 
-* local: macOS Golden Gate 27.2 (aarch64-apple-darwin23), R 4.6.2 (2026-10-29)
+* local: macOS Golden Gate 27.2.1 (aarch64-apple-darwin23), R 4.6.2 (2026-10-29)
+* win-builder: Windows Server 2022 x64 (x86_64-w64-mingw32), R-devel
+  (2026-11-17 r90926 ucrt) and R 4.6.2 (2026-10-29 ucrt)
 * GitHub Actions: ubuntu-latest (R-devel, release, oldrel-1 and 4.4),
   windows-latest (release), macos-latest (release)
 
