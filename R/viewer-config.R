@@ -36,18 +36,18 @@ default_repo_url <- function() "https://repo.r-wasm.org"
 #' Where the page installs packages from
 #'
 #' The order is the parent spec's ("Offline sites and share links"): the
-#' site's own repo/ when it bundles packages; then, unless the site is
+#' site's own repo/ when it ships one; then, unless the site is
 #' offline, repo.r-wasm.org and `packages.repos`. webr::install() takes each
 #' package from the first source that has it, and exlibris's webR driver sets
 #' `webr_pkg_repos` to the same list, so boot installs, the Packages tab, a
 #' share link's `?packages=` and the console's `install.packages()` all search
 #' the same places.
 #'
-#' * A site with a bundled `repo/` puts it first, so the bundled (or compiled
+#' * A site that ships `repo/` puts it first, so the bundled (or compiled
 #'   development) version is the one that installs.
 #' * An offline site searches nothing else: it makes no request to another
-#'   origin, and visitors can add only bundled packages. One that bundles no
-#'   packages has no source at all (`repo_url = NULL`).
+#'   origin, and visitors can add only bundled packages. One that ships no
+#'   `repo/` has no source at all (`repo_url = NULL`).
 #' @param offline The build's resolved `build.offline`.
 #' @param has_local_repo Whether the site ships a `repo/` with packages in it.
 #' @param config_repos `packages.repos`.

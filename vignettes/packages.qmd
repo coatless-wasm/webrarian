@@ -20,7 +20,7 @@ call `library()` straight away. A browser cannot run a package compiled for
 your laptop, only one compiled to WebAssembly, and webrarian gets those from
 three sources.
 
-![Packages come from prebuilt WebAssembly repositories, or are compiled from GitHub or a local directory with Docker.](images/package-sources.svg){#fig-sources fig-alt="Packages drawn as books. Prebuilt ones go from a shelf at repo.r-wasm.org or an r-universe straight to the site's repo/, with no Docker. GitHub and local packages go through Docker, which compiles them in the webR container, and join the same shelf"}
+![Packages come from prebuilt WebAssembly repositories, or are compiled from GitHub or a local directory with Docker.](images/package-sources.svg){#fig-sources fig-alt="Packages drawn as books. Prebuilt ones go from a shelf at repo.r-wasm.org or an r-universe straight to the site's library/, with no Docker. GitHub and local packages go through Docker, which compiles them in the webR container, and join the same shelf"}
 
 ## Prebuilt packages
 

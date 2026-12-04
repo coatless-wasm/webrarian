@@ -52,21 +52,19 @@
   <path class="folder" d="M312,171 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
   <text class="m ink" x="329.4" y="170" font-size="11">webr/v0.6.0/</text>
   <path class="folder" d="M312,189 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
-  <text class="m ink" x="329.4" y="188" font-size="11">repo/</text>
+  <text class="m ink" x="329.4" y="188" font-size="11">library/</text>
   <path class="folder" d="M312,207 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
-  <text class="m ink" x="329.4" y="206" font-size="11">library/</text>
-  <path class="folder" d="M312,225 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
-  <text class="m ink" x="329.4" y="224" font-size="11">vfs-files/</text>
-  <path class="file-s" d="M327,243.5 v-10 h5 l3,3 v7 z M332,233.5 v3 h3" stroke-width="1"/>
-  <text class="m ink" x="343.4" y="242" font-size="11">analysis.R</text>
-  <path class="folder" d="M326,261 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
-  <text class="m ink" x="343.4" y="260" font-size="11">data/</text>
-  <path class="file-s" d="M341,279.5 v-10 h5 l3,3 v7 z M346,269.5 v3 h3" stroke-width="1"/>
-  <text class="m ink" x="357.4" y="278" font-size="11">sales.csv</text>
-  <text class="m faint" x="312" y="293" font-size="11">…</text>
-  <path class="rail-s" d="M302.3,101 V292.3 M302.3,112.3 H309 M302.3,130.3 H309 M302.3,148.3 H309 M302.3,166.3 H309 M302.3,184.3 H309 M302.3,202.3 H309 M302.3,220.3 H309 M302.3,292.3 H309" stroke-width="1.1"/>
-  <path class="rail-s" d="M316.3,227 V256.3 M316.3,238.3 H323 M316.3,256.3 H323" stroke-width="1.1"/>
-  <path class="rail-s" d="M330.3,263 V274.3 M330.3,274.3 H337" stroke-width="1.1"/>
+  <text class="m ink" x="329.4" y="206" font-size="11">vfs-files/</text>
+  <path class="file-s" d="M327,225.5 v-10 h5 l3,3 v7 z M332,215.5 v3 h3" stroke-width="1"/>
+  <text class="m ink" x="343.4" y="224" font-size="11">analysis.R</text>
+  <path class="folder" d="M326,243 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
+  <text class="m ink" x="343.4" y="242" font-size="11">data/</text>
+  <path class="file-s" d="M341,261.5 v-10 h5 l3,3 v7 z M346,251.5 v3 h3" stroke-width="1"/>
+  <text class="m ink" x="357.4" y="260" font-size="11">sales.csv</text>
+  <text class="m faint" x="312" y="275" font-size="11">…</text>
+  <path class="rail-s" d="M302.3,101 V274.3 M302.3,112.3 H309 M302.3,130.3 H309 M302.3,148.3 H309 M302.3,166.3 H309 M302.3,184.3 H309 M302.3,202.3 H309 M302.3,274.3 H309" stroke-width="1.1"/>
+  <path class="rail-s" d="M316.3,209 V238.3 M316.3,220.3 H323 M316.3,238.3 H323" stroke-width="1.1"/>
+  <path class="rail-s" d="M330.3,245 V256.3 M330.3,256.3 H337" stroke-width="1.1"/>
 
   <!-- any static host -->
   <circle class="accent" cx="516" cy="169" r="17"/>

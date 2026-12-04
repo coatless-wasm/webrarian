@@ -166,7 +166,7 @@ When the preview looks right, publish with `circulate_via_github()` or
 
 The engine and the packages take most of the room in `_site/`.
 
-![What `bind()` writes into `_site/`, drawn as a floor plan.](images/site-anatomy.svg){#fig-anatomy fig-alt="A blueprint of _site/ with rooms sized roughly by file size. The webR engine in webr/v0.6.0/ is the largest at 45.1M, beside repo/ and library/, the packages as a repository and as one installed image, 38M together for dplyr and ggplot2. Along the front are index.html, where visitors enter, the exlibris-r bundle, vfs-files/ and a small room for _headers, sw.js, LICENSES/, packages.json, assets/ and .webrarian-build"}
+![What `bind()` writes into `_site/`, drawn as a floor plan.](images/site-anatomy.svg){#fig-anatomy fig-alt="A blueprint of _site/ with rooms sized roughly by file size. The webR engine in webr/v0.6.0/ is the largest at 45.1M, beside library/, the packages installed as one image, 19M for dplyr and ggplot2. Along the front are index.html, where visitors enter, the exlibris-r bundle, vfs-files/ and a small room for _headers, sw.js, LICENSES/, packages.json, assets/ and .webrarian-build"}
 
 Here is the same directory as a listing.
 

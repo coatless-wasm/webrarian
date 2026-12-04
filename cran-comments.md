@@ -1,6 +1,6 @@
 ## Submission
 
-This is a new submission of webrarian 0.1.3.
+This is a new submission of webrarian 0.1.4.
 
 webrarian builds static websites where R runs in the visitor's browser through
 'webR' (the WebAssembly build of R), with chosen R packages and files already
@@ -8,70 +8,19 @@ in place.
 
 ## Test environments
 
-* local: macOS Golden Gate 27.0 (aarch64-apple-darwin23), R 4.6.1 (2026-06-24)
+* local: macOS Golden Gate 27.2 (aarch64-apple-darwin23), R 4.6.2 (2026-10-29)
+* GitHub Actions: ubuntu-latest (R-devel, release, oldrel-1 and 4.4),
+  windows-latest (release), macos-latest (release)
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
 
 ```
-* checking CRAN incoming feasibility ... [2s/14s] NOTE
+* checking CRAN incoming feasibility ... [2s/15s] NOTE
 Maintainer: ‘James Balamuta <james.balamuta@gmail.com>’
 
 New submission
-
-Found the following (possibly) invalid URLs:
-  URL: https://coatless-wasm.github.io/webrarian/
-    From: DESCRIPTION
-          man/webrarian-package.Rd
-    Status: 404
-    Message: Not Found
-  URL: https://coatless-wasm.github.io/webrarian/articles/config-reference.html
-    From: README.md
-    Status: 404
-    Message: Not Found
-  URL: https://coatless-wasm.github.io/webrarian/articles/deployment.html
-    From: README.md
-    Status: 404
-    Message: Not Found
-  URL: https://coatless-wasm.github.io/webrarian/articles/getting-started.html
-    From: README.md
-    Status: 404
-    Message: Not Found
-  URL: https://coatless-wasm.github.io/webrarian/articles/getting-started.html#how-big-is-a-site
-    From: README.md
-    Status: 404
-    Message: Not Found
-  URL: https://coatless-wasm.github.io/webrarian/articles/troubleshooting.html
-    From: README.md
-    Status: 404
-    Message: Not Found
-  URL: https://coatless-wasm.github.io/webrarian/articles/when-to-use.html
-    From: README.md
-    Status: 404
-    Message: Not Found
-  URL: https://github.com/coatless-wasm/exlibris
-    From: inst/doc/ecosystem.html
-          README.md
-    Status: 404
-    Message: Not Found
-  URL: https://github.com/coatless-wasm/pyodidarian
-    From: inst/doc/ecosystem.html
-          README.md
-    Status: 404
-    Message: Not Found
-  URL: https://github.com/coatless-wasm/webrarian
-    From: DESCRIPTION
-          man/webrarian-package.Rd
-          inst/doc/ecosystem.html
-    Status: 404
-    Message: Not Found
-  URL: https://github.com/coatless-wasm/webrarian/issues
-    From: DESCRIPTION
-          man/webrarian-package.Rd
-          inst/doc/troubleshooting.html
-    Status: 404
-    Message: Not Found
 ```
 
 ## Notes for the CRAN team
