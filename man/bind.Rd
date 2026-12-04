@@ -77,16 +77,24 @@ list.files(site$output)
 settings_set(collection, "build.output-dir" = "public")
 bind(collection)
 
+# By default the webR engine is copied into the site, which downloads the
+# ~40 MB engine once into the webrarian cache (see webr_cache_info()). Run
+# only in an interactive session with a network connection, so R CMD check
+# never makes this download. The cache goes under tempdir() here.
+if (interactive() && requireNamespace("curl", quietly = TRUE) &&
+    curl::has_internet()) {
+  old <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+  Sys.setenv(R_USER_CACHE_DIR = file.path(tempdir(), "webrarian-cache"))
+  settings_set(collection, "build.bundle-engine" = TRUE)
+  bind(collection)
+
+  # An offline site: the engine and every prebuilt package are copied in,
+  # and the page makes no request to another origin
+  bind(collection, offline = TRUE)
+  if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else Sys.setenv(R_USER_CACHE_DIR = old)
+}
+
 \dontrun{
-# By default the webR engine is copied into the site; it is downloaded
-# once into the webrarian cache (see webr_cache_info()).
-settings_set(collection, "build.bundle-engine" = TRUE)
-bind(collection)
-
-# An offline site: the engine and every prebuilt package are copied in,
-# and the page makes no request to another origin
-bind(collection, offline = TRUE)
-
 # GitHub and local packages are compiled to WebAssembly in the versioned
 # ghcr.io/r-wasm/webr Docker image, so Docker must be running.
 acquire_package("r-lib/cli", path = collection, source = "github")
