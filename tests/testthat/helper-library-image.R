@@ -69,3 +69,17 @@ write_fake_binary <- function(pkg_dir, package, version, files = list()) {
   )
   invisible(dest)
 }
+
+# A site that bundles glue from a fixture repository, built with the engine bundled (the
+# default outside the tests). `...` goes to settings_set(). `repo_url` is the URL that stands in
+# for repo.r-wasm.org (default_repo_url()).
+build_with_glue <- function(..., env = parent.frame()) {
+  local_fake_engine(env = env)
+  local_isolated_cache(env = env)
+  repo <- local_fixture_repo(list(glue = c(Version = "1.8.0")), env = env)
+  local_mocked_bindings(default_repo_url = function() repo$url, .env = env)
+  root <- local_collection(env = env, bundle_engine = TRUE)
+  suppressMessages(settings_set(root, "packages.prebuilt" = list("glue"), ...))
+  result <- suppressMessages(bind(root))
+  list(root = root, site = fs::path(root, "_site"), result = result, repo_url = repo$url)
+}

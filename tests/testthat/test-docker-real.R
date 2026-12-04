@@ -16,9 +16,9 @@ test_that("the local-package example compiles with real Docker and installs its 
   site <- fs::path(root, "_site")
   wire <- read_site_config(site)
   expect_true("demotools" %in% unlist(wire$packages$install))
-  r_line <- resolve_webr_version(wire[["engine-version"]])$r_version
-  contrib <- fs::path(site, "repo", "bin", "emscripten", "contrib", r_line)
-  expect_length(fs::dir_ls(contrib, regexp = "demotools_[^/]*\\.tgz$"), 1L)
+  images <- unlist(wire$packages[["library-images"]])
+  img <- read_library_image(fs::path(site, sub("^\\./", "", images)))
+  expect_true("demotools/DESCRIPTION" %in% names(img$files))
 })
 
 test_that("an online site installs its compiled package from the site's own repo/", {
@@ -44,7 +44,9 @@ test_that("an online site installs its compiled package from the site's own repo
     root,
     "packages.prebuilt" = list(),
     "repl.auto-run" = list("check.R"),
-    "build.bundle-engine" = FALSE
+    "build.bundle-engine" = FALSE,
+    # Ship repo/ (the page would otherwise load demotools from the library image).
+    "build.package-repo" = TRUE
   ))
   suppressMessages(bind(root))
   wire <- read_site_config(fs::path(root, "_site"))

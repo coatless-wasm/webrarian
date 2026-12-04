@@ -158,11 +158,12 @@ test_that("the data-analysis example bundles its packages and records their sour
   path <- suppressMessages(collection_example("data-analysis"))
   # The example's defaults: the engine and its packages are copied into the site.
   suppressMessages(bind(path))
-  r_line <- resolve_webr_version(collection_settings(path)$webr$version)$r_version
-  contrib <- fs::path(path, "_site", "repo", "bin", "emscripten", "contrib", r_line)
-  expect_true(all(
-    c("dplyr", "ggplot2", "scales") %in% read.dcf(fs::path(contrib, "PACKAGES"))[, "Package"]
-  ))
+  # They are in the site's library image, and the site ships no repo/.
+  site <- fs::path(path, "_site")
+  images <- unlist(read_site_config(site)$packages[["library-images"]])
+  held <- names(read_library_image(fs::path(site, sub("^\\./", "", images)))$files)
+  expect_true(all(c("dplyr/DESCRIPTION", "ggplot2/DESCRIPTION", "scales/DESCRIPTION") %in% held))
+  expect_false(fs::dir_exists(fs::path(site, "repo")))
   md <- paste(readLines(fs::path(path, "_site", "LICENSES", "PACKAGES.md")), collapse = "\n")
   expect_match(md, "| dplyr |", fixed = TRUE)
   expect_match(md, "https://repo.r-wasm.org/src/contrib/dplyr_", fixed = TRUE)

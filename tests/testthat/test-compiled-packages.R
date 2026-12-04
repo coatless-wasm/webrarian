@@ -29,7 +29,12 @@ test_that("a local package is compiled, installed at boot, and its dependencies 
 
   root <- local_collection(bundle_engine = TRUE)
   make_pkg(fs::path(root, "pkgs", "demotools"), "demotools", imports = "stats, glue")
-  suppressMessages(settings_set(root, "packages.local" = list("pkgs/demotools")))
+  # build.package-repo: the site ships repo/, whose index this test reads.
+  suppressMessages(settings_set(
+    root,
+    "packages.local" = list("pkgs/demotools"),
+    "build.package-repo" = TRUE
+  ))
   suppressMessages(bind(root))
 
   wire <- read_site_config(fs::path(root, "_site"))
@@ -84,14 +89,18 @@ test_that("a configured prebuilt package that no repository has is still an erro
 })
 
 test_that("a GitHub package is installed at boot under its package name, and ./repo is reachable online", {
-  # local_collection(): the engine comes from the CDN, and repo/ holds only
-  # the compiled package.
+  # local_collection(): the engine comes from the CDN, and repo/ (shipped with
+  # build.package-repo) holds only the compiled package.
   gh_src <- withr::local_tempdir()
   make_pkg(fs::path(gh_src, "praise"), "praise", version = "1.0.0.9000")
   local_fake_docker("ok", github = gh_src)
 
   root <- local_collection()
-  suppressMessages(settings_set(root, "packages.github" = list("rladies/praise")))
+  suppressMessages(settings_set(
+    root,
+    "packages.github" = list("rladies/praise"),
+    "build.package-repo" = TRUE
+  ))
   suppressMessages(bind(root))
 
   wire <- read_site_config(fs::path(root, "_site"))
@@ -116,7 +125,8 @@ test_that("an online build searches the compiled development version before repo
     root,
     "packages.prebuilt" = list("R6"),
     "packages.github" = list("r-lib/R6"),
-    "packages.repos" = list("https://x.r-universe.dev")
+    "packages.repos" = list("https://x.r-universe.dev"),
+    "build.package-repo" = TRUE
   ))
   suppressMessages(bind(root))
 
@@ -149,12 +159,13 @@ test_that("a compiled development version replaces the prebuilt package of the s
   ))
   suppressMessages(bind(root))
 
-  expect_equal(
-    as.character(fs::path_file(fs::dir_ls(contrib_of(root), glob = "*.tgz"))),
-    "R6_2.6.1.9000.tgz"
-  )
-  expect_equal(unname(read.dcf(fs::path(contrib_of(root), "PACKAGES"))[, "Version"]), "2.6.1.9000")
-  expect_equal(unlist(read_site_config(fs::path(root, "_site"))$packages$install), "R6")
+  # The site carries R6 once, in its library image: the development version.
+  site <- fs::path(root, "_site")
+  images <- unlist(read_site_config(site)$packages[["library-images"]])
+  img <- read_library_image(fs::path(site, sub("^\\./", "", images)))
+  desc <- read.dcf(textConnection(rawToChar(img$files[["R6/DESCRIPTION"]])))
+  expect_equal(unname(desc[, "Version"]), "2.6.1.9000")
+  expect_equal(unlist(read_site_config(site)$packages$install), "R6")
 })
 
 test_that("an absolute local path is used as given; a missing one fails and leaves the old site", {

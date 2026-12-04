@@ -1,5 +1,6 @@
-# Where the page installs packages from (offline sites and share links): the site's own ./repo when it bundles packages,
-# then, unless the site is offline, repo.r-wasm.org and packages.repos.
+# Where the page installs packages from (offline sites and share links): the site's own ./repo when it ships
+# one (build.package-repo, or no library image), then, unless the site is offline, repo.r-wasm.org and
+# packages.repos.
 # exlibris installs the boot list from c(repo-url, repos), and its webR driver
 # gives the console's install.packages() the same list (webr_pkg_repos).
 
@@ -57,25 +58,55 @@ test_that("a default build carries its engine and lets the page install from the
   expect_false(fs::dir_exists(fs::path(site, "repo")))
 })
 
-test_that("a default build bundles its packages and searches ./repo before the public repositories", {
-  local_fake_engine()
-  local_mocked_bindings(download_webr_packages = glue_download)
-  root <- local_collection(bundle_engine = TRUE)
-  suppressMessages(settings_set(
-    root,
-    "packages.prebuilt" = list("glue"),
-    "packages.repos" = list("https://x.r-universe.dev")
-  ))
-  suppressMessages(bind(root))
-
-  wire <- read_site_config(fs::path(root, "_site"))
-  expect_equal(wire$packages[["repo-url"]], "./repo")
-  expect_equal(
-    unlist(wire$packages$repos),
-    c("https://repo.r-wasm.org", "https://x.r-universe.dev")
-  )
+test_that("a default build bundles its packages in the image and searches the public repositories", {
+  skip_if_not_installed("httpuv")
+  b <- build_with_glue("packages.repos" = list("https://x.r-universe.dev"))
+  wire <- read_site_config(b$site)
+  expect_equal(wire$packages[["repo-url"]], b$repo_url)
+  expect_equal(unlist(wire$packages$repos), "https://x.r-universe.dev")
   expect_equal(unlist(wire$packages$install), "glue")
+  expect_length(unlist(wire$packages[["library-images"]]), 1L)
   expect_null(wire$offline)
+})
+
+test_that("a build that ships repo/ searches ./repo before the public repositories", {
+  skip_if_not_installed("httpuv")
+  b <- build_with_glue(
+    "packages.repos" = list("https://x.r-universe.dev"),
+    "build.package-repo" = TRUE
+  )
+  wire <- read_site_config(b$site)
+  expect_equal(wire$packages[["repo-url"]], "./repo")
+  expect_equal(unlist(wire$packages$repos), c(b$repo_url, "https://x.r-universe.dev"))
+})
+
+# An offline site with the defaults carries its packages in the image alone, so the page has no
+# package source: exlibris installs nothing an image holds, and anything else ends with a reason.
+test_that("an offline build with the defaults names no package source and ships the image", {
+  skip_if_not_installed("httpuv")
+  b <- build_with_glue(
+    "packages.repos" = list("https://x.r-universe.dev"),
+    "build.offline" = TRUE
+  )
+  wire <- read_site_config(b$site)
+  expect_true(wire$offline)
+  expect_null(wire$packages[["repo-url"]])
+  expect_length(wire$packages$repos, 0L)
+  expect_length(unlist(wire$packages[["library-images"]]), 1L)
+  expect_equal(unlist(wire$packages$install), "glue")
+  expect_false(fs::dir_exists(fs::path(b$site, "repo")))
+})
+
+test_that("an offline build that ships repo/ installs only from it", {
+  skip_if_not_installed("httpuv")
+  b <- build_with_glue(
+    "packages.repos" = list("https://x.r-universe.dev"),
+    "build.offline" = TRUE,
+    "build.package-repo" = TRUE
+  )
+  wire <- read_site_config(b$site)
+  expect_equal(wire$packages[["repo-url"]], "./repo")
+  expect_length(wire$packages$repos, 0L)
 })
 
 # Parent spec, "Offline sites and share links": on an offline site a link's

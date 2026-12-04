@@ -71,12 +71,12 @@ test_that("an offline site served from a sub-path boots its versioned engine and
   wire <- read_site_config(site)
   version <- wire[["engine-version"]]
   expect_true(fs::file_exists(fs::path(site, "webr", paste0("v", version), "R.wasm")))
-  expect_length(
-    fs::dir_ls(fs::path(site, "repo"), recurse = TRUE, regexp = "glue_[^/]*\\.tgz$"),
-    1L
-  )
+  # glue is in the library image alone: no repo/, so the page has no package source and attaches
+  # glue from the mounted image.
+  expect_false(fs::dir_exists(fs::path(site, "repo")))
+  expect_length(unlist(wire$packages[["library-images"]]), 1L)
   expect_equal(wire[["engine-base-url"]], sprintf("./webr/v%s/", version))
-  expect_equal(wire$packages[["repo-url"]], "./repo")
+  expect_null(wire$packages[["repo-url"]])
   expect_length(wire$packages$repos, 0L)
   expect_true(wire$offline)
 
@@ -101,7 +101,7 @@ test_that("an offline site fails a link's unbundled package with a reason, and n
 
   url <- serve_under_prefix(local_offline_glue_site(), "/course")
   origin <- sub("^(https?://[^/]+).*$", "\\1", url)
-  # R6 is on repo.r-wasm.org but not in this site's repo/.
+  # R6 is on repo.r-wasm.org but not in this site's library image.
   page <- local_browser_page(paste0(url, "?packages=R6"))
   requested <- character()
   page$session$Network$enable()
@@ -117,12 +117,14 @@ test_that("an offline site fails a link's unbundled package with a reason, and n
   expect_true(page$wait_for(terminal_shows("GLUE_OK 2"), timeout = 60))
 
   # What the page hands webR's worker: the offline flag, and every engine and
-  # package source on the site's own origin (after the resolver script).
+  # package source on the site's own origin (after the resolver script). With
+  # the defaults the site ships no repo/, so there is no package source at all.
   expect_true(isTRUE(page$eval("window.__VIEWER_CONFIG__.offline === true")))
   sources <- jsonlite::fromJSON(page$eval(paste0(
     "JSON.stringify([window.__VIEWER_CONFIG__['engine-base-url'], ",
     "window.__VIEWER_CONFIG__.packages['repo-url']]",
-    ".concat(window.__VIEWER_CONFIG__.packages.repos || []))"
+    ".concat(window.__VIEWER_CONFIG__.packages.repos || [])",
+    ".filter(function (s) { return s != null; }))"
   )))
   expect_true(all(startsWith(sources, paste0(origin, "/"))), info = paste(sources, collapse = " "))
   # Every request the page itself made stayed on the origin. (CDP's page

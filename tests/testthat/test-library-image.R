@@ -204,43 +204,70 @@ test_that("build_library_image() says how to leave out an image larger than some
 
 # --- bind() ships the image -----------------------------------------------------
 
-build_with_glue <- function(..., env = parent.frame()) {
-  local_fake_engine(env = env)
-  local_isolated_cache(env = env)
-  repo <- local_fixture_repo(list(glue = c(Version = "1.8.0")), env = env)
-  local_mocked_bindings(default_repo_url = function() repo$url, .env = env)
-  # build.bundle-engine: true (the default outside the tests) copies glue into repo/.
-  root <- local_collection(env = env, bundle_engine = TRUE)
-  suppressMessages(settings_set(root, "packages.prebuilt" = list("glue"), ...))
-  result <- suppressMessages(bind(root))
-  list(root = root, site = fs::path(root, "_site"), result = result)
-}
-
-test_that("a build that bundles packages ships a library image and names it in the config", {
+# A site carries each bundled package once: the page loads it from the image, and repo/ is
+# left out unless build.package-repo asks for it.
+test_that("a default build that bundles packages ships the image and no repo/", {
   skip_if_not_installed("httpuv")
   b <- build_with_glue()
-  images <- unlist(read_site_config(b$site)$packages[["library-images"]])
+  wire <- read_site_config(b$site)
+  images <- unlist(wire$packages[["library-images"]])
   expect_length(images, 1L)
   expect_match(images, "^\\./library/library-[0-9a-f]{8}\\.tgz$")
   img <- read_library_image(fs::path(b$site, sub("^\\./", "", images)))
   expect_true("glue/DESCRIPTION" %in% names(img$files))
-  # repo/ stays: it is the fallback when the image cannot be mounted.
+  expect_false(fs::dir_exists(fs::path(b$site, "repo")))
+  # The page searches the public repository, not a ./repo the site does not have.
+  expect_identical(wire$packages[["repo-url"]], b$repo_url)
+  # The image is all the package bytes in bind()'s summary.
+  expect_equal(
+    b$result$size_by_part[["packages"]],
+    as.numeric(fs::file_size(fs::path(b$site, sub("^\\./", "", images))))
+  )
+  # The notices and the drift report read repo/'s index before it went.
+  notice <- readLines(fs::path(b$site, "LICENSES", "PACKAGES.md"), warn = FALSE)
+  expect_true(any(grepl("| glue | 1.8.0 |", notice, fixed = TRUE)))
+  expect_match(
+    paste(readLines(fs::path(b$site, "packages.json"), warn = FALSE), collapse = ""),
+    "\"glue\""
+  )
+})
+
+test_that("build.package-repo: true ships repo/ beside the image", {
+  skip_if_not_installed("httpuv")
+  b <- build_with_glue("build.package-repo" = TRUE)
+  wire <- read_site_config(b$site)
+  expect_length(unlist(wire$packages[["library-images"]]), 1L)
   expect_length(
     fs::dir_ls(fs::path(b$site, "repo"), recurse = TRUE, regexp = "glue_[^/]*\\.tgz$"),
     1L
   )
-  # The image counts as package bytes in bind()'s summary.
-  expect_gte(
-    b$result$size_by_part[["packages"]],
-    fs::file_size(fs::path(b$site, sub("^\\./", "", images)))
-  )
+  expect_identical(wire$packages[["repo-url"]], "./repo")
 })
 
-test_that("build.library-image: false ships no library image", {
+test_that("build.library-image: false ships repo/ and no library image", {
   skip_if_not_installed("httpuv")
   b <- build_with_glue("build.library-image" = FALSE)
+  wire <- read_site_config(b$site)
   expect_false(fs::dir_exists(fs::path(b$site, "library")))
-  expect_null(read_site_config(b$site)$packages[["library-images"]])
+  expect_null(wire$packages[["library-images"]])
+  # build.package-repo is false, but the page has nothing else to install glue from.
+  expect_length(
+    fs::dir_ls(fs::path(b$site, "repo"), recurse = TRUE, regexp = "glue_[^/]*\\.tgz$"),
+    1L
+  )
+  expect_identical(wire$packages[["repo-url"]], "./repo")
+})
+
+# A site built before build.package-repo existed has a repo/; a rebuild that keeps the old
+# output (build.clean: false) must not keep that copy.
+test_that("a rebuild with build.clean: false drops the repo/ of an earlier build", {
+  skip_if_not_installed("httpuv")
+  b <- build_with_glue("build.package-repo" = TRUE)
+  expect_true(fs::dir_exists(fs::path(b$site, "repo")))
+  suppressMessages(settings_set(b$root, "build.package-repo" = FALSE))
+  suppressMessages(bind(b$root, clean = FALSE))
+  expect_false(fs::dir_exists(fs::path(b$site, "repo")))
+  expect_length(fs::dir_ls(fs::path(b$site, "library"), glob = "*.tgz"), 1L)
 })
 
 # reading_room(watch = TRUE) runs rebuild_files_only() when only included files change: it
@@ -253,6 +280,14 @@ test_that("a file-only rebuild during watch keeps the library image in the confi
   suppressMessages(rebuild_files_only(b$root))
   expect_identical(unlist(read_site_config(b$site)$packages[["library-images"]]), before)
   expect_true(fs::file_exists(fs::path(b$site, sub("^\\./", "", before))))
+})
+
+test_that("a file-only rebuild keeps an image-only site's package sources", {
+  skip_if_not_installed("httpuv")
+  b <- build_with_glue()
+  suppressMessages(rebuild_files_only(b$root))
+  expect_identical(read_site_config(b$site)$packages[["repo-url"]], b$repo_url)
+  expect_false(fs::dir_exists(fs::path(b$site, "repo")))
 })
 
 test_that("a site with no bundled packages ships no library image", {
@@ -298,6 +333,21 @@ test_that("a compiled package whose dependencies the site does not bundle ships 
   )
   expect_false(fs::dir_exists(fs::path(site, "library")))
   expect_null(read_site_config(site)$packages[["library-images"]])
+})
+
+# With every dependency bundled, a compiled package goes into the image with the rest, and the
+# site ships no repo/: the image is the only copy.
+test_that("a compiled package whose dependencies are bundled ships in the image, without repo/", {
+  skip_if_not_installed("httpuv")
+  gh_src <- withr::local_tempdir()
+  make_source_package(fs::path(gh_src, "demotools"), "demotools", imports = "glue")
+  local_fake_docker("ok", github = gh_src)
+  b <- build_with_glue("packages.github" = list("someone/demotools"))
+  images <- unlist(read_site_config(b$site)$packages[["library-images"]])
+  expect_length(images, 1L)
+  img <- read_library_image(fs::path(b$site, sub("^\\./", "", images)))
+  expect_true(all(c("demotools/DESCRIPTION", "glue/DESCRIPTION") %in% names(img$files)))
+  expect_false(fs::dir_exists(fs::path(b$site, "repo")))
 })
 
 test_that("library images are cached for good, by _headers and by the service worker", {

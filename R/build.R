@@ -187,13 +187,12 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
     build_files_vfs(files, root, target)
   }
 
-  # A site that bundles its packages also ships them installed, as one image
-  # the viewer mounts at start-up instead of installing each package
-  # (build.library-image, on by default). repo/ stays: the viewer falls
-  # back to it when the image cannot be mounted, and install.packages() keeps
-  # a repository. build_library_image() writes no image when a bundled package
-  # needs one the site does not bundle: the viewer skips webr::install() for a
-  # package an image holds, and that is what would fetch the missing one.
+  # A site that bundles its packages ships them installed, as one image the
+  # viewer mounts at start-up instead of installing each package
+  # (build.library-image, on by default). build_library_image() writes no
+  # image when a bundled package needs one the site does not bundle: the
+  # viewer skips webr::install() for a package an image holds, and that is
+  # what would fetch the missing one.
   library_images <- character()
   if (isTRUE(pkgs$has_local_repo) && !isFALSE(config$build$library_image)) {
     cli::cli_progress_step("Writing the package library image...")
@@ -202,10 +201,19 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
     if (!is.null(image)) library_images <- paste0("./", image)
   }
 
+  # repo/ is built either way (the image, the notices and the drift report read
+  # its index), but the site ships it only when the author asks for it
+  # (build.package-repo) or has no image, since the page then installs from it.
+  ship_repo <- ship_package_repo(
+    pkgs$has_local_repo,
+    config$build$package_repo,
+    image_written = length(library_images) > 0L
+  )
+
   cli::cli_progress_step("Emitting viewer + config...")
   repos <- viewer_package_repos(
     offline,
-    has_local_repo = pkgs$has_local_repo,
+    has_local_repo = ship_repo,
     config_repos = unlist(config$packages$repos)
   )
   emit_viewer(
@@ -248,6 +256,9 @@ bind <- function(path = ".", offline = NULL, clean = NULL) {
   # packages.json and a line naming bundled packages that lag CRAN.
   report_package_drift(bundled, target)
   alert_gpl_local_packages(bundled)
+  if (isTRUE(pkgs$has_local_repo) && !ship_repo) {
+    fs::dir_delete(fs::path(target, "repo"))
+  }
 
   # Copy UI assets (favicon, logo, custom CSS from brand + ui config)
   copy_ui_assets(config, root, target)
