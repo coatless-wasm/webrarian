@@ -32,7 +32,7 @@ config_spec <- function() {
       "packages.prebuilt",
       "strings",
       list(),
-      "WebAssembly packages the page installs. They are bundled into the site's repo/ (build.bundle-engine or build.offline), and otherwise installed from the repositories when the page opens."
+      "WebAssembly packages the page installs. They are bundled into the site (build.bundle-engine or build.offline), in its library image, and otherwise installed from the repositories when the page opens."
     ),
     spec_entry(
       "packages.repos",

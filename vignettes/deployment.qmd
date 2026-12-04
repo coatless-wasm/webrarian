@@ -203,7 +203,7 @@ and `_site/_headers` carries the rules.
 | `webr/v<version>/` | kept for a year, never rechecked | a new webR version is a new directory |
 | `exlibris-r.<hash>.js`, `.css` | kept for a year, never rechecked | the name changes with the content |
 | `library/library-<hash>.tgz` | kept for a year, never rechecked | the name changes with the packages |
-| `index.html`, `vfs-files/`, `repo/`, `LICENSES/`, `packages.json`, `sw.js` | rechecked on every visit | rewritten by every build at the same URL |
+| `index.html`, `vfs-files/`, `repo/` (when the site ships it), `LICENSES/`, `packages.json`, `sw.js` | rechecked on every visit | rewritten by every build at the same URL |
 
 Rechecking (`Cache-Control: no-cache`) costs a short "not modified" answer, not
 a download. Netlify and Cloudflare Pages apply `_headers`, and elsewhere you

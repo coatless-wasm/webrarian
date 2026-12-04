@@ -176,8 +176,7 @@ _site/
 ├── exlibris-r.<hash>.js    the viewer, named after a hash of its contents
 ├── exlibris-r.<hash>.css
 ├── webr/v0.6.0/            the webR engine (unless build.bundle-engine is false)
-├── repo/                   bundled packages and their index
-├── library/                the same packages installed, as one image the page mounts
+├── library/                bundled packages, installed as one image the page mounts
 ├── packages.json           the bundled packages' versions, compared with CRAN
 ├── vfs-files/              your files, at their own paths
 ├── assets/                 favicon, logo, fonts and custom CSS, when set
@@ -207,16 +206,15 @@ The table gives sizes measured with webR 0.6.0, as `bind()` reports them (1M is
 
 | Site | Mode | On disk | Engine | Packages | Viewer and notices |
 |------|------|---------|--------|----------|--------------------|
-| Bare REPL | engine bundled (default) | 46.6M | 45.1M | 0 | 1.5M |
-| Bare REPL | engine from CDN | 1.46M | 0 | 0 | 1.46M |
-| dplyr and ggplot2 | engine bundled (default) | 84.6M | 45.1M | 38M | 1.51M |
-| dplyr and ggplot2 | engine from CDN | 1.46M | 0 | 0 | 1.46M |
+| Bare REPL | engine bundled (default) | 46.6M | 45.1M | 0 | 1.53M |
+| Bare REPL | engine from CDN | 1.49M | 0 | 0 | 1.49M |
+| dplyr and ggplot2 | engine bundled (default) | 65.6M | 45.1M | 19M | 1.53M |
+| dplyr and ggplot2 | engine from CDN | 1.49M | 0 | 0 | 1.49M |
 
-![The same four sites, one square per megabyte. Hollow squares are fetched by the page, not held in the site.](images/site-size.svg){#fig-size fig-alt="A unit chart with one square per megabyte, filled when the site holds it and hollow when the page fetches it from webR's CDN or repo.r-wasm.org. A bare REPL holds 46.6M with the engine bundled and 1.46M with the engine from the CDN. A site with dplyr and ggplot2 holds 84.6M with the engine bundled, where the 38M of packages is 19M in repo/ and 19M in library/, and still 1.46M with the engine from the CDN, when the page fetches the engine and 19M of packages"}
+![The same four sites, one square per megabyte. Hollow squares are fetched by the page, not held in the site.](images/site-size.svg){#fig-size fig-alt="A unit chart with one square per megabyte, filled when the site holds it and hollow when the page fetches it from webR's CDN or repo.r-wasm.org. A bare REPL holds 46.6M with the engine bundled and 1.49M with the engine from the CDN. A site with dplyr and ggplot2 holds 65.6M with the engine bundled, its 19M of packages installed in library/, and still 1.49M with the engine from the CDN, when the page fetches the engine and 19M of packages"}
 
-Bundled packages are stored twice, and the table counts both copies. `repo/`
-holds them as a repository, and `library/` holds them installed, as one image
-the page mounts instead of installing each package on every visit
+Bundled packages are stored once, installed in `library/` as one image the page
+mounts instead of installing each package on every visit
 ([Managing Packages](packages.html#faster-page-loads-the-package-library-image)).
 Visitors download less than the site holds, because webR fetches most of R's
 files only when it needs them and hosts compress responses. Repeat visits come

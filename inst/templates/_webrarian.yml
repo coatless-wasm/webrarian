@@ -17,9 +17,9 @@ webr:
   version: null
 
 packages:
-  # WebAssembly packages the page installs. They are bundled into the site's
-  # repo/ (build.bundle-engine or build.offline), and otherwise installed
-  # from the repositories when the page opens.
+  # WebAssembly packages the page installs. They are bundled into the site
+  # (build.bundle-engine or build.offline), in its library image, and
+  # otherwise installed from the repositories when the page opens.
   prebuilt: []
   # Extra WebAssembly package repositories, searched after repo.r-wasm.org
   # when the site is built and, unless build.offline is true, by the page.

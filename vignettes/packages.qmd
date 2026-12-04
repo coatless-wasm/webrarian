@@ -99,15 +99,16 @@ cached. Set `options(webrarian.cran_repo = FALSE)` to skip the comparison.
 ## Runtime repositories
 
 A site bundles its packages by default
-([Site size](getting-started.html#site-size)). The page installs from these
-repositories, in order.
+([Site size](getting-started.html#site-size)) and loads them from its library
+image. For anything else, the page installs from these repositories, in order.
+A site ships its own `repo/` only in the cases the next section describes.
 
 | Site | Where the page installs packages from |
 |------|---------------------------------------|
-| With bundled packages | the site's own `repo/`, then repo.r-wasm.org, then `packages.repos` |
-| Without bundled packages | repo.r-wasm.org, then `packages.repos` |
-| `build.offline: true`, with bundled packages | the site's own `repo/` |
-| `build.offline: true`, without bundled packages | none |
+| With `repo/` | the site's own `repo/`, then repo.r-wasm.org, then `packages.repos` |
+| Without `repo/` | repo.r-wasm.org, then `packages.repos` |
+| `build.offline: true`, with `repo/` | the site's own `repo/` |
+| `build.offline: true`, without `repo/` | none |
 
 The same list serves the site's packages at startup, `install.packages()` in
 the console (webR's `webr_pkg_repos` option), the Packages tab and share
@@ -116,33 +117,55 @@ package those repositories hold. With `build.offline: true` the page never conta
 server, and asking for a package the site lacks ends with a ✗ and a reason in
 the console.
 
-Local and GitHub packages are always bundled in `repo/`, even with
+Local and GitHub packages are always bundled, even with
 `build.bundle-engine: false`.
 
 ## Faster page loads: the package library image
 
-A site that bundles packages in `repo/` also ships them installed, as one file,
+A site that bundles packages ships them installed, as one file,
 `library/library-<hash>.tgz`. The page mounts it instead of installing each
 package on every visit. For dplyr, ggplot2 and their dependencies, that is one
-file instead of 24 installs. If the image cannot be mounted, the page installs from `repo/`. A
-site ships no image when a bundled package depends on one it does not bundle
-(for example with `build.bundle-engine: false`).
+file instead of 24 installs. The image is the site's only copy of its packages.
+
+The site ships `repo/`, the binaries and their index, in its place in two
+cases, and the page then installs from it:
+
+- when a bundled package depends on one the site does not bundle (for example
+  with `build.bundle-engine: false`), since a mounted image would stop that
+  dependency from installing;
+- with `build.library-image: false`.
 
 Two things need care.
 
 - Serve the image as is. A host that adds `Content-Encoding: gzip` to `.tgz`
   files makes webR fail with "Cannot read properties of undefined (reading
-  'length')", and the page falls back to `repo/`.
+  'length')". The page then installs each package instead, from `repo/` if the
+  site ships it and otherwise from repo.r-wasm.org, which lacks local and
+  GitHub packages and which an offline site cannot reach.
 - The image holds every package in one file, which can exceed a host's
   per-file limit (25 MiB on Cloudflare Pages). `bind()` warns above 25 MiB.
 
-One setting leaves the image out.
+One setting leaves the image out, and the site ships `repo/` instead.
 
 ```yaml
 # _webrarian.yml
 build:
   library-image: false
 ```
+
+To ship `repo/` beside the image, so that other webR pages can install from
+your site, turn on `build.package-repo`. Its rule in `_headers` lets pages on
+other origins fetch it (`Access-Control-Allow-Origin: *`), a header GitHub
+Pages sends already.
+
+```yaml
+# _webrarian.yml
+build:
+  package-repo: true
+```
+
+For a package repository without a site around it, see `collection_mirror()`
+in [Enterprise Mirror](enterprise.html).
 
 ## GitHub packages
 

@@ -30,7 +30,7 @@ packages.
 |---|---|---|
 | Input | a collection with `_webrarian.yml` | a list of packages, or whole repositories |
 | Your files and scripts | bundled | none |
-| Packages | installed when the page opens | installed by visitors with `install.packages()` |
+| Packages | ready when the page opens, from its library image | installed by visitors with `install.packages()` |
 | Requests to other servers | none with `build.offline: true` | none, ever |
 | Share links | `"open"` by default | `"off"` by default |
 

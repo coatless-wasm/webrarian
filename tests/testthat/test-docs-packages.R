@@ -36,10 +36,10 @@ test_that("the article's table matches viewer_package_repos() in all four cases"
     collapse = "\n"
   )
   cases <- list(
-    list(label = "With bundled packages", offline = FALSE, repo = TRUE),
-    list(label = "Without bundled packages", offline = FALSE, repo = FALSE),
-    list(label = "`build.offline: true`, with bundled packages", offline = TRUE, repo = TRUE),
-    list(label = "`build.offline: true`, without bundled packages", offline = TRUE, repo = FALSE)
+    list(label = "With `repo/`", offline = FALSE, repo = TRUE),
+    list(label = "Without `repo/`", offline = FALSE, repo = FALSE),
+    list(label = "`build.offline: true`, with `repo/`", offline = TRUE, repo = TRUE),
+    list(label = "`build.offline: true`, without `repo/`", offline = TRUE, repo = FALSE)
   )
   for (case in cases) {
     r <- viewer_package_repos(
