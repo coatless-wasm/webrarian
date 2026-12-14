@@ -128,8 +128,8 @@ into the site or loaded from webr.r-wasm.org, as `LICENSES/` records.
 
 ## The Python counterpart
 
-**pyodidarian**, released separately, does for Python and Pyodide what
-webrarian does for R. It uses the same exlibris workspace, the same function
+[pyodidarian](https://coatless-wasm.github.io/pyodidarian/) does for Python and
+Pyodide what webrarian does for R. It uses the same exlibris workspace, the same function
 names (`catalog()`, `acquire_package()`, `bind()`, `reading_room()`,
 `collection_mirror()`) and the same keys in `_pyodidarian.yml` wherever the
 languages agree. webrarian's functions differ from pyodidarian's in these

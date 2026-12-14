@@ -41,7 +41,8 @@ Four features set it apart.
 - It sets up GitHub Pages and Netlify deployment, brands sites with brand.yml,
   and supports share links.
 
-pyodidarian, the Python counterpart, is released separately.
+For Python, [pyodidarian](https://coatless-wasm.github.io/pyodidarian/) builds the same kind of
+site.
 
 ## Other tools
 
