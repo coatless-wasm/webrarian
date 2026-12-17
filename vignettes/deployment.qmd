@@ -166,8 +166,10 @@ server {
 ```
 
 For S3, put CloudFront in front with a response headers policy. Sites work
-from a sub-path (`https://example.com/tools/r/`). Outside `localhost` and
-`127.0.0.1`, serve over HTTPS.
+from a sub-path (`https://example.com/tools/r/`) and from a plain `http://`
+address on a local network. Browsers ignore the isolation headers on plain
+`http://` everywhere but `localhost` and `127.0.0.1`, so serve over HTTPS to
+keep them.
 
 ## Offline sites
 
@@ -274,7 +276,7 @@ Work through these checks when a deployed site fails.
 1. Look for 404s in the browser's developer tools, which usually mean files
    were left out of the upload.
 2. Rule out the isolation headers. Missing ones slow webR and disable Ctrl+C
-   but do not stop the site.
-3. Check that the site is served over HTTPS.
+   but do not stop the site. Browsers also ignore them on a plain `http://`
+   address.
 
 See also [Troubleshooting](troubleshooting.html).
