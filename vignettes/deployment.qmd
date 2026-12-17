@@ -61,7 +61,9 @@ two ways.
   isolation headers. curl 7.1.0 and later pass the connection through a public
   WebSocket proxy, `ws.r-universe.dev`, with nothing to set up. The proxy sees
   which server a request goes to, and an HTTPS request stays encrypted between
-  R and that server.
+  R and that server. An `ALL_PROXY` you set yourself is used in its place, so a
+  network that blocks the public proxy can run
+  [its own](https://github.com/r-wasm/ws-proxy).
 
 Without the headers a curl or httr2 request waits ten seconds and fails.
 
@@ -174,6 +176,22 @@ the engine and every package into the site and does not link a brand's Google
 or Bunny fonts (fonts with `source: file` still work). Visitors can install
 only bundled packages. The site then runs on a network with no internet access
 ([Managing Packages](packages.html#runtime-repositories)).
+
+The setting covers the page, not the R code that runs in it. A script that
+reads a URL still asks that server, and curl looks up the public proxy as it
+loads ([HTTP requests](#http-requests)). To send requests through a proxy of
+your own, name it in the startup script.
+
+```yaml
+# _webrarian.yml
+repl:
+  startup-script: |
+    Sys.setenv(ALL_PROXY = "socks5h://user:password@proxy.example.com:443")
+```
+
+Packages in `packages.prebuilt` load before that script. With curl or httr2
+among them, the page looks up the public proxy once and then sends every
+request through yours.
 
 ## License notices
 
