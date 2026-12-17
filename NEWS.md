@@ -1,3 +1,22 @@
+# webrarian 0.1.5
+
+* A page asks again for a webR file that stops arriving, and names one it
+  cannot download. Before, it stayed on "Loading R…".
+
+* A site starts at a plain `http://` address on a local network.
+
+* A brand's Google or Bunny font no longer holds the page back when its host
+  is slow or blocked.
+
+* The editor and console use Consolas on Windows (#8).
+
+* A shared link runs only its scripts, not its data files.
+
+* **Download** in the Files pane gives the file as the editor shows it.
+
+* `vignette("deployment")` says which requests leave an offline site and how
+  to send curl and httr2 through your own proxy (#9).
+
 # webrarian 0.1.4
 
 * New `build.package-repo` setting. A site that bundles packages holds them
