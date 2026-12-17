@@ -304,3 +304,20 @@ test_that("a light brand palette themes light mode only; dark mode gets exlibris
   expect_equal(page$root_var("--text-primary"), "#e0e0e0")
   expect_equal(page$root_var("--accent-color"), "#b84130")
 })
+
+test_that("a font host that never answers does not hold the page back", {
+  skip_unless_browser()
+
+  root <- local_collection()
+  writeLines(
+    c("typography:", "  fonts:", "    - family: Inter", "      source: google", "  base: Inter"),
+    fs::path(root, "_brand.yml")
+  )
+  suppressMessages(bind(root))
+
+  page <- theme_page(root)
+  # Every request to the font host is held and never answered.
+  page$session$Fetch$enable(patterns = list(list(urlPattern = "https://fonts.googleapis.com/*")))
+  page$session$Page$navigate(page$url, wait_ = FALSE)
+  expect_true(page$wait_for("document.querySelector('.repl') !== null", timeout = 10))
+})

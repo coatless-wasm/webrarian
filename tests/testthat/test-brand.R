@@ -448,7 +448,15 @@ test_that("an offline build links no web fonts, and says so", {
   expect_match(html, '--font-body: "Inter", system-ui, sans-serif;', fixed = TRUE)
 
   suppressMessages(bind(root))
-  expect_match(page_of(root), "https://fonts.googleapis.com/css2?family=Inter", fixed = TRUE)
+  # For print until it arrives: a slow font host must not hold the page back.
+  expect_match(
+    page_of(root),
+    paste0(
+      '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;display=swap" ',
+      'rel="stylesheet" crossorigin media="print" onload="this.media=\'all\'">'
+    ),
+    fixed = TRUE
+  )
 })
 
 # A visitor can force a scheme from the viewer's Settings gear, which the page

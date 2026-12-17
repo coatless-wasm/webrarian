@@ -558,7 +558,16 @@ generate_brand_fonts_head <- function(brand, offline = FALSE) {
     if (identical(host, "https://fonts.googleapis.com")) {
       tags <- c(tags, '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>')
     }
-    tags <- c(tags, sprintf('<link href="%s" rel="stylesheet">', html_escape(fonts_css$import_url)))
+    # A stylesheet for this medium holds the page's scripts back until it
+    # arrives, and a font host behind a firewall may never answer. One for print
+    # does not.
+    tags <- c(
+      tags,
+      sprintf(
+        '<link href="%s" rel="stylesheet" crossorigin media="print" onload="this.media=\'all\'">',
+        html_escape(fonts_css$import_url)
+      )
+    )
   }
 
   # Local font faces
