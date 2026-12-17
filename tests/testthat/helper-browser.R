@@ -11,6 +11,17 @@ skip_unless_browser <- function(online = FALSE) {
   skip_if_not_installed("chromote")
   skip_if_not_installed("httpuv")
   skip_if(is.null(chromote::find_chrome()), "No Chrome/Chromium available")
+  use_temporary_chrome_profile()
+}
+
+# Headless Chrome started without a profile directory leaves one behind in the
+# home directory each time. This one goes with the R session.
+use_temporary_chrome_profile <- function() {
+  args <- chromote::get_chrome_args()
+  if (!any(startsWith(args, "--user-data-dir="))) {
+    profile <- file.path(tempdir(), "chrome-profile")
+    chromote::set_chrome_args(c(args, paste0("--user-data-dir=", profile)))
+  }
 }
 
 local_browser_page <- function(url, env = parent.frame()) {
