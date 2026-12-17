@@ -1,6 +1,6 @@
 # The webR JavaScript client in the viewer bundle
 
-`inst/viewer/exlibris-r.js` (exlibris v0.1.3, commit `04767100e2f642f14ddd5e5a84064e7edef3cc6d`)
+`inst/viewer/exlibris-r.js` (exlibris v0.1.7, commit `0b7096b0c10f6022a8eb08f3b8bfc56babe941a3`)
 contains the webR JavaScript client, `webr` 0.6.0 from
 [r-wasm/webr](https://github.com/r-wasm/webr). webR's `LICENSE.md` puts the
 JavaScript client under the MIT license, reproduced below; its GNU GPL v3 text

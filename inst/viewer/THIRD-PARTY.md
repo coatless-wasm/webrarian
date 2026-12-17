@@ -2,13 +2,13 @@
 
 `inst/viewer/exlibris-r.js` and `inst/viewer/exlibris-r.css` (named
 `exlibris-r.<hash>.js` and `exlibris-r.<hash>.css` in a generated site) are the
-prebuilt, minified build of the exlibris runtime at v0.1.3, commit
-`04767100e2f642f14ddd5e5a84064e7edef3cc6d` (exlibris 0.1.3), vendored by
+prebuilt, minified build of the exlibris runtime at v0.1.7, commit
+`0b7096b0c10f6022a8eb08f3b8bfc56babe941a3` (exlibris 0.1.7), vendored by
 `tools/vendor-exlibris.sh`. Their source is
-<https://github.com/coatless-wasm/exlibris/tree/04767100e2f642f14ddd5e5a84064e7edef3cc6d>.
+<https://github.com/coatless-wasm/exlibris/tree/0b7096b0c10f6022a8eb08f3b8bfc56babe941a3>.
 
-    exlibris-r.js   sha256 3b8bf5477cf56f158c97ffb04ad576abbfcdc1b99ff6198224ebf042bf870cfc
-    exlibris-r.css  sha256 22ae9ccc0062abd0f9682547c54fbbaa4798c3beb836f0454f56945eea5f2b70
+    exlibris-r.js   sha256 3a6d47c83bc574d96047de8cd748ecfaac339a770e1d112813ec85c8338e4291
+    exlibris-r.css  sha256 6ad644737112653bf5d4e40089e8b5d7d5962bf35fd919d4146dd9fdd5220f8a
 
 These are the digests `inst/viewer/PROVENANCE.json` records for that commit.
 exlibris is licensed AGPL-3.0-only with the exlibris runtime exception
@@ -18,7 +18,7 @@ the code nested inside bundled packages, which the metafile cannot see.
 
 # Third-party notices: exlibris-r
 
-`exlibris-r.js` and `exlibris-r.css` are built from exlibris 0.1.3, which is licensed under
+`exlibris-r.js` and `exlibris-r.css` are built from exlibris 0.1.7, which is licensed under
 AGPL-3.0-only with the exlibris runtime exception (see `LICENSE` and `EXCEPTION.md`).
 They also contain code from the npm packages below. `npm run build` generates this file from
 esbuild's metafile: every package that contributes bytes to either file is listed, followed by
