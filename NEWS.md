@@ -1,3 +1,17 @@
+# webrarian 0.1.6
+
+* webR 0.6.1 is the default engine. A site that sets `webr.version: "0.6.0"`
+  builds as before.
+
+* Local and GitHub packages compile with webR 0.6.1 on an Apple Silicon Mac,
+  where Docker Desktop runs the build container through Rosetta.
+
+* Shift, Alt or Ctrl with an arrow key, Home, End or Delete no longer types
+  characters such as `5D` into the console.
+
+* The viewer uses React 19, xterm.js 6 and the current release of each of its
+  other libraries.
+
 # webrarian 0.1.5
 
 * A page asks again for a webR file that stops arriving, and names one it
