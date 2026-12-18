@@ -225,6 +225,24 @@ test_that("the webR container compiles exactly the named packages, not rwasm's b
   expect_equal(eval(assigned[[1]][[3]], baseenv()), "local::/build/packages/demo")
 })
 
+test_that("the webR container unpacks package sources with R's own tar", {
+  # GNU tar in the Ubuntu 26.04 image of webR 0.6.1 opens files with openat2(),
+  # which Docker Desktop's Rosetta emulation does not implement: on an Apple
+  # Silicon Mac every source tarball failed to unpack ("Cannot open: Function
+  # not implemented"). R's internal untar does not use it.
+  log <- local_fake_docker("ok")
+  root <- local_collection()
+  make_source_package(fs::path(root, "pkgs", "demo"), "demo")
+  suppressMessages(settings_set(root, "packages.local" = list("pkgs/demo")))
+  suppressMessages(bind(root))
+
+  run <- grep("^run ", readLines(log), value = TRUE)
+  expect_length(run, 1L)
+  args <- strsplit(run, " ", fixed = TRUE)[[1]]
+  env <- args[which(args == "-e") + 1L]
+  expect_contains(env, "TAR=internal")
+})
+
 test_that("the package index reads rwasm's tarballs, which end in webR's filesystem index", {
   # rwasm's add_tar_index() (r-wasm/rwasm R/tar.R) appends a .vfs-index.json
   # entry, two zero blocks and a 16-byte "webR" hint inside the gzip stream of

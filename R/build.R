@@ -822,6 +822,11 @@ build_packages_rwasm_docker <- function(
     "HOME=/build",
     "-e",
     "WEBR_SKIP_CHMOD=1",
+    # R's own untar. GNU tar in the Ubuntu 26.04 image (webR 0.6.1 on) opens
+    # files with openat2(), which Docker Desktop's Rosetta emulation on Apple
+    # Silicon does not implement, so it could unpack no package source there.
+    "-e",
+    "TAR=internal",
     # system2() pastes arguments into one command line, so a path with a
     # space (a Windows user name, say) has to be quoted.
     "-v",
