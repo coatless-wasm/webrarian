@@ -84,5 +84,5 @@
 
   <!-- axis -->
   <path d="M214,397.6 H690.0" fill="none" stroke="#6E6656" stroke-width="1"/>
-  <text class="s" x="24" y="439" font-size="11" fill="#8B8371">Real files for a site with dplyr and ggplot2, webR 0.6.0. 1M is 1,048,576 bytes.</text>
+  <text class="s" x="24" y="439" font-size="11" fill="#8B8371">Real files for a site with dplyr and ggplot2, webR 0.6.1. 1M is 1,048,576 bytes.</text>
 </svg>

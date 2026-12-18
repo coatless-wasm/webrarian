@@ -120,7 +120,7 @@ site <- bind("my-analysis")
 breakdown.
 
 ```text
-Build complete! Output size: 65.6M (engine 45.1M, packages 19M, files 1.32K, viewer 1.53M)
+Build complete! Output size: 66.6M (engine 45.8M, packages 19M, files 1.32K, viewer 1.74M)
 ```
 
 The first build downloads the webR engine (about 38M, compressed) into
@@ -161,7 +161,7 @@ When the preview looks right, publish with `circulate_via_github()` or
 
 The engine and the packages take most of the room in `_site/`.
 
-![What `bind()` writes into `_site/`, drawn as a floor plan.](images/site-anatomy.svg){#fig-anatomy fig-alt="A blueprint of _site/ with rooms sized roughly by file size. The webR engine in webr/v0.6.0/ is the largest at 45.1M, beside library/, the packages installed as one image, 19M for dplyr and ggplot2. In the corner, with dashed walls, is repo/, the same packages as a repository, another 19M, which a site has only with build.package-repo: true. Along the front are index.html, where visitors enter, the exlibris-r bundle, vfs-files/ and a small room for _headers, sw.js, LICENSES/, packages.json, assets/ and .webrarian-build"}
+![What `bind()` writes into `_site/`, drawn as a floor plan.](images/site-anatomy.svg){#fig-anatomy fig-alt="A blueprint of _site/ with rooms sized roughly by file size. The webR engine in webr/v0.6.1/ is the largest at 45.8M, beside library/, the packages installed as one image, 19M for dplyr and ggplot2. In the corner, with dashed walls, is repo/, the same packages as a repository, another 19M, which a site has only with build.package-repo: true. Along the front are index.html, where visitors enter, the exlibris-r bundle, vfs-files/ and a small room for _headers, sw.js, LICENSES/, packages.json, assets/ and .webrarian-build"}
 
 Here is the same directory as a listing.
 
@@ -213,18 +213,18 @@ Three settings, `build.bundle-engine`, `build.offline` and
 - `build.package-repo: true` writes the bundled packages a second time, as
   `repo/`, for other webR pages to install from. It defaults to `false`.
 
-The table gives sizes measured with webR 0.6.0, as `bind()` reports them (1M is
+The table gives sizes measured with webR 0.6.1, as `bind()` reports them (1M is
 1,048,576 bytes).
 
 | Site | Mode | On disk | Engine | Packages | Viewer and notices |
 |------------|--------------------------|--------|--------|----------|--------------|
-| Bare REPL | engine bundled (default) | 46.6M | 45.1M | 0 | 1.53M |
-| Bare REPL | engine from CDN | 1.49M | 0 | 0 | 1.49M |
-| dplyr and ggplot2 | engine bundled (default) | 65.6M | 45.1M | 19M | 1.53M |
-| dplyr and ggplot2 | engine from CDN | 1.49M | 0 | 0 | 1.49M |
-| dplyr and ggplot2 | engine bundled, with `repo/` | 84.7M | 45.1M | 38M | 1.53M |
+| Bare REPL | engine bundled (default) | 47.5M | 45.8M | 0 | 1.73M |
+| Bare REPL | engine from CDN | 1.7M | 0 | 0 | 1.7M |
+| dplyr and ggplot2 | engine bundled (default) | 66.6M | 45.8M | 19M | 1.74M |
+| dplyr and ggplot2 | engine from CDN | 1.7M | 0 | 0 | 1.7M |
+| dplyr and ggplot2 | engine bundled, with `repo/` | 85.6M | 45.8M | 38M | 1.74M |
 
-![The same five sites, one square per megabyte. Hollow squares are fetched by the page, not held in the site.](images/site-size.svg){#fig-size fig-alt="A unit chart with one square per megabyte, filled when the site holds it and hollow when the page fetches it from webR's CDN or repo.r-wasm.org. A bare REPL holds 46.6M with the engine bundled and 1.49M with the engine from the CDN. A site with dplyr and ggplot2 holds 65.6M with the engine bundled, its 19M of packages installed in library/, and still 1.49M with the engine from the CDN, when the page fetches the engine and 19M of packages. With build.package-repo: true it holds 84.7M, the same packages again in repo/"}
+![The same five sites, one square per megabyte. Hollow squares are fetched by the page, not held in the site.](images/site-size.svg){#fig-size fig-alt="A unit chart with one square per megabyte, filled when the site holds it and hollow when the page fetches it from webR's CDN or repo.r-wasm.org. A bare REPL holds 47.5M with the engine bundled and 1.7M with the engine from the CDN. A site with dplyr and ggplot2 holds 66.6M with the engine bundled, its 19M of packages installed in library/, and still 1.7M with the engine from the CDN, when the page fetches the engine and 19M of packages. With build.package-repo: true it holds 85.6M, the same packages again in repo/"}
 
 By default, bundled packages are stored once, installed in `library/` as one
 image the page mounts instead of installing each package on every visit
