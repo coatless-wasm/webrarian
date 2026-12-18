@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="webrarian-mirror" viewBox="0 0 684 372" role="img" aria-labelledby="t d">
   <title id="t">A mirror answers install.packages() from its own folder</title>
-  <desc id="d">Left, a visitor's console on the mirror runs install.packages for dplyr and then library(dplyr). Right, the mirror folder as a file tree: index.html and the exlibris-r files, the console page; webr/v0.6.0/, the webR engine; repo/bin/emscripten/contrib/4.6/ with the PACKAGES index and the package files, dplyr among them; LICENSES/, mirror-config.json and _headers. An arrow marked one runs from the install line to the index, and an arrow marked two from the index to the dplyr file. Nothing is fetched from outside the folder.</desc>
+  <desc id="d">Left, a visitor's console on the mirror runs install.packages for dplyr and then library(dplyr). Right, the mirror folder as a file tree: index.html and the exlibris-r files, the console page; webr/v0.6.1/, the webR engine; repo/bin/emscripten/contrib/4.6/ with the PACKAGES index and the package files, dplyr among them; LICENSES/, mirror-config.json and _headers. An arrow marked one runs from the install line to the index, and an arrow marked two from the index to the dplyr file. Nothing is fetched from outside the folder.</desc>
   <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
   <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#C8503C"/></marker></defs>
   <rect x="0.5" y="0.5" width="683" height="371" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
@@ -27,7 +27,7 @@
   <path d="M371,138.5 v-10 h5 l3,3 v7 z M376,128.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
   <text class="m" x="387.4" y="137" font-size="11" fill="#2A2620" textLength="132">exlibris-r.&lt;hash&gt;.js</text>
   <path d="M370,159.5 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
-  <text class="m" x="387.4" y="158.5" font-size="11" fill="#2A2620" textLength="79.2">webr/v0.6.0/</text>
+  <text class="m" x="387.4" y="158.5" font-size="11" fill="#2A2620" textLength="79.2">webr/v0.6.1/</text>
   <path d="M370,181 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
   <text class="m" x="387.4" y="180" font-size="11" fill="#2A2620" textLength="211.2">repo/bin/emscripten/contrib/4.6/</text>
   <rect x="398.4" y="191.5" width="58.8" height="15.5" rx="3" fill="#DCE6EF"/>

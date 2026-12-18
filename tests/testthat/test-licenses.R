@@ -73,8 +73,12 @@ test_that("the default online site carries the engine's GPL notice and lists its
   )
 
   webr <- read_text(fs::path(lic, "webR.md"))
-  expect_match(webr, "`webr/v0.6.0/`", fixed = TRUE)
-  expect_match(webr, "https://github.com/r-wasm/webr/tree/v0.6.0", fixed = TRUE)
+  expect_match(webr, sprintf("`webr/v%s/`", default_webr_version()), fixed = TRUE)
+  expect_match(
+    webr,
+    sprintf("https://github.com/r-wasm/webr/tree/v%s", default_webr_version()),
+    fixed = TRUE
+  )
   expect_match(webr, "https://cran.r-project.org/src/base/R-4/R-4.6.0.tar.gz", fixed = TRUE)
   expect_match(webr, "GNU GENERAL PUBLIC LICENSE", fixed = TRUE)
   expect_match(webr, sprintf("`webr` %s", prov$webrClientVersion), fixed = TRUE)
@@ -112,7 +116,7 @@ test_that("a site that loads its engine from the CDN says so and carries no GPL 
   suppressMessages(bind(root))
   webr <- read_text(fs::path(licenses_of(root), "webR.md"))
   expect_match(webr, "is not part of this site", fixed = TRUE)
-  expect_match(webr, "https://webr.r-wasm.org/v0.6.0/", fixed = TRUE)
+  expect_match(webr, sprintf("https://webr.r-wasm.org/v%s/", default_webr_version()), fixed = TRUE)
   expect_false(grepl("GNU GENERAL PUBLIC LICENSE", webr, fixed = TRUE))
 
   pkgs <- read_text(fs::path(licenses_of(root), "PACKAGES.md"))
@@ -201,10 +205,10 @@ test_that("only local packages under a GPL-family license draw the source remind
 test_that("an untested webR patch still gets a webR.md", {
   local_fake_engine()
   root <- local_collection(bundle_engine = TRUE)
-  suppressMessages(settings_set(root, "webr.version" = "0.6.1"))
+  suppressMessages(settings_set(root, "webr.version" = "0.6.2"))
   expect_warning(suppressMessages(bind(root)), "not been tested")
   webr <- read_text(fs::path(licenses_of(root), "webR.md"))
-  expect_match(webr, "webR 0.6.1 (R 4.6.x)", fixed = TRUE)
+  expect_match(webr, "webR 0.6.2 (R 4.6.x)", fixed = TRUE)
   expect_match(webr, "<https://cran.r-project.org/src/base/>", fixed = TRUE)
 })
 

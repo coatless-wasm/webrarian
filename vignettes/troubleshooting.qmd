@@ -69,7 +69,7 @@ spelling, or look the key up in the
 <key> in _webrarian.yml must be <type>.
 ```
 
-Quote versions (`version: "0.6.0"`). YAML reads unquoted `yes`, `no`, `on` and
+Quote versions (`version: "0.6.1"`). YAML reads unquoted `yes`, `no`, `on` and
 `off` as true or false, which has surprised nearly everyone at least once.
 Only `share-links: off` is read back as `"off"`.
 

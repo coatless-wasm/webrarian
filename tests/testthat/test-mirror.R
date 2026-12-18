@@ -181,7 +181,7 @@ test_that("a mirror includes LICENSES for its engine and every package it carrie
     fixed = TRUE
   )
   webr <- read_text(fs::path(lic, "webR.md"))
-  expect_match(webr, "This mirror runs webR 0.6.0", fixed = TRUE)
+  expect_match(webr, sprintf("This mirror runs webR %s", default_webr_version()), fixed = TRUE)
   expect_match(webr, "GNU GENERAL PUBLIC LICENSE", fixed = TRUE)
 })
 

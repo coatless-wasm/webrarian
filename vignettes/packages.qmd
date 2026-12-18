@@ -205,7 +205,7 @@ A relative path starts at the collection, and the directory must hold a
 
 Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and
 start it. `bind()` compiles in the webR project's image for your webR version
-(`ghcr.io/r-wasm/webr:v0.6.0` for webR 0.6.0). The first pull is about 2 GB,
+(`ghcr.io/r-wasm/webr:v0.6.1` for webR 0.6.1). The first pull is about 2 GB,
 so the first build is the slow one. The image is x86-64 only, so ARM machines
 such as Apple Silicon run it under emulation, more slowly. Then ask webrarian
 whether it can see Docker.

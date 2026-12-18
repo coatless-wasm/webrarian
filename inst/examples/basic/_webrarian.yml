@@ -3,7 +3,7 @@ project:
   description: "Two R scripts and a small data file, with no packages"
 
 webr:
-  version: "0.6.0"
+  version: "0.6.1"
 
 packages:
   prebuilt: []

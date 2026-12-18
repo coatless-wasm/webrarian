@@ -12,7 +12,7 @@ summarizes it with `demotools` functions, and renders a ggplot.
 ## Requirements
 
 **Docker is required.** Local packages are compiled inside the versioned webR
-image (`ghcr.io/r-wasm/webr:v0.6.0`). Pre-built CRAN packages are downloaded, but
+image (`ghcr.io/r-wasm/webr:v0.6.1`). Pre-built CRAN packages are downloaded, but
 `demotools` must be compiled locally.
 
 ## Files

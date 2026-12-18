@@ -30,15 +30,15 @@ Vendored browser bundle in inst/viewer/
 
 inst/viewer/exlibris-r.js and inst/viewer/exlibris-r.css are the prebuilt,
 minified build output of the exlibris runtime
-(https://github.com/coatless-wasm/exlibris) at v0.1.7, commit
-0b7096b0c10f6022a8eb08f3b8bfc56babe941a3 (exlibris 0.1.7). Their source is that commit:
-https://github.com/coatless-wasm/exlibris/tree/0b7096b0c10f6022a8eb08f3b8bfc56babe941a3
+(https://github.com/coatless-wasm/exlibris) at v0.1.8, commit
+c0087d7474624083a145ec5110fc22d9fa0b2d66 (exlibris 0.1.8). Their source is that commit:
+https://github.com/coatless-wasm/exlibris/tree/c0087d7474624083a145ec5110fc22d9fa0b2d66
 exlibris is licensed AGPL-3.0-only with the exlibris runtime exception
 (inst/viewer/EXCEPTION.md), which lets generated sites carry the unmodified
 bundles under terms of their author's choice.
 
-    exlibris-r.js   sha256 3a6d47c83bc574d96047de8cd748ecfaac339a770e1d112813ec85c8338e4291
-    exlibris-r.css  sha256 6ad644737112653bf5d4e40089e8b5d7d5962bf35fd919d4146dd9fdd5220f8a
+    exlibris-r.js   sha256 23f4ba2b73d92df0420372400f862d8cb4f3689046c865da2ea583bb2976c0db
+    exlibris-r.css  sha256 7759ae5b7c489f22358b4b1f6e0586e6429ec9f469284d16a334fdae45bf5711
 
 inst/viewer/PROVENANCE.json records the same commit and digests.
 tools/vendor-exlibris.sh writes this file, inst/viewer/THIRD-PARTY.md and
@@ -53,4 +53,4 @@ holders are credited with the "cph" role in the Authors@R field of DESCRIPTION
 and listed in inst/COPYRIGHTS. inst/viewer/THIRD-PARTY.md lists every package
 with its version and license and reproduces each license text.
 inst/viewer/LICENSE.webR.md covers the webR JavaScript client (webR
-0.6.0, MIT).
+0.6.1, MIT).

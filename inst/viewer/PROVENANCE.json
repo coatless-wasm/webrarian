@@ -1,20 +1,20 @@
 {
-  "exlibrisCommit": "0b7096b0c10f6022a8eb08f3b8bfc56babe941a3",
-  "exlibrisRef": "v0.1.7",
-  "exlibrisVersion": "0.1.7",
+  "exlibrisCommit": "c0087d7474624083a145ec5110fc22d9fa0b2d66",
+  "exlibrisRef": "v0.1.8",
+  "exlibrisVersion": "0.1.8",
   "exlibrisDirty": false,
-  "webrClientVersion": "0.6.0",
-  "vendoredAt": "2026-12-17T20:50:48Z",
+  "webrClientVersion": "0.6.1",
+  "vendoredAt": "2026-12-18T04:05:21Z",
   "files": {
-    "exlibris-r.js": "3a6d47c83bc574d96047de8cd748ecfaac339a770e1d112813ec85c8338e4291",
-    "exlibris-r.css": "6ad644737112653bf5d4e40089e8b5d7d5962bf35fd919d4146dd9fdd5220f8a",
+    "exlibris-r.js": "23f4ba2b73d92df0420372400f862d8cb4f3689046c865da2ea583bb2976c0db",
+    "exlibris-r.css": "7759ae5b7c489f22358b4b1f6e0586e6429ec9f469284d16a334fdae45bf5711",
     "EXCEPTION.md": "3bf6dbe216f3351b2faa0c6a6f2c1c41d25aba5a4fb2a20c86e0d9021b78bf3c",
-    "THIRD-PARTY.md": "74d8fa7f99a365d8021ec0257b95245fbc5b3cbfbdf2c349aa2aeabbf476f9aa",
-    "LICENSE.webR.md": "90aa4386fa95fd2b8075ce78fe61aa95892398d0c8518a3002e68c9d7ce06d2c",
+    "THIRD-PARTY.md": "67a643c5cefb9e0df16b2b3a22a2484eca42a54f2b0e1283d83896580434ade3",
+    "LICENSE.webR.md": "ed53f69ff871749e51b47f042c7f9890b654a8b2defc7e4e0fd2884489d62b4a",
     "../viewer-config.schema.json": "6d3d8ad82c230b546f45b0c779dfb0083e1130653bd1cb618a6d7e98050718dd"
   },
   "sources": {
-    "THIRD-PARTY-r.md": "686d4619987a918f4b96be8c124537b5f0635d8928baab1256ad7fe20fd6044e",
+    "THIRD-PARTY-r.md": "eb885f9dcfea7057b30783ff7edb2feef0a597298e7ace8af9d2e9b6e517f14a",
     "EXCEPTION.md": "3bf6dbe216f3351b2faa0c6a6f2c1c41d25aba5a4fb2a20c86e0d9021b78bf3c"
   }
 }

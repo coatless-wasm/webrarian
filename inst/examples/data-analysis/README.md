@@ -30,4 +30,4 @@ webrarian::reading_room(path)  # preview it locally
 `bind()` downloads the webR engine and the packages over the network and copies
 them into the site, but needs **no Docker**. With `bind(path, offline = TRUE)`
 the site also makes no request to another origin when it runs. The site runs
-webR 0.6.0 (R 4.6.0).
+webR 0.6.1 (R 4.6.0).

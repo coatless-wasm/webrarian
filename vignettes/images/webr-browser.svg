@@ -60,7 +60,7 @@
   <text class="m" x="7" y="157.5" font-size="8" fill="#111111" textLength="43.2" xml:space="preserve">  ✓ dplyr</text>
   <text class="m" x="7" y="167" font-size="8" fill="#111111" textLength="52.8" xml:space="preserve">  ✓ ggplot2</text>
   <text class="m" x="7" y="176.5" font-size="8" fill="#111111" textLength="196.8">Added 2 files: analysis.R, data/sales.csv</text>
-  <text class="m" x="7" y="186" font-size="8" fill="#111111" textLength="225.6">R 4.6.0 on webR 0.6.0, running in your browser.</text>
+  <text class="m" x="7" y="186" font-size="8" fill="#111111" textLength="225.6">R 4.6.0 on webR 0.6.1, running in your browser.</text>
   <text class="m" x="7" y="195.5" font-size="8" fill="#111111" textLength="302.4">Type R code and press Enter. ?topic shows help in the Help tab.</text>
   <text class="m" x="7" y="205" font-size="8" fill="#111111" textLength="76.8">&gt; library(dplyr)</text>
   <text class="m" x="7" y="214.5" font-size="8" fill="#111111" textLength="86.4">+ library(ggplot2)</text>

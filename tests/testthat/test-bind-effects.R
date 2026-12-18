@@ -46,9 +46,10 @@ effects <- list(
     expect_match(s$html, '<meta name="description" content="Described here" />', fixed = TRUE)
   },
   webr.version = function() {
-    expect_warning(s <- effect_site(list("webr.version" = "0.6.1")), "not been tested")
-    expect_equal(s$wire[["engine-version"]], "0.6.1")
-    expect_equal(s$wire[["engine-base-url"]], "https://webr.r-wasm.org/v0.6.1/")
+    # 0.6.0 is tested but not the default.
+    s <- expect_no_warning(effect_site(list("webr.version" = "0.6.0")))
+    expect_equal(s$wire[["engine-version"]], "0.6.0")
+    expect_equal(s$wire[["engine-base-url"]], "https://webr.r-wasm.org/v0.6.0/")
   },
   packages.prebuilt = function() {
     s <- effect_site(list("packages.prebuilt" = list("glue")))

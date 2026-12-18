@@ -7,7 +7,7 @@ Authors@R: c(
     person("webR authors", role = "cph",
            comment = "webR JavaScript client bundled in inst/viewer; MIT"),
     person("Meta Platforms, Inc.", role = "cph",
-           comment = "React, ReactDOM, scheduler and prop-types bundled in inst/viewer; MIT, (c) Facebook, Inc. and its affiliates"),
+           comment = "React, ReactDOM and scheduler, (c) Meta Platforms, Inc. and affiliates, and prop-types, (c) Facebook, Inc., bundled in inst/viewer; MIT"),
     person("Marijn", "Haverbeke", role = "cph",
            comment = "CodeMirror, Lezer, style-mod, w3c-keyname and find-cluster-break bundled in inst/viewer; MIT"),
     person("Sebastian", "McKenzie", role = "cph",
@@ -22,6 +22,8 @@ Authors@R: c(
            comment = "term.js code in xterm.js bundled in inst/viewer; MIT"),
     person("Fabrice", "Bellard", role = "cph",
            comment = "jslinux vt100 code in xterm.js's stylesheet bundled in inst/viewer; MIT"),
+    person("Microsoft Corporation", role = "cph",
+           comment = "Visual Studio Code scrollbar code inside xterm.js, bundled in inst/viewer; MIT"),
     person("Stuart", "Knightley", role = "cph",
            comment = "JSZip bundled in inst/viewer; MIT election"),
     person("David", "Duponchel", role = "cph",
@@ -75,9 +77,7 @@ Authors@R: c(
     person("Sindre", "Sorhus", role = "cph",
            comment = "string-width, strip-ansi, ansi-regex and is-fullwidth-code-point bundled in inst/viewer; MIT"),
     person("Jed", "Watson", role = "cph",
-           comment = "classnames bundled in inst/viewer; MIT"),
-    person("Luke", "Edwards", role = "cph",
-           comment = "clsx bundled in inst/viewer; MIT"))
+           comment = "classnames bundled in inst/viewer; MIT"))
 Copyright: See the file inst/COPYRIGHTS, and inst/viewer/THIRD-PARTY.md
     for the bundled code's licenses.
 Description: The 'webR' (<https://docs.r-wasm.org/webr/>) project runs R in a

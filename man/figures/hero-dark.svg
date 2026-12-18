@@ -50,7 +50,7 @@
   <path class="file-s" d="M313,153.5 v-10 h5 l3,3 v7 z M318,143.5 v3 h3" stroke-width="1"/>
   <text class="m ink" x="329.4" y="152" font-size="11">exlibris-r.&lt;hash&gt;.css</text>
   <path class="folder" d="M312,171 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
-  <text class="m ink" x="329.4" y="170" font-size="11">webr/v0.6.0/</text>
+  <text class="m ink" x="329.4" y="170" font-size="11">webr/v0.6.1/</text>
   <path class="folder" d="M312,189 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z"/>
   <text class="m ink" x="329.4" y="188" font-size="11">library/</text>
   <path class="folder-s" d="M312,207 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" stroke-width="1" stroke-dasharray="2 1.4"/>

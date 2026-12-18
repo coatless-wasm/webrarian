@@ -170,7 +170,7 @@ _site/
 ├── index.html              the page, with the viewer's settings written in
 ├── exlibris-r.<hash>.js    the viewer, named after a hash of its contents
 ├── exlibris-r.<hash>.css
-├── webr/v0.6.0/            the webR engine (unless build.bundle-engine is false)
+├── webr/v0.6.1/            the webR engine (unless build.bundle-engine is false)
 ├── library/                bundled packages, installed as one image
 ├── repo/                   the same packages as a repository (optional)
 ├── packages.json           the bundled packages' versions, compared with CRAN
@@ -255,7 +255,7 @@ project:
   name: "my-analysis"
 
 webr:
-  version: "0.6.0"
+  version: "0.6.1"
 
 packages:
   prebuilt:

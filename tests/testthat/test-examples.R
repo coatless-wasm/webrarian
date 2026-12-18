@@ -92,7 +92,7 @@ test_that("every catalog-style example has a current, valid config", {
   # YAML numeric coercion of an unquoted version).
   for (name in c("basic", "branded", "local-package", "data-analysis")) {
     cfg <- expect_no_warning(collection_settings(collection_example(name)))
-    expect_identical(cfg$webr$version, "0.6.0", info = name)
+    expect_identical(cfg$webr$version, default_webr_version(), info = name)
     result <- suppressMessages(diagnose_config(collection_example(name)))
     expect_true(result$valid, info = name)
   }
@@ -136,7 +136,12 @@ test_that("bind() builds a bundled webR bundle end-to-end (downloads webR)", {
 
   site <- file.path(proj, "_site")
   expect_true(file.exists(file.path(site, "index.html")))
-  expect_true(file.exists(file.path(site, "webr", "v0.6.0", "webr-worker.js")))
+  expect_true(file.exists(file.path(
+    site,
+    "webr",
+    paste0("v", default_webr_version()),
+    "webr-worker.js"
+  )))
 })
 
 test_that("the data-analysis example bundles its packages and records their sources (network)", {

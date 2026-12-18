@@ -63,8 +63,8 @@ For a collection with two packages and one file, part of it reads as follows.
 {
   "schema-version": 1,
   "engine": "webr",
-  "engine-version": "0.6.0",
-  "engine-base-url": "./webr/v0.6.0/",
+  "engine-version": "0.6.1",
+  "engine-base-url": "./webr/v0.6.1/",
   "packages": {
     "install": ["dplyr", "ggplot2"],
     "repo-url": "https://repo.r-wasm.org",
@@ -85,7 +85,7 @@ For a collection with two packages and one file, part of it reads as follows.
 }
 ```
 
-`engine-base-url` is the site's own engine, or `https://webr.r-wasm.org/v0.6.0/`
+`engine-base-url` is the site's own engine, or `https://webr.r-wasm.org/v0.6.1/`
 with `build.bundle-engine: false`. Packages come from the mounted
 `library-images`, or failing that from `repo-url`, then `repos`. An offline site adds
 `"offline": true` with an empty `repos`, and has a `repo-url` only when it

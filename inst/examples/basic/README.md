@@ -14,7 +14,7 @@ entirely in the browser.
 
 | File | Role |
 |------|------|
-| `_webrarian.yml` | Collection config: webR 0.6.0, no packages, VFS include/exclude rules, REPL editor settings |
+| `_webrarian.yml` | Collection config: webR 0.6.1, no packages, VFS include/exclude rules, REPL editor settings |
 | `analysis.R` | Entry script: sources `helpers.R`, reads the CSV, plots a scatter with a fitted line |
 | `helpers.R` | Helper functions (`summarize_data()`, `calc_correlation()`) sourced by the analysis |
 | `data/sample.csv` | Small sample dataset (`x`, `y`, `group`) read by `analysis.R` |

@@ -72,7 +72,7 @@ webr-mirror/
 ├── index.html              the console page
 ├── exlibris-r.<hash>.js    the viewer
 ├── exlibris-r.<hash>.css
-├── webr/v0.6.0/            the webR engine
+├── webr/v0.6.1/            the webR engine
 ├── repo/bin/emscripten/contrib/4.6/
 │   ├── dplyr_<version>.tgz
 │   └── PACKAGES, PACKAGES.gz, PACKAGES.rds
